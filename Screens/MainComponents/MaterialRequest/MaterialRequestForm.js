@@ -82,7 +82,9 @@ const MaterialRequestForm = props => {
       const t = await AsyncStorage.getItem('access_token');
       setToken(t);
 
-      const [genRes, divRes, vehRes, jobRes] = await Promise.all([
+      // The MR number/detail is essential; the lookup lists are not. Use
+      // allSettled so one failing lookup (e.g. vehicles) doesn't blank the form.
+      const results = await Promise.allSettled([
         isEditMode
           ? getMaterialRequestDetail(t, editMrNo)
           : getMaterialRequestGenerate(t),
@@ -90,6 +92,21 @@ const MaterialRequestForm = props => {
         getMaterialRequestVehicles(t),
         getMaterialRequestJobDetails(t),
       ]);
+      const [genRes, divRes, vehRes, jobRes] = results.map(r =>
+        r.status === 'fulfilled' ? r.value : null,
+      );
+      if (results[0].status === 'rejected') {
+        throw results[0].reason;
+      }
+      const failedLookups = ['Divisions', 'Vehicles', 'Job details'].filter(
+        (_, i) => results[i + 1].status === 'rejected',
+      );
+      if (failedLookups.length) {
+        Alert.alert(
+          'Warning',
+          `Could not load: ${failedLookups.join(', ')}. You can continue, but those dropdowns will be empty.`,
+        );
+      }
 
       const divList = divRes?.data ?? divRes ?? [];
       const vehList = vehRes?.data ?? vehRes ?? [];
