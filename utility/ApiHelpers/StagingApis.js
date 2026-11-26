@@ -3,7 +3,10 @@ import { Alert } from 'react-native';
 import { deleteSyncedSettledDriverOrder } from '../../Screens/db/driverOrders/crud';
 
 // Staging url 15-jul-2024
-export const mainUrl = 'https://kingdom.thatsmytask.com/';
+// export const mainUrl = 'https://kingdom.thatsmytask.com/';
+
+// New testing env url 18-Nov-2026
+export const mainUrl = 'https://app.kingdom.bh:7443/';
 
 // production url 15-jul-2024
 // export const mainUrl = "https://app.kingdom.bh:8443/";
