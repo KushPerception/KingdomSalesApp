@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import moment from 'moment';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
   BackHandler,
@@ -24,11 +24,14 @@ import {
   getMaterialRequestVehicles,
 } from '../../../utility/ApiHelpers/MaterialRequestApi';
 import { BlackColor, primaryColor } from '../../../utility/colors';
+import { loadCachedLookup } from '../../../utility/lookupCache';
 import HeaderComponent from '../../CommonComponents/Header';
 import LoaderComponent from '../../CommonComponents/LoaderComponent';
 import MaterialRequestSelectModal from './Components/MaterialRequestSelectModal';
 
-const PRIORITY_OPTIONS = ['High', 'Normal', 'Low'];
+const LOOKUP_TTL_MS = 60 * 60 * 1000; // 1 hour
+
+const PRIORITY_OPTIONS =['High', 'Normal', 'Low'];
 
 const DropdownField = ({ label, value, onPress, disabled }) => (
   <>
@@ -73,46 +76,63 @@ const MaterialRequestForm = props => {
   const [activeModal, setActiveModal] = useState(null);
   const [token, setToken] = useState('');
 
+  const warnTimer = useRef(null);
+
   useEffect(() => {
     loadInitialData();
+    return () => clearTimeout(warnTimer.current);
   }, []);
+
+  // In edit mode the vehicle description comes from the (possibly later-loaded)
+  // vehicles list.
+  useEffect(() => {
+    if (!vehNo) return;
+    const found = vehicles.find(v => v?.REGNO === vehNo);
+    if (found) setVehDesc(found.CC ?? '');
+  }, [vehicles, vehNo]);
 
   const loadInitialData = async () => {
     try {
       const t = await AsyncStorage.getItem('access_token');
       setToken(t);
 
-      // The MR number/detail is essential; the lookup lists are not. Use
-      // allSettled so one failing lookup (e.g. vehicles) doesn't blank the form.
-      const results = await Promise.allSettled([
-        isEditMode
-          ? getMaterialRequestDetail(t, editMrNo)
-          : getMaterialRequestGenerate(t),
-        getMaterialRequestDivisions(t),
-        getMaterialRequestVehicles(t),
-        getMaterialRequestJobDetails(t),
-      ]);
-      const [genRes, divRes, vehRes, jobRes] = results.map(r =>
-        r.status === 'fulfilled' ? r.value : null,
-      );
-      if (results[0].status === 'rejected') {
-        throw results[0].reason;
-      }
-      const failedLookups = ['Divisions', 'Vehicles', 'Job details'].filter(
-        (_, i) => results[i + 1].status === 'rejected',
-      );
-      if (failedLookups.length) {
-        Alert.alert(
-          'Warning',
-          `Could not load: ${failedLookups.join(', ')}. You can continue, but those dropdowns will be empty.`,
-        );
-      }
+      // Big, rarely-changing lookups (divisions, vehicles, job details) load in
+      // the background with a cache and never block the form.
+      const lookupFailed = [];
+      const warnIfFailed = name => () => {
+        lookupFailed.push(name);
+        clearTimeout(warnTimer.current);
+        warnTimer.current = setTimeout(() => {
+          Alert.alert(
+            'Warning',
+            `Could not load: ${lookupFailed.join(', ')}. You can continue, but those dropdowns will be empty.`,
+          );
+          lookupFailed.length = 0;
+        }, 300);
+      };
+      const unwrap = r => r?.data ?? r ?? [];
+      loadCachedLookup(
+        'divisions',
+        () => getMaterialRequestDivisions(t).then(unwrap),
+        setDivisions,
+        LOOKUP_TTL_MS,
+      ).catch(warnIfFailed('Divisions'));
+      loadCachedLookup(
+        'vehicles',
+        () => getMaterialRequestVehicles(t).then(unwrap),
+        setVehicles,
+        LOOKUP_TTL_MS,
+      ).catch(warnIfFailed('Vehicles'));
+      loadCachedLookup(
+        'jobDetails',
+        () => getMaterialRequestJobDetails(t).then(unwrap),
+        setJobDetails,
+        LOOKUP_TTL_MS,
+      ).catch(warnIfFailed('Job details'));
 
-      const divList = divRes?.data ?? divRes ?? [];
-      const vehList = vehRes?.data ?? vehRes ?? [];
-      setDivisions(divList);
-      setVehicles(vehList);
-      setJobDetails(jobRes?.data ?? jobRes ?? []);
+      const genRes = await (isEditMode
+        ? getMaterialRequestDetail(t, editMrNo)
+        : getMaterialRequestGenerate(t));
 
       if (isEditMode) {
         const d = genRes?.data ?? {};
@@ -121,27 +141,31 @@ const MaterialRequestForm = props => {
         setMrDate(d.MRDATE ?? '');
         setPriority(d.PRIORITY ?? '');
         setJobRefNo(d.JOBREFNO ?? '');
-        const vehFound = vehList.find(v => v?.REGNO === d.VEHNO);
         setVehNo(d.VEHNO ?? '');
-        setVehDesc(vehFound?.CC ?? '');
+        // vehDesc is filled by an effect once the vehicles list is available.
 
+        // Dependent dropdown lists only need values from the detail response,
+        // so fetch them in parallel.
+        const [deptRes, plantRes, eqpRes] = await Promise.all([
+          d.DIVISION
+            ? getMaterialRequestDepartments(t, d.DIVISION)
+            : Promise.resolve(null),
+          d.DIVISION && d.DEPT
+            ? getMaterialRequestPlants(t, d.DEPT)
+            : Promise.resolve(null),
+          d.DIVISION && d.DEPT && d.PLANT
+            ? getMaterialRequestEquipments(t, d.PLANT)
+            : Promise.resolve(null),
+        ]);
         if (d.DIVISION) {
           setDivision(d.DIVISION);
-          const deptRes = await getMaterialRequestDepartments(t, d.DIVISION);
-          const deptList = deptRes?.data ?? deptRes ?? [];
-          setDepartments(deptList);
-
+          setDepartments(unwrap(deptRes));
           if (d.DEPT) {
             setDept(d.DEPT);
-            const plantRes = await getMaterialRequestPlants(t, d.DEPT);
-            const plantList = plantRes?.data ?? plantRes ?? [];
-            setPlants(plantList);
-
+            setPlants(unwrap(plantRes));
             if (d.PLANT) {
               setPlant(d.PLANT);
-              const eqpRes = await getMaterialRequestEquipments(t, d.PLANT);
-              const eqpList = eqpRes?.data ?? eqpRes ?? [];
-              setEquipments(eqpList);
+              setEquipments(unwrap(eqpRes));
               setEqp(d.EQPART ?? '');
             }
           }
