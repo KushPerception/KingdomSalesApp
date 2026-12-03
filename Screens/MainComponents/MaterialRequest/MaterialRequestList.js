@@ -95,14 +95,10 @@ const MaterialRequestList = props => {
   };
 
   const openItem = item => {
-    if (item?.is_editable) {
-      props.navigation.navigate('MaterialRequestForm', { mrno: item.MRNO });
-    } else {
-      Alert.alert(
-        'Editing Not Allowed',
-        'The MR request forwarded to the Purchase Department.',
-      );
-    }
+    props.navigation.navigate('MaterialRequestForm', {
+      mrno: item.MRNO,
+      readOnly: !item?.is_editable,
+    });
   };
 
   const RenderFooter = () =>

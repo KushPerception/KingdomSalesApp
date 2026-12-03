@@ -305,30 +305,34 @@ export const uploadMaterialRequestAttachment = async (
     );
   }
 
-  const formData = new FormData();
-  formData.append('attachment', {
-    uri: fileUri,
-    name: file.name,
-    type: mimeType,
-  });
-  formData.append('description', file.description ?? '');
-
   let status;
   let body;
   let headers;
   try {
-    // Do not set Content-Type manually: fetch must add the multipart boundary.
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
+    // Native (OkHttp) multipart upload that streams the file from disk;
+    // RN's fetch + FormData fails with "Network request failed" for these
+    // cache-dir files on some Android devices.
+    const res = await RNBlobUtil.fetch(
+      'POST',
+      url,
+      {
         Authorization: 'Bearer ' + userToken,
         Accept: 'application/json',
+        'Content-Type': 'multipart/form-data',
       },
-      body: formData,
-    });
-    status = res.status;
-    headers = res.headers?.map ?? undefined;
-    body = await res.text();
+      [
+        {
+          name: 'attachment',
+          filename: file.name,
+          type: mimeType,
+          data: RNBlobUtil.wrap(filePath),
+        },
+        { name: 'description', data: file.description ?? '' },
+      ],
+    );
+    status = res.respInfo?.status;
+    headers = res.respInfo?.headers;
+    body = res.data;
   } catch (e) {
     console.error(tag, 'network/request error', {
       name: file.name,
