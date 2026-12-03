@@ -34,17 +34,28 @@ const MaterialRequestItems = props => {
     priority,
     jobRefNo,
     isEditMode,
+    readOnly,
   } = props.route?.params ?? {};
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(!!isEditMode);
   const [canEdit, setCanEdit] = useState(!isEditMode);
   const [submitting, setSubmitting] = useState(false);
+  const [hasAttachments, setHasAttachments] = useState(false);
   const onStockSelectedRef = useRef(null);
 
   useEffect(() => {
     if (isEditMode) loadExistingItems();
+    if (readOnly) checkAttachments();
   }, []);
+
+  const checkAttachments = async () => {
+    try {
+      const t = await AsyncStorage.getItem('access_token');
+      const res = await getMaterialRequestAttachments(t, mrNo);
+      setHasAttachments((res?.data ?? []).length > 0);
+    } catch (e) {}
+  };
 
   const loadExistingItems = async () => {
     try {
@@ -61,7 +72,9 @@ const MaterialRequestItems = props => {
         slno: i?.SLNO ?? i?.slno ?? null,
       }));
       setItems(mapped);
-      setCanEdit(d?.is_editable ?? d?.IS_EDITABLE ?? true);
+      setCanEdit(
+        !readOnly && (d?.is_editable ?? d?.IS_EDITABLE ?? true),
+      );
     } catch (e) {
       Alert.alert('Error', 'Failed to load existing items.');
     } finally {
@@ -244,7 +257,13 @@ const MaterialRequestItems = props => {
     <View style={styles.container}>
       <HeaderComponent
         BackTitle={true}
-        Title={isEditMode ? 'Edit Material Request' : 'New Material Request'}
+        Title={
+          readOnly
+            ? 'View Material Request'
+            : isEditMode
+            ? 'Edit Material Request'
+            : 'New Material Request'
+        }
         onBackPress={() => props.navigation.goBack()}
       />
 
@@ -252,7 +271,7 @@ const MaterialRequestItems = props => {
         <LoaderComponent />
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
-          {!canEdit && (
+          {!canEdit && !readOnly && (
             <View style={styles.lockedBanner}>
               <Text style={styles.lockedBannerText}>
                 Editing is not allowed. The MR request forwarded to the Purchase
@@ -262,7 +281,9 @@ const MaterialRequestItems = props => {
           )}
 
           {items.length === 0 ? (
-            <Text style={styles.emptyText}>Tap + to add stock items</Text>
+            <Text style={styles.emptyText}>
+              {readOnly ? 'No items' : 'Tap + to add stock items'}
+            </Text>
           ) : (
             items.map((item, idx) => (
               <MaterialRequestItemCard
@@ -276,7 +297,21 @@ const MaterialRequestItems = props => {
             ))
           )}
 
-          {items.length > 0 && (
+          {readOnly && hasAttachments && (
+            <TouchableOpacity
+              style={styles.nextBtn}
+              onPress={() =>
+                props.navigation.navigate('MaterialRequestAttachment', {
+                  mrNo,
+                  readOnly: true,
+                })
+              }
+            >
+              <Text style={styles.nextBtnText}>VIEW ATTACHMENTS</Text>
+            </TouchableOpacity>
+          )}
+
+          {items.length > 0 && !readOnly && (
             <TouchableOpacity
               style={[styles.nextBtn, submitting && styles.nextBtnDisabled]}
               onPress={handleNext}
@@ -292,15 +327,17 @@ const MaterialRequestItems = props => {
         </ScrollView>
       )}
 
-      <FabButton
-        onPress={() =>
-          canEdit
-            ? props.navigation.navigate('MaterialRequestStockPicker', {
-                onStockSelected: onStockSelectedRef,
-              })
-            : blockEdit()
-        }
-      />
+      {!readOnly && (
+        <FabButton
+          onPress={() =>
+            canEdit
+              ? props.navigation.navigate('MaterialRequestStockPicker', {
+                  onStockSelected: onStockSelectedRef,
+                })
+              : blockEdit()
+          }
+        />
+      )}
     </View>
   );
 };

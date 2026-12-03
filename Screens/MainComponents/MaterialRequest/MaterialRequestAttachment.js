@@ -47,7 +47,7 @@ const sanitizeFileName = originalName => {
 };
 
 const MaterialRequestAttachment = props => {
-  const { mrNo, payload, isEdit } = props.route?.params ?? {};
+  const { mrNo, payload, isEdit, readOnly } = props.route?.params ?? {};
   // each file: { name, uri, type, size, description, uploaded: bool, uploading: bool, error: string|null }
   const [files, setFiles] = useState([]);
   const [existingAttachments, setExistingAttachments] = useState([]);
@@ -56,7 +56,7 @@ const MaterialRequestAttachment = props => {
   const [mrSubmitted, setMrSubmitted] = useState(false);
 
   useEffect(() => {
-    if (isEdit && mrNo) {
+    if ((isEdit || readOnly) && mrNo) {
       fetchExistingAttachments();
     }
   }, []);
@@ -91,6 +91,7 @@ const MaterialRequestAttachment = props => {
       ...prev,
       {
         ...file,
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
         name: sanitizeFileName(file.name),
         description: '',
         uploaded: false,
@@ -154,7 +155,9 @@ const MaterialRequestAttachment = props => {
 
   const ensureCameraPermission = async () => {
     const permission =
-      Platform.OS === 'ios' ? PERMISSIONS.IOS.CAMERA : PERMISSIONS.ANDROID.CAMERA;
+      Platform.OS === 'ios'
+        ? PERMISSIONS.IOS.CAMERA
+        : PERMISSIONS.ANDROID.CAMERA;
     let status = await check(permission);
     if (status === RESULTS.DENIED) {
       status = await request(permission);
@@ -179,32 +182,38 @@ const MaterialRequestAttachment = props => {
 
   const pickFromCamera = async () => {
     if (!(await ensureCameraPermission())) return;
-    launchCamera({ mediaType: 'photo', quality: 0.7, maxWidth: 1600, maxHeight: 1600 }, response => {
-      if (response.didCancel) return;
-      if (response.errorCode) {
-        Alert.alert(
-          'Camera unavailable',
-          response.errorCode === 'permission'
-            ? 'Camera permission is denied. Please enable it in Settings > K-Sales.'
-            : response.errorMessage ?? 'Unable to open the camera.',
-        );
-        return;
-      }
-      const asset = response.assets?.[0];
-      if (asset) {
-        addPickedAsset(asset, `photo_${Date.now()}.jpg`);
-      }
-    });
+    launchCamera(
+      { mediaType: 'photo', quality: 0.7, maxWidth: 1600, maxHeight: 1600 },
+      response => {
+        if (response.didCancel) return;
+        if (response.errorCode) {
+          Alert.alert(
+            'Camera unavailable',
+            response.errorCode === 'permission'
+              ? 'Camera permission is denied. Please enable it in Settings > K-Sales.'
+              : response.errorMessage ?? 'Unable to open the camera.',
+          );
+          return;
+        }
+        const asset = response.assets?.[0];
+        if (asset) {
+          addPickedAsset(asset, `photo_${Date.now()}.jpg`);
+        }
+      },
+    );
   };
 
   const pickFromGallery = () => {
-    launchImageLibrary({ mediaType: 'photo', quality: 0.7, maxWidth: 1600, maxHeight: 1600 }, response => {
-      if (response.didCancel || response.errorCode) return;
-      const asset = response.assets?.[0];
-      if (asset) {
-        addPickedAsset(asset, `image_${Date.now()}.jpg`);
-      }
-    });
+    launchImageLibrary(
+      { mediaType: 'photo', quality: 0.7, maxWidth: 1600, maxHeight: 1600 },
+      response => {
+        if (response.didCancel || response.errorCode) return;
+        const asset = response.assets?.[0];
+        if (asset) {
+          addPickedAsset(asset, `image_${Date.now()}.jpg`);
+        }
+      },
+    );
   };
 
   const removeFile = idx => setFiles(prev => prev.filter((_, i) => i !== idx));
@@ -213,7 +222,9 @@ const MaterialRequestAttachment = props => {
     const id = att.SLN0 ?? att.SLNO;
     Alert.alert(
       'Delete Attachment',
-      `Are you sure you want to delete "${att.DESCRIPTION || 'this attachment'}"?`,
+      `Are you sure you want to delete "${
+        att.DESCRIPTION || 'this attachment'
+      }"?`,
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -223,7 +234,9 @@ const MaterialRequestAttachment = props => {
             try {
               const token = await AsyncStorage.getItem('access_token');
               await deleteMaterialRequestAttachment(token, id);
-              setExistingAttachments(prev => prev.filter(a => (a.SLN0 ?? a.SLNO) !== id));
+              setExistingAttachments(prev =>
+                prev.filter(a => (a.SLN0 ?? a.SLNO) !== id),
+              );
             } catch (e) {
               Alert.alert('Error', e.message ?? 'Failed to delete attachment.');
             }
@@ -352,7 +365,7 @@ const MaterialRequestAttachment = props => {
     <View style={styles.container}>
       <HeaderComponent
         BackTitle={true}
-        Title="Attachments"
+        Title={readOnly ? 'View Attachments' : 'Attachments'}
         onBackPress={() => props.navigation.goBack()}
       />
 
@@ -369,7 +382,9 @@ const MaterialRequestAttachment = props => {
             attachment={att}
             accentColor="#27ae60"
             attachmentModule="material-request"
-            onDelete={() => deleteExistingAttachment(att)}
+            onDelete={
+              readOnly ? undefined : () => deleteExistingAttachment(att)
+            }
           />
         )}
         ListHeaderComponent={
@@ -387,47 +402,60 @@ const MaterialRequestAttachment = props => {
         }
         ListFooterComponent={
           <>
-            {(existingAttachments.length > 0 || isEdit) && (
-              <Text style={styles.sectionLabel}>New Attachments</Text>
+            {readOnly ? (
+              !fetchingExisting && existingAttachments.length === 0 ? (
+                <Text style={styles.emptyText}>No attachments</Text>
+              ) : null
+            ) : (
+              <>
+                {(existingAttachments.length > 0 || isEdit) && (
+                  <Text style={styles.sectionLabel}>New Attachments</Text>
+                )}
+
+                {files.length === 0 && !isEdit ? (
+                  <Text style={styles.emptyText}>No attachments added</Text>
+                ) : files.length === 0 && isEdit ? null : (
+                  files.map((file, idx) => (
+                    <MaterialRequestFileCard
+                      key={file.id ?? file.uri}
+                      file={file}
+                      loading={loading}
+                      onChangeDescription={text =>
+                        updateFileDescription(idx, text)
+                      }
+                      onRemove={() => removeFile(idx)}
+                    />
+                  ))
+                )}
+
+                <TouchableOpacity
+                  style={styles.addBtn}
+                  onPress={showPickerOptions}
+                  disabled={loading}
+                >
+                  <Text style={styles.addBtnText}>+ Add Attachment</Text>
+                </TouchableOpacity>
+
+                <Text style={styles.hint}>
+                  Allowed: pdf, jpg, jpeg, png, docx, xlsx, xls · Max 10MB each
+                </Text>
+
+                <TouchableOpacity
+                  style={[
+                    styles.submitBtn,
+                    loading && styles.submitBtnDisabled,
+                  ]}
+                  onPress={handleSubmit}
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <ActivityIndicator color="white" />
+                  ) : (
+                    <Text style={styles.submitBtnText}>SUBMIT</Text>
+                  )}
+                </TouchableOpacity>
+              </>
             )}
-
-            {files.length === 0 && !isEdit ? (
-              <Text style={styles.emptyText}>No attachments added</Text>
-            ) : files.length === 0 && isEdit ? null : (
-              files.map((file, idx) => (
-                <MaterialRequestFileCard
-                  key={idx}
-                  file={file}
-                  loading={loading}
-                  onChangeDescription={text => updateFileDescription(idx, text)}
-                  onRemove={() => removeFile(idx)}
-                />
-              ))
-            )}
-
-            <TouchableOpacity
-              style={styles.addBtn}
-              onPress={showPickerOptions}
-              disabled={loading}
-            >
-              <Text style={styles.addBtnText}>+ Add Attachment</Text>
-            </TouchableOpacity>
-
-            <Text style={styles.hint}>
-              Allowed: pdf, jpg, jpeg, png, docx, xlsx, xls · Max 10MB each
-            </Text>
-
-            <TouchableOpacity
-              style={[styles.submitBtn, loading && styles.submitBtnDisabled]}
-              onPress={handleSubmit}
-              disabled={loading}
-            >
-              {loading ? (
-                <ActivityIndicator color="white" />
-              ) : (
-                <Text style={styles.submitBtnText}>SUBMIT</Text>
-              )}
-            </TouchableOpacity>
           </>
         }
       />

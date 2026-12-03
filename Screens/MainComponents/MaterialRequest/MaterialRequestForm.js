@@ -52,6 +52,7 @@ const DropdownField = ({ label, value, onPress, disabled }) => (
 const MaterialRequestForm = props => {
   const editMrNo = props.route?.params?.mrno ?? null;
   const isEditMode = !!editMrNo;
+  const readOnly = !!props.route?.params?.readOnly;
 
   const [loading, setLoading] = useState(true);
   const [mrNo, setMrNo] = useState('');
@@ -226,7 +227,7 @@ const MaterialRequestForm = props => {
   };
 
   const handleBack = () => {
-    if (isEditMode) {
+    if (isEditMode || readOnly) {
       props.navigation.goBack();
       return;
     }
@@ -262,7 +263,7 @@ const MaterialRequestForm = props => {
   );
 
   const handleNext = () => {
-    if (!division) {
+    if (!readOnly && !division) {
       Alert.alert('Validation', 'Division is required.');
       return;
     }
@@ -278,6 +279,7 @@ const MaterialRequestForm = props => {
       priority,
       jobRefNo,
       isEditMode,
+      readOnly,
     };
     props.navigation.navigate('MaterialRequestItems', payload);
   };
@@ -361,7 +363,13 @@ const MaterialRequestForm = props => {
     <View style={styles.container}>
       <HeaderComponent
         BackTitle={true}
-        Title={isEditMode ? 'Edit Material Request' : 'New Material Request'}
+        Title={
+          readOnly
+            ? 'View Material Request'
+            : isEditMode
+            ? 'Edit Material Request'
+            : 'New Material Request'
+        }
         onBackPress={handleBack}
       />
 
@@ -392,34 +400,37 @@ const MaterialRequestForm = props => {
             label="Stk Division *"
             value={division}
             onPress={() => setActiveModal('div')}
+            disabled={readOnly}
           />
           <DropdownField
             label="Dept Name"
             value={dept}
             onPress={() => setActiveModal('dept')}
-            disabled={!division}
+            disabled={readOnly || !division}
           />
           <DropdownField
             label="Plant Name"
             value={plant}
             onPress={() => setActiveModal('plant')}
-            disabled={!dept}
+            disabled={readOnly || !dept}
           />
           <DropdownField
             label="EQP Name"
             value={eqp}
             onPress={() => setActiveModal('eqp')}
-            disabled={!plant}
+            disabled={readOnly || !plant}
           />
           <DropdownField
             label="Vehicle No"
             value={vehNo}
             onPress={() => setActiveModal('veh')}
+            disabled={readOnly}
           />
 
           <Text style={styles.label}>Vehicle Desc</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, readOnly && styles.readOnly]}
+            editable={!readOnly}
             value={vehDesc}
             onChangeText={setVehDesc}
             placeholder="Vehicle Desc"
@@ -429,15 +440,17 @@ const MaterialRequestForm = props => {
             label="Priority"
             value={priority}
             onPress={() => setActiveModal('priority')}
+            disabled={readOnly}
           />
           <DropdownField
             label="Job Ref No"
             value={jobRefNo}
             onPress={() => setActiveModal('job')}
+            disabled={readOnly}
           />
 
           <TouchableOpacity style={styles.NextBtn} onPress={handleNext}>
-            <Text style={styles.submitText}>NEXT</Text>
+            <Text style={styles.submitText}>{readOnly ? 'VIEW ITEMS' : 'NEXT'}</Text>
           </TouchableOpacity>
         </ScrollView>
       )}

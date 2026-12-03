@@ -30,6 +30,7 @@ const MaterialRequestItemCard = ({
       placeholderTextColor="#aaa"
       keyboardType="numeric"
       value={item.qty}
+      editable={canEdit}
       onChangeText={onChangeQty}
     />
 
@@ -39,6 +40,7 @@ const MaterialRequestItemCard = ({
       placeholder="Enter Remark"
       placeholderTextColor="#aaa"
       value={item.remarks}
+      editable={canEdit}
       onChangeText={onChangeRemarks}
       multiline
     />
