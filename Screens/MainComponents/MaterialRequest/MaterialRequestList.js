@@ -95,6 +95,16 @@ const MaterialRequestList = props => {
   };
 
   const openItem = item => {
+    // MRs created in the ERP have no matching records in our DB, so they
+    // can be neither viewed nor edited from the app.
+    const flag = item?.is_from_mobile_app;
+    if (flag === false || flag === 0 || flag === '0' || flag === 'false') {
+      Alert.alert(
+        'Not Available',
+        'This Material Request was created in the ERP and cannot be viewed or edited from the mobile app.',
+      );
+      return;
+    }
     props.navigation.navigate('MaterialRequestForm', {
       mrno: item.MRNO,
       readOnly: !item?.is_editable,
