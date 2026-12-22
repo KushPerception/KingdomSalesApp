@@ -19,6 +19,11 @@ const getStatusColor = status => {
   }
 };
 
+const isFromMobileApp = item => {
+  const f = item?.is_from_mobile_app;
+  return !(f === false || f === 0 || f === '0' || f === 'false');
+};
+
 const MaterialRequestTab = ({ item, onPress }) => (
   <TouchableOpacity
     style={styles.itemContainer}
@@ -36,7 +41,7 @@ const MaterialRequestTab = ({ item, onPress }) => (
         >
           {item?.MRSTATUS ?? 'PENDING'}
         </Text>
-        {item?.is_editable && <Text style={styles.editBadge}>Edit</Text>}
+        {item?.is_editable && isFromMobileApp(item) && <Text style={styles.editBadge}>Edit</Text>}
       </View>
     </View>
     <Text style={styles.itemText}>Date: {item?.MRDATE ?? '-'}</Text>
