@@ -76,7 +76,7 @@ const MaterialRequestList = props => {
     }, 400);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [keyword, searchBy]);
+  }, [keyword, searchBy, fromDate, toDate]);
 
   const handleLogout = () => {
     Alert.alert('Hold on!', 'Are you sure you want to Logout from App?', [

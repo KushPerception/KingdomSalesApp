@@ -134,6 +134,7 @@ const AddEditScheduleOrder = (props) => {
   //CallBack Functions
   const ValidateCallback = (response) => {
     if (response.data === 1) {
+      setLoading(false);
       Alert.alert("Customer Already Available");
     } else {
       let MomentDate = moment(OrderDate).format();
@@ -270,7 +271,9 @@ const AddEditScheduleOrder = (props) => {
       CustomerCode: CustomerCode,
       UserToken: UserToken,
     };
-    ValidateCustomers(CustomerObject, ValidateCallback);
+    ValidateCustomers(CustomerObject, ValidateCallback, () =>
+      setLoading(false)
+    );
   };
 
   const SetCustomerDetails = (CustomerCode, CustomerName, PhoneNo, Email) => {

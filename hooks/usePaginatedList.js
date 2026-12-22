@@ -15,6 +15,9 @@ const usePaginatedList = ({ fetchPage }) => {
   // twice and appending duplicate items. This guard is synchronous, so it
   // protects every screen using this hook, regardless of item shape.
   const fetchingRef = useRef(false);
+  // A new search replaces whatever is still loading. Only the latest request
+  // may update the screen.
+  const requestRef = useRef(0);
   // FlatList fires onEndReached spuriously on an empty list (content height
   // < viewport) — this can happen before the screen's first search() call
   // (e.g. while it's still awaiting the auth token from storage). Without
@@ -23,7 +26,8 @@ const usePaginatedList = ({ fetchPage }) => {
   const hasSearchedRef = useRef(false);
 
   const runFetch = async (filters, pageNo, reset) => {
-    if (fetchingRef.current) {
+    // only "load more" waits its turn; a new search must never be dropped
+    if (!reset && fetchingRef.current) {
       console.log(
         '[usePaginatedList] runFetch skipped, already in flight',
         JSON.stringify(
@@ -38,9 +42,12 @@ const usePaginatedList = ({ fetchPage }) => {
       return;
     }
     fetchingRef.current = true;
+    const requestId = ++requestRef.current;
 
     if (reset) {
       setLoading(true);
+      setFooterLoading(false);
+      setPage(1);
       setList([]);
       setNoMorePages(false);
     } else {
@@ -49,6 +56,7 @@ const usePaginatedList = ({ fetchPage }) => {
     setError(null);
     try {
       const { items, lastPage } = await fetchPage(filters, pageNo);
+      if (requestId !== requestRef.current) return;
       console.log(
         '[usePaginatedList] fetched page',
         JSON.stringify(
@@ -66,15 +74,18 @@ const usePaginatedList = ({ fetchPage }) => {
       setPage(pageNo);
       setNoMorePages(pageNo >= lastPage);
     } catch (e) {
+      if (requestId !== requestRef.current) return;
       console.error(
         '[usePaginatedList] runFetch error',
         JSON.stringify({ pageNo, reset, message: e.message }),
       );
       setError(e);
     } finally {
-      setLoading(false);
-      setFooterLoading(false);
-      fetchingRef.current = false;
+      if (requestId === requestRef.current) {
+        setLoading(false);
+        setFooterLoading(false);
+        fetchingRef.current = false;
+      }
     }
   };
 

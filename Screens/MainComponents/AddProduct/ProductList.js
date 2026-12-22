@@ -269,7 +269,6 @@ export class ProductList extends Component {
     this.setState({ DivisionName: divisionname });
     this.setState({ Discount: "" });
     this.setState({ DiscountEmptyError: "" });
-    this.DiscountInput.current.setValue("");
     // getCreditLimitForCustomer(
     //   this.state.UserToken,
     //   this.props.CustomerDetailsObject["CUSTCODE"],
@@ -292,7 +291,6 @@ export class ProductList extends Component {
     this.setState({ StockPrice: stockprice });
     this.setState({ StockRate: stockRate });
     this.setState({ Discount: stockRate });
-    this.DiscountInput.current.setValue(stockRate);
     this.setState({ StockCode: stockcode });
     this.setState({ StockEmptyError: "" });
   }
@@ -429,8 +427,6 @@ export class ProductList extends Component {
       itemObejct,
       this.state.UserToken,
       () => {
-        this.DiscountInput.current.setValue("");
-        this.QuantityInput.current.setValue("");
         this.setState({
           DivisionName: "Select Division",
           StockName: "Select Stock Item",
@@ -509,8 +505,6 @@ export class ProductList extends Component {
       itemObejct,
       this.state.UserToken,
       () => {
-        this.DiscountInput.current.setValue("");
-        this.QuantityInput.current.setValue("");
         this.setState({
           DivisionName: "Select Division",
           StockName: "Select Stock Item",
@@ -1138,6 +1132,7 @@ export class ProductList extends Component {
                       ref={this.DiscountInput}
                       style={{paddingLeft: 10, fontSize: 16, borderBottomWidth: 1, borderBottomColor: PurpleColor}}
                       placeholder={Strings.Discount}
+                      value={String(Discount ?? "")}
                       placeholderTextColor={lightGreyTextColor}
                       returnKeyType="done"
                       keyboardType={"number-pad"}
