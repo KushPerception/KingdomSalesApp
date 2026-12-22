@@ -8,7 +8,15 @@ import {
 } from 'react-native';
 
 const Card = props => {
-  const { children, elevation, shadowOpacity,onPress, disabled  } = props;
+  // default values are set here because React 19 ignores defaultProps on function components
+  const {
+    children,
+    backgroundColor = '#ffffff',
+    elevation = 3,
+    shadowOpacity = 0.1,
+    onPress,
+    disabled,
+  } = props;
 
   const cardStyle = Platform.select({
     ios: () => 
@@ -18,14 +26,14 @@ const Card = props => {
           shadowOpacity:shadowOpacity, 
           shadowOffset:{ width: 0, height: elevation },
 
-          backgroundColor: props.backgroundColor,
+          backgroundColor,
         }
       }),
     android: () => 
       StyleSheet.create({
         container: {
           elevation:elevation,
-          backgroundColor: props.backgroundColor,
+          backgroundColor,
         }
       })
   })();
@@ -53,13 +61,6 @@ Card.prototype = {
   elevation: PropTypes.number,
   cornerRadius: PropTypes.number,
   shadowOpacity: PropTypes.number
-}
-
-Card.defaultProps = {
-  backgroundColor: '#ffffff',
-  elevation: 3,
-  cornerRadius: 5,
-  shadowOpacity: 0.1
 }
 
 export default Card

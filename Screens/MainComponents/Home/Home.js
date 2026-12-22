@@ -323,14 +323,14 @@ const Home = props => {
                 }}
                 style={{
                   backgroundColor: primaryColor,
-                  justifyContent: 'space-around',
+                  justifyContent: 'flex-start',
                   alignItems: 'center',
                   borderRadius: 10,
                   width: W(110),
                   height: 50,
                   marginTop: 10,
                   flexDirection: 'row',
-                  padding: 10,
+                  paddingHorizontal: 15,
                 }}
               >
                 <Image source={searchIcon} style={{ width: 20, height: 20 }} />
@@ -338,7 +338,7 @@ const Home = props => {
                   style={{
                     color: whiteColor,
                     fontFamily: fonts.Lato_Regular,
-                    fontSize: 18,
+                    fontSize: 16,
                     marginLeft: 7,
                   }}
                 >
@@ -352,14 +352,14 @@ const Home = props => {
               }}
               style={{
                 backgroundColor: primaryColor,
-                justifyContent: 'space-around',
+                justifyContent: 'flex-start',
                 alignItems: 'center',
                 borderRadius: 10,
-                width: W(130),
+                width: W(140),
                 height: 50,
                 marginTop: 10,
                 flexDirection: 'row',
-                padding: 10,
+                paddingHorizontal: 15,
               }}
             >
               <Image source={searchIcon} style={{ width: 20, height: 20 }} />
@@ -367,7 +367,7 @@ const Home = props => {
                 style={{
                   color: whiteColor,
                   fontFamily: fonts.Lato_Regular,
-                  fontSize: 14,
+                  fontSize: 16,
                   marginLeft: 7,
                 }}
               >
