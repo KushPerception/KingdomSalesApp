@@ -16,14 +16,12 @@ import { fonts } from '../../../utility/GlobalStyles';
 import FabButton from '../../CommonComponents/FabButton';
 import HeaderComponent from '../../CommonComponents/Header';
 import LandingCostCard from './LandingCostCard';
-import { isStale, snapshot } from '../../../utility/dataFreshness';
 
 const CostController = props => {
   const tokenRef = useRef(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  const loadedAt = useRef(null);
-  const { list, loading, footerLoading, search, loadMore, refresh } = usePaginatedList({
+  const { list, loading, footerLoading, search, loadMore, refresh, sync } = usePaginatedList({
     fetchPage: (filters, page) =>
       fetchLandingCostList(tokenRef.current, filters, page),
   });
@@ -32,12 +30,7 @@ const CostController = props => {
     useCallback(() => {
       (async () => {
         tokenRef.current = await AsyncStorage.getItem('access_token');
-        if (isStale(loadedAt.current)) {
-          const requested = snapshot();
-          if (await refresh({})) {
-            loadedAt.current = requested;
-          }
-        }
+        sync();
       })();
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),

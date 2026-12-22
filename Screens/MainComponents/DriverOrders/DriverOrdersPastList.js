@@ -18,7 +18,7 @@ import useInternetStatus from "../../../hooks/useInternetStatus";
 import { getPastDriverOrdersList } from "../../db/driverOrders/crud";
 import moment from "moment";
 import { useFocusEffect } from "@react-navigation/native";
-import { isStale, snapshot } from '../../../utility/dataFreshness';
+import fetchPages from '../../../utility/fetchPages';
 
 /* driver order list */
 const DriverOrdersPastList = (props) => {
@@ -30,9 +30,11 @@ const DriverOrdersPastList = (props) => {
   const [Page, setPage] = useState(1);
   const isFetching = useRef(false);
   const loadingMore = useRef(false);
-  // what the first page was loaded against, to decide when to reload
-  const requested = useRef(null);
-  const loadedAt = useRef(null);
+  // for the background refresh when the screen is opened again
+  const pagesShown = useRef(0);
+  const generation = useRef(0);
+  const listRef = useRef([]);
+  const onFocusRef = useRef(null);
   const wasOffline = useRef(false);
   const [NextPageUrl, setNextPageUrl] = useState("");
   const [orderCount, setOrderCount] = useState("");
@@ -46,9 +48,7 @@ const DriverOrdersPastList = (props) => {
       // The screen is focused
       // Call any action
       //getData();
-      if (isStale(loadedAt.current)) {
-        setPage(1);
-      }
+      onFocusRef.current?.();
     });
 
     // Return the function to unsubscribe from the event so it gets removed on unmount
@@ -89,8 +89,8 @@ const DriverOrdersPastList = (props) => {
   //Function
 
   const OrderListCallback = (response) => {
+    pagesShown.current = Page;
     if (Page === 1) {
-      loadedAt.current = requested.current;
       setNextPageUrl(response?.pagination?.next_page_url);
       setAllOrderList(response?.data);
       syncPastDriverOrders(response?.data);
@@ -110,9 +110,7 @@ const DriverOrdersPastList = (props) => {
 
   const GetAllOrdersList = async (UserToken, Page) => {
     isFetching.current = true;
-    if (Page === 1) {
-      requested.current = snapshot();
-    }
+    generation.current += 1;
     setPage(Page + 1);
     let OrderObject = {
       UserToken: UserToken,
@@ -126,6 +124,49 @@ const DriverOrdersPastList = (props) => {
       "past"
     );
   };
+
+  // asks the server again for everything on screen, without any spinner, and
+  // updates the list only if something is different
+  const refreshInBackground = async () => {
+    if (!InternetStatus || isFetching.current) {
+      return;
+    }
+    if (!pagesShown.current) {
+      // nothing loaded yet, so load normally
+      setPage(1);
+      return;
+    }
+    const startedAt = generation.current;
+    const token = await AsyncStorage.getItem('access_token');
+    if (token === null) {
+      return;
+    }
+    const result = await fetchPages(
+      (page, done, setLoading) =>
+        GetDriverOrdersPagination(
+          { UserToken: token, page },
+          done,
+          setLoading,
+          "past",
+        ),
+      pagesShown.current,
+    );
+    // dropped if a page failed, or the user has since refreshed or scrolled on
+    if (!result || startedAt !== generation.current) {
+      return;
+    }
+    pagesShown.current = result.pages;
+    setPage(result.pages + 1);
+    setNextPageUrl(result.nextPageUrl);
+    if (JSON.stringify(result.data) !== JSON.stringify(listRef.current)) {
+      setAllOrderList(result.data);
+      syncPastDriverOrders(result.data);
+      setOrderCount(result.total);
+      setSyncOrderCount(getPastDriverOrdersList()?.length);
+    }
+  };
+  listRef.current = AllOrderList;
+  onFocusRef.current = refreshInBackground;
 
   // the list stays on screen while loading, so block repeat "load more" calls
   const trackLoading = value => {

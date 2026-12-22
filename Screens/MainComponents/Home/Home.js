@@ -31,7 +31,7 @@ import LoaderComponent from '../../CommonComponents/LoaderComponent';
 import OfflineNotice from '../../CommonComponents/OfflineNotice';
 import HomeListCard from './HomeListCard';
 import DeviceInfo from 'react-native-device-info';
-import { isStale, snapshot } from '../../../utility/dataFreshness';
+import fetchPages from '../../../utility/fetchPages';
 
 const Home = props => {
   //Props
@@ -45,9 +45,11 @@ const Home = props => {
   const [Page, setPage] = useState(1);
   const isFetching = useRef(false);
   const loadingMore = useRef(false);
-  // what the first page was loaded against, to decide when to reload
-  const requested = useRef(null);
-  const loadedAt = useRef(null);
+  // for the background refresh when the screen is opened again
+  const pagesShown = useRef(0);
+  const generation = useRef(0);
+  const listRef = useRef([]);
+  const onFocusRef = useRef(null);
   const [NextPageUrl, setNextPageUrl] = useState('');
   //Effect
   const [InternetStatus, setInternetStatus] = useInternetStatus();
@@ -57,9 +59,7 @@ const Home = props => {
       // The screen is focused
       // Call any action
       console.log('Focus called');
-      if (isStale(loadedAt.current)) {
-        setPage(1);
-      }
+      onFocusRef.current?.();
       //getData();
     });
 
@@ -118,8 +118,8 @@ const Home = props => {
 
   const OrderListCallback = response => {
     console.log('Order Listing', response);
+    pagesShown.current = Page;
     if (Page === 1) {
-      loadedAt.current = requested.current;
       setNextPageUrl(response?.pagination?.next_page_url);
       setAllOrderList(response?.data);
     } else {
@@ -136,9 +136,7 @@ const Home = props => {
 
   const GetAllOrdersList = async (UserToken, Page) => {
     isFetching.current = true;
-    if (Page === 1) {
-      requested.current = snapshot();
-    }
+    generation.current += 1;
     console.log('Get order listing called');
     await setPage(Page + 1);
     let OrderObject = {
@@ -147,6 +145,45 @@ const Home = props => {
     };
     GetAllOrdersFromServer(OrderObject, OrderListCallback, trackLoading);
   };
+
+  // asks the server again for everything on screen, without any spinner, and
+  // updates the list only if something is different
+  const refreshInBackground = async () => {
+    if (isFetching.current) {
+      return;
+    }
+    if (!pagesShown.current) {
+      // nothing loaded yet, so load normally
+      setPage(1);
+      return;
+    }
+    const startedAt = generation.current;
+    const token = await AsyncStorage.getItem('access_token');
+    if (token === null) {
+      return;
+    }
+    const result = await fetchPages(
+      (page, done, setLoading) =>
+        GetAllOrdersFromServer(
+          { UserToken: token, page },
+          done,
+          setLoading,
+        ),
+      pagesShown.current,
+    );
+    // dropped if a page failed, or the user has since refreshed or scrolled on
+    if (!result || startedAt !== generation.current) {
+      return;
+    }
+    pagesShown.current = result.pages;
+    setPage(result.pages + 1);
+    setNextPageUrl(result.nextPageUrl);
+    if (JSON.stringify(result.data) !== JSON.stringify(listRef.current)) {
+      setAllOrderList(result.data);
+    }
+  };
+  listRef.current = AllOrderList;
+  onFocusRef.current = refreshInBackground;
 
   // the list stays on screen while loading, so block repeat "load more" calls
   const trackLoading = value => {

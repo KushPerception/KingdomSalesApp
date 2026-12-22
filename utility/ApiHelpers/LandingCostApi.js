@@ -1,5 +1,4 @@
 import { mainUrl } from './StagingApis';
-import { trackedFetch as fetch } from '../dataFreshness';
 
 const StagApiUrl = `${mainUrl}api`;
 

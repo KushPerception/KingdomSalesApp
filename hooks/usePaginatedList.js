@@ -18,6 +18,8 @@ const usePaginatedList = ({ fetchPage }) => {
   // A new search replaces whatever is still loading. Only the latest request
   // may update the screen.
   const requestRef = useRef(0);
+  // pages currently shown, for sync()
+  const pagesRef = useRef(0);
   // FlatList fires onEndReached spuriously on an empty list (content height
   // < viewport) — this can happen before the screen's first search() call
   // (e.g. while it's still awaiting the auth token from storage). Without
@@ -49,6 +51,7 @@ const usePaginatedList = ({ fetchPage }) => {
       setFooterLoading(false);
       // a refresh keeps the current rows and paging until new data arrives
       if (!keepList) {
+        pagesRef.current = 0;
         setPage(1);
         setList([]);
         setNoMorePages(false);
@@ -74,9 +77,9 @@ const usePaginatedList = ({ fetchPage }) => {
         ),
       );
       setList(prev => (reset ? items : [...prev, ...items]));
+      pagesRef.current = pageNo;
       setPage(pageNo);
       setNoMorePages(pageNo >= lastPage);
-      return true;
     } catch (e) {
       if (requestId !== requestRef.current) return;
       console.error(
@@ -108,6 +111,40 @@ const usePaginatedList = ({ fetchPage }) => {
     return runFetch(filtersRef.current, 1, true, true);
   };
 
+  // asks the server again for every page on screen, without any spinner, and
+  // updates the list only if something is different. Safe to call from an old
+  // closure, as it reads only refs
+  const sync = async () => {
+    if (fetchingRef.current) return;
+    if (!pagesRef.current) {
+      await refresh(filtersRef.current);
+      return;
+    }
+    const startedAt = requestRef.current;
+    try {
+      let items = [];
+      let pageNo = 0;
+      let lastPage = 1;
+      do {
+        pageNo += 1;
+        const result = await fetchPage(filtersRef.current, pageNo);
+        items = items.concat(result.items);
+        lastPage = result.lastPage;
+      } while (pageNo < pagesRef.current && pageNo < lastPage);
+      // dropped if a search, refresh or "load more" has started since
+      if (startedAt !== requestRef.current) return;
+      pagesRef.current = pageNo;
+      setPage(pageNo);
+      setNoMorePages(pageNo >= lastPage);
+      setList(prev =>
+        JSON.stringify(prev) === JSON.stringify(items) ? prev : items,
+      );
+    } catch (e) {
+      // keep what is on screen
+      console.log('[usePaginatedList] background refresh failed', e.message);
+    }
+  };
+
   const loadMore = () => {
     if (!hasSearchedRef.current) return;
     if (loading || footerLoading || noMorePages || fetchingRef.current) return;
@@ -121,6 +158,7 @@ const usePaginatedList = ({ fetchPage }) => {
     noMorePages,
     error,
     refresh,
+    sync,
     search,
     clear,
     loadMore,
