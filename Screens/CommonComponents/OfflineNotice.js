@@ -58,7 +58,7 @@ const OfflineNotice = (props) => {
         visible={!isConnected}
         transparent={true}
         animationType="slide"
-        supportedOrientations="landscape"
+        supportedOrientations={['portrait', 'landscape']}
       >
         <View style={styles.pageContainer}>
           <View style={styles.addNoteModalContainer}>

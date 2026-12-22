@@ -17,23 +17,50 @@ export const setInternetStatus = value => {
   screens.forEach(update => update(value));
 };
 
-// The phone's network status can be out of date, so when it says "offline" ask
-// the server. Any response, whatever its status code, means we are online.
-// A failed check changes nothing.
-export const recheckConnection = async () => {
+// true if the server answers at all, whatever the status code
+const canReachServer = async () => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const state = await NetInfo.refresh();
-    if (!state.isConnected) {
-      await fetch(mainUrl, { method: 'HEAD', signal: controller.signal });
-    }
-    setInternetStatus(true);
+    await fetch(mainUrl, { method: 'HEAD', signal: controller.signal });
     return true;
   } catch (e) {
     return false;
   } finally {
     clearTimeout(timeout);
+  }
+};
+
+// The phone's network status can be out of date, so when it says "offline" ask
+// the server. A failed check changes nothing.
+export const recheckConnection = async () => {
+  try {
+    const state = await NetInfo.refresh();
+    if (!state.isConnected && !(await canReachServer())) {
+      return false;
+    }
+    setInternetStatus(true);
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+
+// counts network changes, so a slow check cannot overwrite newer news
+let latestChange = 0;
+
+// Do not call recheckConnection from here: NetInfo.refresh() notifies this
+// listener again, which would loop.
+const onNetworkChange = async state => {
+  const change = ++latestChange;
+  // null means "not known yet", which is not treated as offline
+  if (state.isConnected !== false) {
+    setInternetStatus(true);
+    return;
+  }
+  const reachable = await canReachServer();
+  if (change === latestChange) {
+    setInternetStatus(reachable);
   }
 };
 
@@ -44,10 +71,7 @@ const useInternetStatus = () => {
     screens.add(setStatus);
     if (!isSubscribed) {
       isSubscribed = true;
-      // null means "not known yet", which is not treated as offline
-      NetInfo.addEventListener(state =>
-        setInternetStatus(state.isConnected !== false),
-      );
+      NetInfo.addEventListener(onNetworkChange);
       // driver screens have no popup, so also check on return to the app
       AppState.addEventListener('change', appState => {
         if (appState === 'active' && !isOnline) {
