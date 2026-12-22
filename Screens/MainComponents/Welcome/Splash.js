@@ -17,21 +17,21 @@ const Splash = props => {
       if (Userinfo === null) {
         setTimeout(
           () => {
-            props.navigation.navigate('Login');
+            props.navigation.replace('Login');
           },
           Platform.OS === 'ios' ? 100 : 1000,
         );
       } else if (Userinfo?.SLNO !== null || '' || undefined) {
         setTimeout(
           () => {
-            props.navigation.navigate('MPinOtp');
+            props.navigation.replace('MPinOtp');
           },
           Platform.OS === 'ios' ? 100 : 1000,
         );
       } else {
         setTimeout(
           () => {
-            props.navigation.navigate('Login');
+            props.navigation.replace('Login');
           },
           Platform.OS === 'ios' ? 100 : 1000,
         );

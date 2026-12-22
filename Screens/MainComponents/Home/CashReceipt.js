@@ -1,7 +1,7 @@
 // CashReceipt.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import useInternetStatus from "../../../hooks/useInternetStatus";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -70,6 +70,58 @@ const CashReceipt = (props) => {
     getData();
   }, []);
 
+  // coming back from print, edit or create: reload quietly, keeping filters
+  const applied = useRef(null);
+  const generation = useRef(0);
+  const onFocusRef = useRef(null);
+
+  useEffect(
+    () =>
+      props.navigation.addListener("focus", () => onFocusRef.current?.()),
+    [props.navigation]
+  );
+
+  const refreshInBackground = async () => {
+    const pagesShown = noMorePage ? Page : Page - 1;
+    if (!applied.current || loading || footerLoading) {
+      return;
+    }
+    const startedAt = generation.current;
+    const { company, keyword, filterDate } = applied.current;
+    try {
+      const token = await AsyncStorage.getItem("access_token");
+      let rows = [];
+      let pageNo = 0;
+      let isLast = false;
+      do {
+        pageNo += 1;
+        await getCashReceiptList(
+          token,
+          company,
+          keyword,
+          filterDate,
+          [],
+          (data) => (rows = rows.concat(data)),
+          pageNo,
+          () => {},
+          undefined,
+          (value) => (isLast = value),
+          undefined
+        );
+      } while (!isLast && pageNo < pagesShown);
+      if (startedAt !== generation.current) {
+        return;
+      }
+      setCashReceiptList(rows);
+      setNoMorePage(isLast);
+      setPage(isLast ? pageNo : pageNo + 1);
+    } catch (e) {
+      // keep what is on screen
+      console.log(e);
+    }
+  };
+  onFocusRef.current = refreshInBackground;
+
   const getData = async () => {
     try {
       const UserToken = await AsyncStorage.getItem("access_token");
@@ -108,6 +160,8 @@ const CashReceipt = (props) => {
     Page,
     setLoading
   ) => {
+    generation.current += 1;
+    applied.current = { company, keyword, filterDate };
     const UserToken = await AsyncStorage.getItem("access_token");
     await getCashReceiptList(
       UserToken,
@@ -131,6 +185,10 @@ const CashReceipt = (props) => {
         <View style={styles.footer}>
           <ButtonWithLoader
             onPress={async () => {
+              // the pull to refresh in progress will replace these rows
+              if (refreshing) {
+                return;
+              }
               await getCashReceipts(
                 company,
                 keyword,
@@ -200,7 +258,7 @@ const CashReceipt = (props) => {
             <View>
               <TouchableOpacity
                 onPress={() => {
-                  props.navigation.replace("DriverCashReceipt", {
+                  props.navigation.navigate("DriverCashReceipt", {
                     SLNO: item?.SLNO,
                   });
                 }}
@@ -215,7 +273,7 @@ const CashReceipt = (props) => {
               {item.Printed == null || item.Printed == false ? (
                 <TouchableOpacity
                   onPress={() => {
-                    props.navigation.replace("EditCashReceipt", {
+                    props.navigation.navigate("EditCashReceipt", {
                       cashReceipt: item,
                     });
                   }}
@@ -364,8 +422,13 @@ const CashReceipt = (props) => {
             refreshing={refreshing}
             onRefresh={async () => {
               setRefreshing(true);
-              await getCashReceipts(company, keyword, filterDate, [], 1, setLoading);
-              setRefreshing(false);
+              try {
+                await getCashReceipts(company, keyword, filterDate, [], 1, setLoading);
+              } catch (e) {
+                console.log(e);
+              } finally {
+                setRefreshing(false);
+              }
             }}
           />
         </View>
@@ -402,8 +465,7 @@ const CashReceipt = (props) => {
       >
         <TouchableOpacity
           onPress={() => {
-            props.navigation.replace("CreateCashReceipt");
-            setCompaniesList([]);
+            props.navigation.navigate("CreateCashReceipt");
           }}
         >
           <Image source={AddPurpleIcon} style={{ width: 60, height: 60 }} />

@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import moment from 'moment';
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Alert,
   ActivityIndicator,
   FlatList,
   StyleSheet,
@@ -131,6 +132,10 @@ const PurchaseOrderList = ({ navigation }) => {
       refresh(buildFilters());
     } catch (e) {
       console.error('[PurchaseOrderList] handlePOAction error:', e.message);
+      Alert.alert(
+        mode === 'reject' ? 'Reject failed' : 'Approval failed',
+        e.message || 'Something went wrong. Please try again.',
+      );
     } finally {
       setPOActioning(false);
     }

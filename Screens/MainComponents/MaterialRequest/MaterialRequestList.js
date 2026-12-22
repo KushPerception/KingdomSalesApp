@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import useInternetStatus from '../../../hooks/useInternetStatus';
 import moment from 'moment';
-import React, { useEffect, useRef, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FlatList,
   Alert,
@@ -43,7 +44,7 @@ const MaterialRequestList = props => {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  const { list, loading, footerLoading, noMorePages, search, loadMore, refresh } =
+  const { list, loading, footerLoading, noMorePages, search, loadMore, refresh, sync } =
     usePaginatedList({
       fetchPage: (filters, page) =>
         fetchMaterialRequestList(tokenRef.current, filters, page),
@@ -77,6 +78,17 @@ const MaterialRequestList = props => {
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [keyword, searchBy, fromDate, toDate]);
+
+  // shows a newly submitted or edited request on return
+  useFocusEffect(
+    useCallback(() => {
+      // no token yet means the first load has not started
+      if (tokenRef.current) {
+        sync();
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []),
+  );
 
   const handleLogout = () => {
     Alert.alert('Hold on!', 'Are you sure you want to Logout from App?', [

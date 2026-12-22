@@ -330,7 +330,7 @@ const MaterialRequestAttachment = props => {
           [
             {
               text: 'OK',
-              onPress: () => props.navigation.navigate('MaterialRequestList'),
+              onPress: () => props.navigation.popTo('MaterialRequestList'),
             },
           ],
         );

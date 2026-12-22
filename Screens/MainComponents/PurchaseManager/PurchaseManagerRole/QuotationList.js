@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import moment from 'moment';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Alert,
   ActivityIndicator,
   FlatList,
   StyleSheet,
@@ -109,6 +110,10 @@ const QuotationList = ({ navigation }) => {
       refresh(buildFilters());
     } catch (e) {
       console.error('[QuotationList] handleApprove error:', e.message);
+      Alert.alert(
+        'Approval failed',
+        e.message || 'Something went wrong. Please try again.',
+      );
     } finally {
       setApproving(false);
     }

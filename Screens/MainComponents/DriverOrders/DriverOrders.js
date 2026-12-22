@@ -1,6 +1,6 @@
 // DriverOrders.js
 import React, { useEffect, useState, useRef } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import { Alert, DeviceEventEmitter, StyleSheet, View } from "react-native";
 import { BlackColor, whiteColor } from "../../../utility/colors";
 import DriverOrderList from "./DriverOrderList";
 import DriverOrdersPastList from "./DriverOrdersPastList";
@@ -91,6 +91,8 @@ const DriverOrders = (props) => {
     setSyncloading(true);
     try {
       const { sent, total } = await syncSettledSignatures();
+      // both order lists reload, so synced orders show as delivered
+      DeviceEventEmitter.emit("driverOrdersSynced");
       setModalText(
         sent === total
           ? { type: "success", text: "Sync Successful" }

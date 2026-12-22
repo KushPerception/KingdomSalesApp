@@ -6,7 +6,7 @@ import {
   StyleSheet,
   FlatList,
   RefreshControl,
-  ActivityIndicator,
+  ActivityIndicator, DeviceEventEmitter
 } from "react-native";
 import { PurpleColor, primaryColor, whiteColor } from "../../../utility/colors";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
@@ -66,7 +66,8 @@ const DriverOrdersPastList = (props) => {
         wasOffline.current = false;
       } else {
         wasOffline.current = true;
-        var orderList = getPastDriverOrdersList();
+        // plain copies: the cache is rewritten while these are still on screen
+        var orderList = Array.from(getPastDriverOrdersList(), (order) => order.toJSON());
         setAllOrderList(orderList);
         setloading(false);
       }
@@ -90,6 +91,7 @@ const DriverOrdersPastList = (props) => {
 
   const OrderListCallback = (response) => {
     pagesShown.current = Page;
+    setPage(Page + 1);
     if (Page === 1) {
       setNextPageUrl(response?.pagination?.next_page_url);
       setAllOrderList(response?.data);
@@ -111,7 +113,16 @@ const DriverOrdersPastList = (props) => {
   const GetAllOrdersList = async (UserToken, Page) => {
     isFetching.current = true;
     generation.current += 1;
-    setPage(Page + 1);
+    // a newer request (such as pull to refresh) makes this one stale
+    const requestId = generation.current;
+    const ifCurrent = callback => value => {
+      if (requestId === generation.current) {
+        callback(value);
+      }
+    };
+    if (Page === 1) {
+      loadingMore.current = false;
+    }
     let OrderObject = {
       UserToken: UserToken,
       page: Page,
@@ -119,11 +130,14 @@ const DriverOrdersPastList = (props) => {
     console.log("start time", moment().format("HH:mm:ss"));
     GetDriverOrdersPagination(
       OrderObject,
-      OrderListCallback,
-      trackLoading,
+      ifCurrent(OrderListCallback),
+      ifCurrent(trackLoading),
       "past"
     );
   };
+
+  // a failed first load leaves Page at 1, where setPage(1) would do nothing
+  const reloadFirstPage = () => (Page === 1 ? getData() : setPage(1));
 
   // asks the server again for everything on screen, without any spinner, and
   // updates the list only if something is different
@@ -132,8 +146,10 @@ const DriverOrdersPastList = (props) => {
       return;
     }
     if (!pagesShown.current) {
-      // nothing loaded yet, so load normally
-      setPage(1);
+      // the first load failed, so try it again (unless it has not started yet)
+      if (generation.current) {
+        reloadFirstPage();
+      }
       return;
     }
     const startedAt = generation.current;
@@ -168,6 +184,14 @@ const DriverOrdersPastList = (props) => {
   listRef.current = AllOrderList;
   onFocusRef.current = refreshInBackground;
 
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener(
+      "driverOrdersSynced",
+      () => onFocusRef.current?.()
+    );
+    return () => subscription.remove();
+  }, []);
+
   // the list stays on screen while loading, so block repeat "load more" calls
   const trackLoading = value => {
     if (!value) {
@@ -186,7 +210,7 @@ const DriverOrdersPastList = (props) => {
   };
 
   const OnRefreshList = () => {
-    setPage(1);
+    reloadFirstPage();
   };
 
   //Render

@@ -316,10 +316,25 @@ const OrderDetails = (props) => {
           SendDeliveryNoteObject
         );
         setloading(false);
+        // the driver may have gone back while it was uploading
+        const stillHere = props.navigation.isFocused();
+        // the server refused the content, so sending it again cannot help.
+        // 401, 408 and 429 can succeed later and stay queued
+        const refused =
+          status >= 400 && status < 500 && ![401, 408, 429].includes(status);
         if (ok) {
           deleteSyncedSettledDriverOrder(queuedId);
           markSigned();
-          SignatureCallback(setSignaturePresent, setEmptySignatureError);
+          if (stillHere) {
+            SignatureCallback(setSignaturePresent, setEmptySignatureError);
+          }
+        } else if (refused) {
+          deleteSyncedSettledDriverOrder(queuedId);
+          setSignaturePresent(false);
+          Alert.alert(
+            "Signature not accepted",
+            `The server rejected it (error ${status}). Please check the details and sign again.`
+          );
         } else {
           markSigned();
           Alert.alert(
@@ -330,7 +345,9 @@ const OrderDetails = (props) => {
                 : "The server could not be reached."
             } It is saved on this device. Use Sync to send it later.`
           );
-          props.navigation.goBack();
+          if (stillHere) {
+            props.navigation.goBack();
+          }
         }
       } else {
         markSigned();

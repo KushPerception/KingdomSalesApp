@@ -119,6 +119,7 @@ const Home = props => {
   const OrderListCallback = response => {
     console.log('Order Listing', response);
     pagesShown.current = Page;
+    setPage(Page + 1);
     if (Page === 1) {
       setNextPageUrl(response?.pagination?.next_page_url);
       setAllOrderList(response?.data);
@@ -137,14 +138,26 @@ const Home = props => {
   const GetAllOrdersList = async (UserToken, Page) => {
     isFetching.current = true;
     generation.current += 1;
+    // a newer request (such as pull to refresh) makes this one stale
+    const requestId = generation.current;
+    const ifCurrent = callback => value => {
+      if (requestId === generation.current) {
+        callback(value);
+      }
+    };
+    if (Page === 1) {
+      loadingMore.current = false;
+    }
     console.log('Get order listing called');
-    await setPage(Page + 1);
     let OrderObject = {
       UserToken: UserToken,
       page: Page,
     };
-    GetAllOrdersFromServer(OrderObject, OrderListCallback, trackLoading);
+    GetAllOrdersFromServer(OrderObject, ifCurrent(OrderListCallback), ifCurrent(trackLoading));
   };
+
+  // a failed first load leaves Page at 1, where setPage(1) would do nothing
+  const reloadFirstPage = () => (Page === 1 ? getData() : setPage(1));
 
   // asks the server again for everything on screen, without any spinner, and
   // updates the list only if something is different
@@ -153,8 +166,10 @@ const Home = props => {
       return;
     }
     if (!pagesShown.current) {
-      // nothing loaded yet, so load normally
-      setPage(1);
+      // the first load failed, so try it again (unless it has not started yet)
+      if (generation.current) {
+        reloadFirstPage();
+      }
       return;
     }
     const startedAt = generation.current;
@@ -203,7 +218,7 @@ const Home = props => {
   };
 
   const OnRefreshList = () => {
-    setPage(1);
+    reloadFirstPage();
   };
 
   const OnClickAddCustomerIcon = () => {

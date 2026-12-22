@@ -276,7 +276,14 @@ const AttachmentImageViewer = memo(({ attachment, attachmentModule }) => {
   const config = getConfig(ext);
   if (!config) return null;
 
-  const cacheKey = [name, attachment.ATTACHDATE, attachment.ATTACHSIZE]
+  // module and number identify the file; name, date and size alone can repeat
+  const cacheKey = [
+    attachmentModule,
+    slno,
+    name,
+    attachment.ATTACHDATE,
+    attachment.ATTACHSIZE,
+  ]
     .filter(Boolean)
     .join('_');
 

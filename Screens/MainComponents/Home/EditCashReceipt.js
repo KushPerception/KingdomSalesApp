@@ -235,7 +235,7 @@ const EditCashReceipt = (props) => {
         );
         setLoading(false);
         // In CreateCashReceipt.js
-        props.navigation.replace("CashReceipt", { refreshData: getData });
+        props.navigation.popTo("CashReceipt");
       } else {
         const errorData = await response.json();
         Alert.alert(
@@ -282,7 +282,7 @@ const EditCashReceipt = (props) => {
         BackTitle={true}
         Title="Edit Cash Receipt"
         onBackPress={() =>
-          props.navigation.replace("CashReceipt", { refreshData: getData })
+          props.navigation.popTo("CashReceipt")
         }
       />
       <OfflineNotice

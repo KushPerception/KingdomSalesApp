@@ -78,7 +78,7 @@ const DriverInvoice = (props) => {
 
   const checkPermission = async () => {
     if (Platform.OS === "ios" || Platform.Version >= 29) {
-      downloadFile();
+      await downloadFile();
     } else {
       try {
         const granted = await PermissionsAndroid.request(
@@ -91,7 +91,7 @@ const DriverInvoice = (props) => {
         );
         if (granted === PermissionsAndroid.RESULTS.GRANTED) {
           // Start downloading
-          downloadFile();
+          await downloadFile();
           console.log("Storage Permission Granted.");
         } else {
           // If permission denied then show alert
@@ -114,10 +114,14 @@ const DriverInvoice = (props) => {
         useDownloadManager: true,
       },
     };
-    RNFetchBlob.config(options)
+    return RNFetchBlob.config(options)
       .fetch("GET", downloadUrl)
-      .then((res) => {
+      .then(() => {
         alert("File Download Successfully.");
+      })
+      .catch((error) => {
+        console.log(error);
+        alert("File download failed. Please try again.");
       });
   };
 
