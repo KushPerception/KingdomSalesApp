@@ -18,6 +18,7 @@ import { getTodayDriverOrdersList } from "../../db/driverOrders/crud";
 import moment from "moment";
 import { useFocusEffect } from "@react-navigation/native";
 import fetchPages from '../../../utility/fetchPages';
+import sameData from '../../../utility/sameData';
 
 /* driver order list */
 const DriverOrderList = (props) => {
@@ -173,7 +174,7 @@ const DriverOrderList = (props) => {
     pagesShown.current = result.pages;
     setPage(result.pages + 1);
     setNextPageUrl(result.nextPageUrl);
-    if (JSON.stringify(result.data) !== JSON.stringify(listRef.current)) {
+    if (!sameData(result.data, listRef.current)) {
       setAllOrderList(result.data);
       syncTodayDriverOrders(result.data);
       setOrderCount(result.total);

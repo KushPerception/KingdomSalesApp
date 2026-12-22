@@ -72,9 +72,14 @@ const NeedAReciept = (props) => {
   };
 
   const printDineInReceipt = async () => {
-    let receiptData = InternetStatus
-      ? ReceiptData?.print
-      : OrderListItem?.receiptData;
+    // the copy saved with the order is used if the latest one has not loaded
+    let receiptData =
+      (InternetStatus && ReceiptData?.print) || OrderListItem?.receiptData;
+    if (!receiptData?.company_info || !receiptData?.order) {
+      Alert.alert("Receipt not loaded", "Please check the connection and try again.");
+      getData();
+      return;
+    }
     console.log("PRINT CALLED", receiptData?.title);
     let { title, group_vat, address, phone, email } = receiptData?.company_info;
 
@@ -133,7 +138,7 @@ const NeedAReciept = (props) => {
         await SunmiInnerPrinter.printOriginalText(`${"Site: " + SITE}\n`);
         await SunmiInnerPrinter.printOriginalText(` \n`);
         await SunmiInnerPrinter.printOriginalText(
-          `${"LPO: " + LPO === "" ? "N/A" : LPO}\n`
+          `${"LPO: " + (LPO || "N/A")}\n`
         );
         await SunmiInnerPrinter.printOriginalText(
           `${"------------------------------"}\n`
@@ -173,7 +178,7 @@ const NeedAReciept = (props) => {
         <Pdf
           source={{
             uri: `${"data:application/pdf;base64,"}${
-              InternetStatus ? PdfInvoice : OrderListItem.receiptPdf
+              (InternetStatus && PdfInvoice) || OrderListItem?.receiptPdf
             }`,
           }}
           onLoadComplete={(numberOfPages, filePath) => {

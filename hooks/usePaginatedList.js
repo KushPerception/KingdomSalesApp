@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import sameData from '../utility/sameData';
 
 // fetchPage: (filters, page) => Promise<{items: any[], lastPage: number}>
 const usePaginatedList = ({ fetchPage }) => {
@@ -137,7 +138,7 @@ const usePaginatedList = ({ fetchPage }) => {
       setPage(pageNo);
       setNoMorePages(pageNo >= lastPage);
       setList(prev =>
-        JSON.stringify(prev) === JSON.stringify(items) ? prev : items,
+        sameData(prev, items) ? prev : items,
       );
     } catch (e) {
       // keep what is on screen

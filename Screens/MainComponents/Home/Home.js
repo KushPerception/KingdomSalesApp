@@ -32,6 +32,7 @@ import OfflineNotice from '../../CommonComponents/OfflineNotice';
 import HomeListCard from './HomeListCard';
 import DeviceInfo from 'react-native-device-info';
 import fetchPages from '../../../utility/fetchPages';
+import sameData from '../../../utility/sameData';
 
 const Home = props => {
   //Props
@@ -193,7 +194,7 @@ const Home = props => {
     pagesShown.current = result.pages;
     setPage(result.pages + 1);
     setNextPageUrl(result.nextPageUrl);
-    if (JSON.stringify(result.data) !== JSON.stringify(listRef.current)) {
+    if (!sameData(result.data, listRef.current)) {
       setAllOrderList(result.data);
     }
   };
