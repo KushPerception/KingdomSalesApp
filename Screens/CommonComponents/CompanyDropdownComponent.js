@@ -40,10 +40,9 @@ const CompanyDropdownComponent = (props) => {
             data={companyList.filter((item) =>
               item?.Division.toLowerCase().includes(searchText.toLowerCase())
             )}
-            keyExtractor={(item) => item}
-            renderItem={({ item, index }) => (
+            keyExtractor={(item, index) => `${item?.Division}-${index}`}
+            renderItem={({ item }) => (
               <TouchableOpacity
-                key={index}
                 onPress={() => onSelectDivision(item)}
                 style={{ borderBottomWidth: 0.3 }}
               >

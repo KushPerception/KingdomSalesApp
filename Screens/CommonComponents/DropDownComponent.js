@@ -62,10 +62,9 @@ const DropDownComponent = (props) => {
                   )
                 : item.toLowerCase().includes(searchText.toLowerCase())
             )}
-            keyExtractor={(item) => item}
-            renderItem={({ item, index }) => (
+            keyExtractor={(item, index) => `${item?.SalesMan ?? item}-${index}`}
+            renderItem={({ item }) => (
               <TouchableOpacity
-                key={index}
                 onPress={() => onSelectDivision(item)}
                 style={{ borderBottomWidth: 0.3 }}
               >

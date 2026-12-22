@@ -41,10 +41,9 @@ const PaymentModeDropdowncomponent = (props) => {
 
           <FlatList
             data={paymentModeList}
-            keyExtractor={(item) => item}
-            renderItem={({ item, index }) => (
+            keyExtractor={(item, index) => `${item?.PaymentMode}-${index}`}
+            renderItem={({ item }) => (
               <TouchableOpacity
-                key={index}
                 onPress={() => onSelectPaymentMode(item)}
                 style={{ borderBottomWidth: 0.3 }}
               >
