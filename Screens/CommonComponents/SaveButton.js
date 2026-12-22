@@ -1,17 +1,19 @@
 import React from 'react'
 import {View,Text, TouchableOpacity, StyleSheet,Dimensions} from 'react-native'
 import { primaryColor, whiteColor } from '../../utility/colors'
+import useTapGuard from '../../hooks/useTapGuard'
 const {width,height} = Dimensions.get('window')
 import {W,H, fonts} from '../../utility/GlobalStyles'
 
 const SaveButton = (props) => {
     let{title, onPress, BgColor, borderColor,TitleColor} = props
+    const handlePress = useTapGuard(onPress)
 
     return (
         <View>
        
         <View style = {styles.ButtonView}>
-        <TouchableOpacity style = {[styles.ButtonStyle,,{backgroundColor:BgColor?BgColor:primaryColor, borderColor:borderColor?borderColor:primaryColor}]} onPress = {onPress}>
+        <TouchableOpacity style = {[styles.ButtonStyle,,{backgroundColor:BgColor?BgColor:primaryColor, borderColor:borderColor?borderColor:primaryColor}]} onPress = {handlePress}>
             <Text style = {[styles.TitleText,{color:TitleColor?TitleColor:whiteColor}]}>{title}</Text>
         </TouchableOpacity>
         </View>

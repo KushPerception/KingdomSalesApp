@@ -351,12 +351,12 @@ const CashReceipt = (props) => {
           <Image source={searchIcon} style={{ width: 25, height: 25 }} />
         </TouchableOpacity>
       </View>
-      {cashReceiptList.length > 0 && loading === false ? (
+      {cashReceiptList.length > 0 ? (
         <View style={[styles.container, { marginBottom: 20, marginTop: 5 }]}>
           <FlatList
             data={cashReceiptList}
             keyExtractor={(item, index) => index + ""}
-            ListFooterComponent={RenderFootorComponent}
+            ListFooterComponent={RenderFootorComponent()}
             onEndReachedThreshold={1}
             removeClippedSubviews={true}
             extraData={cashReceiptList}
@@ -364,7 +364,6 @@ const CashReceipt = (props) => {
             refreshing={refreshing}
             onRefresh={async () => {
               setRefreshing(true);
-              setCashReceiptList([]);
               await getCashReceipts(company, keyword, filterDate, [], 1, setLoading);
               setRefreshing(false);
             }}

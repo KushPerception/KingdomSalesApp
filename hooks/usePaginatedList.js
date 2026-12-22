@@ -25,7 +25,7 @@ const usePaginatedList = ({ fetchPage }) => {
   // whatever token happens to be available yet, which can 401.
   const hasSearchedRef = useRef(false);
 
-  const runFetch = async (filters, pageNo, reset) => {
+  const runFetch = async (filters, pageNo, reset, keepList = false) => {
     // only "load more" waits its turn; a new search must never be dropped
     if (!reset && fetchingRef.current) {
       console.log(
@@ -47,9 +47,12 @@ const usePaginatedList = ({ fetchPage }) => {
     if (reset) {
       setLoading(true);
       setFooterLoading(false);
-      setPage(1);
-      setList([]);
-      setNoMorePages(false);
+      // a refresh keeps the current rows and paging until new data arrives
+      if (!keepList) {
+        setPage(1);
+        setList([]);
+        setNoMorePages(false);
+      }
     } else {
       setFooterLoading(true);
     }
@@ -97,6 +100,13 @@ const usePaginatedList = ({ fetchPage }) => {
 
   const clear = defaultFilters => search(defaultFilters);
 
+  // reloads page 1 without emptying the list first
+  const refresh = filters => {
+    hasSearchedRef.current = true;
+    filtersRef.current = filters ?? {};
+    return runFetch(filtersRef.current, 1, true, true);
+  };
+
   const loadMore = () => {
     if (!hasSearchedRef.current) return;
     if (loading || footerLoading || noMorePages || fetchingRef.current) return;
@@ -109,6 +119,7 @@ const usePaginatedList = ({ fetchPage }) => {
     footerLoading,
     noMorePages,
     error,
+    refresh,
     search,
     clear,
     loadMore,

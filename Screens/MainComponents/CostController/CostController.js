@@ -21,7 +21,7 @@ const CostController = props => {
   const tokenRef = useRef(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  const { list, loading, footerLoading, search, loadMore } = usePaginatedList({
+  const { list, loading, footerLoading, search, loadMore, refresh } = usePaginatedList({
     fetchPage: (filters, page) =>
       fetchLandingCostList(tokenRef.current, filters, page),
   });
@@ -30,7 +30,7 @@ const CostController = props => {
     useCallback(() => {
       (async () => {
         tokenRef.current = await AsyncStorage.getItem('access_token');
-        search({});
+        refresh({});
       })();
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []),
@@ -56,7 +56,7 @@ const CostController = props => {
         Title="Cost Controller"
         onPressRight2={handleLogout}
       />
-      {loading ? (
+      {loading && list.length === 0 ? (
         <ActivityIndicator
           style={styles.loader}
           size="large"
@@ -82,7 +82,7 @@ const CostController = props => {
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);
-            await search({});
+            await refresh({});
             setRefreshing(false);
           }}
           ListFooterComponent={

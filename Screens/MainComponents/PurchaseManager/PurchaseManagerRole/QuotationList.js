@@ -51,7 +51,7 @@ const QuotationList = ({ navigation }) => {
   const [approvalRemarks, setApprovalRemarks] = useState('');
   const [approving, setApproving] = useState(false);
 
-  const { list, loading, footerLoading, search, loadMore } = usePaginatedList({
+  const { list, loading, footerLoading, search, loadMore, refresh } = usePaginatedList({
     fetchPage: (filters, page) =>
       fetchQuotationList(tokenRef.current, filters, page),
   });
@@ -106,7 +106,7 @@ const QuotationList = ({ navigation }) => {
     try {
       await approveEnquiry(tokenRef.current, eqNo, approvalRemarks, dtslno);
       closeApproveModal();
-      search(buildFilters());
+      refresh(buildFilters());
     } catch (e) {
       console.error('[QuotationList] handleApprove error:', e.message);
     } finally {
@@ -237,7 +237,7 @@ const QuotationList = ({ navigation }) => {
         onSearch={handleSearch}
         onClear={handleClear}
       />
-      {loading ? (
+      {loading && list.length === 0 ? (
         <ActivityIndicator
           style={styles.loader}
           size="large"
@@ -258,7 +258,7 @@ const QuotationList = ({ navigation }) => {
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);
-            await search(buildFilters());
+            await refresh(buildFilters());
             setRefreshing(false);
           }}
           ListFooterComponent={

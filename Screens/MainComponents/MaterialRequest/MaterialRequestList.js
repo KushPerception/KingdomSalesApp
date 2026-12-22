@@ -43,7 +43,7 @@ const MaterialRequestList = props => {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  const { list, loading, footerLoading, noMorePages, search, loadMore } =
+  const { list, loading, footerLoading, noMorePages, search, loadMore, refresh } =
     usePaginatedList({
       fetchPage: (filters, page) =>
         fetchMaterialRequestList(tokenRef.current, filters, page),
@@ -240,7 +240,7 @@ const MaterialRequestList = props => {
         onCancel={() => setShowToPicker(false)}
       />
 
-      {loading ? (
+      {loading && list.length === 0 ? (
         <LoaderComponent />
       ) : list?.length > 0 ? (
         <FlatList
@@ -255,7 +255,7 @@ const MaterialRequestList = props => {
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);
-            await search(buildFilters());
+            await refresh(buildFilters());
             setRefreshing(false);
           }}
         />

@@ -57,7 +57,7 @@ const PurchaseOrderList = ({ navigation }) => {
   const [poActionRemarks, setPOActionRemarks] = useState('');
   const [poActioning, setPOActioning] = useState(false);
 
-  const { list, loading, footerLoading, search, loadMore } = usePaginatedList({
+  const { list, loading, footerLoading, search, loadMore, refresh } = usePaginatedList({
     fetchPage: (filters, page) =>
       fetchPurchaseOrderList(tokenRef.current, filters, page),
   });
@@ -128,7 +128,7 @@ const PurchaseOrderList = ({ navigation }) => {
       await action(tokenRef.current, poNo, poActionRemarks);
       console.log('[PurchaseOrderList] PO action success — refreshing list');
       setPOActionModal({ visible: false, po: null, mode: 'approve' });
-      search(buildFilters());
+      refresh(buildFilters());
     } catch (e) {
       console.error('[PurchaseOrderList] handlePOAction error:', e.message);
     } finally {
@@ -247,7 +247,7 @@ const PurchaseOrderList = ({ navigation }) => {
         onSearch={handleSearch}
         onClear={handleClear}
       />
-      {loading ? (
+      {loading && list.length === 0 ? (
         <ActivityIndicator
           style={styles.loader}
           size="large"
@@ -276,7 +276,7 @@ const PurchaseOrderList = ({ navigation }) => {
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);
-            await search(buildFilters());
+            await refresh(buildFilters());
             setRefreshing(false);
           }}
           ListFooterComponent={

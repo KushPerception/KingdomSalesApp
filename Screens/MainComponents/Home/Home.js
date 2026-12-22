@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import useInternetStatus from '../../../hooks/useInternetStatus';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -42,6 +42,8 @@ const Home = props => {
   const [AccessInvoices, setAccessInvoices] = useState('');
   const [VersionBuild, setVersionBuild] = useState(0.0);
   const [Page, setPage] = useState(1);
+  const isFetching = useRef(false);
+  const loadingMore = useRef(false);
   const [NextPageUrl, setNextPageUrl] = useState('');
   //Effect
   const [InternetStatus, setInternetStatus] = useInternetStatus();
@@ -126,16 +128,30 @@ const Home = props => {
   };
 
   const GetAllOrdersList = async (UserToken, Page) => {
+    isFetching.current = true;
     console.log('Get order listing called');
     await setPage(Page + 1);
     let OrderObject = {
       UserToken: UserToken,
       page: Page,
     };
-    GetAllOrdersFromServer(OrderObject, OrderListCallback, setloading);
+    GetAllOrdersFromServer(OrderObject, OrderListCallback, trackLoading);
+  };
+
+  // the list stays on screen while loading, so block repeat "load more" calls
+  const trackLoading = value => {
+    if (!value) {
+      isFetching.current = false;
+      loadingMore.current = false;
+    }
+    setloading(value);
   };
 
   const OnReachEnd = async () => {
+    if (isFetching.current) {
+      return;
+    }
+    loadingMore.current = true;
     GetAllOrdersList(UserToken, Page);
   };
 
@@ -197,7 +213,7 @@ const Home = props => {
         isConnected={InternetStatus}
         setIsConnected={setInternetStatus}
       />
-      {loading ? (
+      {loading && !AllOrderList?.length ? (
         <LoaderComponent />
       ) : (
         <View style={styles.container}>
@@ -207,7 +223,7 @@ const Home = props => {
               keyExtractor={(item, index) => index + ''}
               refreshControl={
                 <RefreshControl
-                  refreshing={loading}
+                  refreshing={loading && !loadingMore.current}
                   onRefresh={() => OnRefreshList()}
                 />
               }

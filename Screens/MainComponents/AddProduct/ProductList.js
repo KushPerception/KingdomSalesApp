@@ -554,7 +554,12 @@ export class ProductList extends Component {
     // let SubmitOrderObject = this.props.CustomerDetailsObject;
     // SubmitOrderObject["STOCKS"] = this.state.ProductData;
     // console.log("SubmitOrderObject", SubmitOrderObject);
-    SubmitOrder(this.props.Slno, this.state.UserToken, this.submitResponse);
+    // returned so the Submit button stays blocked until the request finishes
+    return SubmitOrder(
+      this.props.Slno,
+      this.state.UserToken,
+      this.submitResponse
+    );
 
     // CreateSendOrders(
     //   SubmitOrderObject,

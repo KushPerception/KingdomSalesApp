@@ -1,4 +1,4 @@
-import React, { createRef, useEffect, useState } from "react";
+import React, { createRef, useEffect, useRef, useState } from "react";
 
 // import all the components we are going to use
 import {
@@ -66,6 +66,7 @@ const OrderDetails = (props) => {
   const [ShareTypeVia, setShareTypeVia] = useState("");
   const [UserInfo, setUserInfo] = useState("");
   const [InternetStatus] = useInternetStatus();
+  const isSaving = useRef(false);
 
   //Effect
 
@@ -259,7 +260,20 @@ const OrderDetails = (props) => {
   };
 
   // react-native-signature-canvas calls onOK with a base64 data-URI string
+  // one signature at a time, however often Send is tapped
   const _onSaveEvent = async (base64DataUri) => {
+    if (isSaving.current) {
+      return;
+    }
+    isSaving.current = true;
+    try {
+      await saveSignature(base64DataUri);
+    } finally {
+      isSaving.current = false;
+    }
+  };
+
+  const saveSignature = async (base64DataUri) => {
     const SendUserToken = await AsyncStorage.getItem("SendUserToken");
     const SendUserEmail = await AsyncStorage.getItem("SendUserEmail");
     // Strip the data-URI prefix to get the raw base64

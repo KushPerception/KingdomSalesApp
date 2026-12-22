@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import {
   ActivityIndicator,
   StyleSheet,
@@ -9,6 +9,22 @@ import { PurpleColor } from '../../utility/colors';
 
 const ButtonWithLoader = props => {
   const { title, onPress, loading } = props;
+
+  // ignore taps until the previous one has finished
+  const busy = useRef(false);
+  const handlePress = async () => {
+    if (busy.current || loading) {
+      return;
+    }
+    busy.current = true;
+    try {
+      await onPress?.();
+    } catch (e) {
+      console.log(e);
+    } finally {
+      busy.current = false;
+    }
+  };
 
   const styles = StyleSheet.create({
     loadMoreBtn: {
@@ -30,7 +46,7 @@ const ButtonWithLoader = props => {
   return (
     <TouchableOpacity
       activeOpacity={0.9}
-      onPress={onPress}
+      onPress={handlePress}
       //On Click of button load more data
       style={styles.loadMoreBtn}
     >

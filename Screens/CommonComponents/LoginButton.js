@@ -9,11 +9,14 @@ import {
 import { primaryColor, whiteColor } from "../../utility/colors";
 import { W, H, fonts } from "../../utility/GlobalStyles";
 
+import useTapGuard from "../../hooks/useTapGuard";
+
 const { width, height } = Dimensions.get("window");
 
 const LoginButton = (props) => {
   //Props
   const { title, onPress, fullWidth, BgColor, small } = props;
+  const handlePress = useTapGuard(onPress);
 
   return fullWidth ? (
     <TouchableOpacity
@@ -22,7 +25,7 @@ const LoginButton = (props) => {
         { backgroundColor: BgColor ? BgColor : primaryColor },
         // styles.ButtonStyle,
       ]}
-      onPress={onPress}
+      onPress={handlePress}
     >
       <Text style={styles.TitleText}>{title}</Text>
     </TouchableOpacity>
@@ -38,7 +41,7 @@ const LoginButton = (props) => {
             height: small ? 30 : 60,
           },
         ]}
-        onPress={onPress}
+        onPress={handlePress}
       >
         <Text style={[styles.TitleText, { fontSize: small ? 14 : 18 }]}>
           {title}

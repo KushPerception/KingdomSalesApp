@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -26,6 +26,8 @@ const DriverOrderList = (props) => {
 
   const [UserToken, setUserToken] = useState("");
   const [Page, setPage] = useState(1);
+  const isFetching = useRef(false);
+  const loadingMore = useRef(false);
   const [NextPageUrl, setNextPageUrl] = useState("");
   const [orderCount, setOrderCount] = useState("");
   const [syncOrderCount, setSyncOrderCount] = useState("");
@@ -94,6 +96,7 @@ const DriverOrderList = (props) => {
   };
 
   const GetAllOrdersList = async (UserToken, Page) => {
+    isFetching.current = true;
     setPage(Page + 1);
     let OrderObject = {
       UserToken: UserToken,
@@ -103,12 +106,25 @@ const DriverOrderList = (props) => {
     GetDriverOrdersPagination(
       OrderObject,
       OrderListCallback,
-      setloading,
+      trackLoading,
       "today"
     );
   };
 
+  // the list stays on screen while loading, so block repeat "load more" calls
+  const trackLoading = value => {
+    if (!value) {
+      isFetching.current = false;
+      loadingMore.current = false;
+    }
+    setloading(value);
+  };
+
   const OnReachEnd = async () => {
+    if (isFetching.current) {
+      return;
+    }
+    loadingMore.current = true;
     InternetStatus && GetAllOrdersList(UserToken, Page);
   };
 
@@ -152,7 +168,7 @@ const DriverOrderList = (props) => {
   return (
     <React.Fragment>
       <View style={styles.container}>
-        {loading ? (
+        {loading && !AllOrderList?.length ? (
           <LoaderComponent />
         ) : (
           <View style={styles.container}>
@@ -176,7 +192,7 @@ const DriverOrderList = (props) => {
                 extraData={AllOrderList}
                 refreshControl={
                   <RefreshControl
-                    refreshing={loading}
+                    refreshing={loading && !loadingMore.current}
                     onRefresh={() => OnRefreshList()}
                   />
                 }

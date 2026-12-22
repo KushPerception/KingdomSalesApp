@@ -266,12 +266,12 @@ const Invoice = (props) => {
           <Image source={searchIcon} style={{ width: 25, height: 25 }} />
         </TouchableOpacity>
       </View>
-      {invoiceList.length > 0 && loading === false ? (
+      {invoiceList.length > 0 ? (
         <View style={[styles.container, { marginBottom: 20, marginTop: 5 }]}>
           <FlatList
             data={invoiceList}
             keyExtractor={(item, index) => index + ""}
-            ListFooterComponent={RenderFootorComponent}
+            ListFooterComponent={RenderFootorComponent()}
             onEndReachedThreshold={1}
             removeClippedSubviews={true}
             extraData={invoiceList}

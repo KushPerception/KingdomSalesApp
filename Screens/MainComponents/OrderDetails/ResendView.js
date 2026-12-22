@@ -118,7 +118,7 @@ const ResendView = (props) => {
 
     if (isValidate === 1) {
       console.log("Save");
-      ResendNote();
+      return ResendNote();
     }
   };
 
@@ -140,7 +140,7 @@ const ResendView = (props) => {
       Email3: Email3,
     };
     console.log("ResendOrderPdfObject", ResendOrderPdfObject);
-    ResendDeliveryNote(ResendOrderPdfObject, setloading);
+    return ResendDeliveryNote(ResendOrderPdfObject, setloading);
   };
 
   return (
