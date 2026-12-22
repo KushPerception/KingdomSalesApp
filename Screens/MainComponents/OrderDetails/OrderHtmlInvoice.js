@@ -45,7 +45,6 @@ const OrderHtmlInvoice = (props) => {
 
   const OrderListItem = props.route.params?.OrderListItem;
   const NavigateWatsapp = props.route.params?.NavigateWatsapp;
-  const AvoidGetData = props.route.params?.AvoidGetData;
   //States
   const [loading, setloading] = useState(true);
   const [UserToken, setUserToken] = useState("");
@@ -61,24 +60,9 @@ const OrderHtmlInvoice = (props) => {
   const [InternetStatus] = useInternetStatus();
   //Effect
 
-  useEffect(() => {
-    const unsubscribe = props.navigation.addListener("focus", () => {
-      // The screen is focused
-      // Call any action
-      console.log("AvoidGetData", AvoidGetData);
-
-      if (AvoidGetData === true) {
-        console.log("Focus called to avoid get data");
-      } else {
-        if (InternetStatus) {
-          getData();
-        }
-      }
-    });
-
-    // Return the function to unsubscribe from the event so it gets removed on unmount
-    return unsubscribe;
-  }, [props.navigation, NavigateWatsapp, InternetStatus]);
+  // one load per delivery, and again if the connection returns. Coming back to
+  // this screen does not reload it or reopen WhatsApp
+  const whatsappOpened = useRef(null);
 
   useEffect(() => {
     if (InternetStatus) {
@@ -86,7 +70,7 @@ const OrderHtmlInvoice = (props) => {
     } else {
       setloading(false);
     }
-  }, [InternetStatus]);
+  }, [InternetStatus, OrderListItem?.DELIVERYNO, NavigateWatsapp]);
 
   //Callback function
   const OrderPdfCallback = (response) => {
@@ -104,7 +88,10 @@ const OrderHtmlInvoice = (props) => {
             setUserToken(response[0][1]);
             GetOrderPdf(response[0][1]);
             setWatsappNumber(OrderListItem?.CUSTPHONE);
-            NavigatWatsapp();
+            if (whatsappOpened.current !== OrderListItem?.DELIVERYNO) {
+              whatsappOpened.current = OrderListItem?.DELIVERYNO;
+              NavigatWatsapp();
+            }
           } else {
             setUserToken(response[0][1]);
             GetOrderPdf(response[0][1]);

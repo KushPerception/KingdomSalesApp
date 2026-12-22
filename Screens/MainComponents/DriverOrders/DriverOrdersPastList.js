@@ -18,6 +18,7 @@ import useInternetStatus from "../../../hooks/useInternetStatus";
 import { getPastDriverOrdersList } from "../../db/driverOrders/crud";
 import moment from "moment";
 import { useFocusEffect } from "@react-navigation/native";
+import { isStale, snapshot } from '../../../utility/dataFreshness';
 
 /* driver order list */
 const DriverOrdersPastList = (props) => {
@@ -29,6 +30,10 @@ const DriverOrdersPastList = (props) => {
   const [Page, setPage] = useState(1);
   const isFetching = useRef(false);
   const loadingMore = useRef(false);
+  // what the first page was loaded against, to decide when to reload
+  const requested = useRef(null);
+  const loadedAt = useRef(null);
+  const wasOffline = useRef(false);
   const [NextPageUrl, setNextPageUrl] = useState("");
   const [orderCount, setOrderCount] = useState("");
   const [syncOrderCount, setSyncOrderCount] = useState("");
@@ -41,7 +46,9 @@ const DriverOrdersPastList = (props) => {
       // The screen is focused
       // Call any action
       //getData();
-      setPage(1);
+      if (isStale(loadedAt.current)) {
+        setPage(1);
+      }
     });
 
     // Return the function to unsubscribe from the event so it gets removed on unmount
@@ -53,8 +60,12 @@ const DriverOrdersPastList = (props) => {
       if (InternetStatus) {
         if (Page === 1) {
           getData();
+        } else if (wasOffline.current) {
+          setPage(1);
         }
+        wasOffline.current = false;
       } else {
+        wasOffline.current = true;
         var orderList = getPastDriverOrdersList();
         setAllOrderList(orderList);
         setloading(false);
@@ -79,6 +90,7 @@ const DriverOrdersPastList = (props) => {
 
   const OrderListCallback = (response) => {
     if (Page === 1) {
+      loadedAt.current = requested.current;
       setNextPageUrl(response?.pagination?.next_page_url);
       setAllOrderList(response?.data);
       syncPastDriverOrders(response?.data);
@@ -98,6 +110,9 @@ const DriverOrdersPastList = (props) => {
 
   const GetAllOrdersList = async (UserToken, Page) => {
     isFetching.current = true;
+    if (Page === 1) {
+      requested.current = snapshot();
+    }
     setPage(Page + 1);
     let OrderObject = {
       UserToken: UserToken,

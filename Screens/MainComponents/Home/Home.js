@@ -31,6 +31,7 @@ import LoaderComponent from '../../CommonComponents/LoaderComponent';
 import OfflineNotice from '../../CommonComponents/OfflineNotice';
 import HomeListCard from './HomeListCard';
 import DeviceInfo from 'react-native-device-info';
+import { isStale, snapshot } from '../../../utility/dataFreshness';
 
 const Home = props => {
   //Props
@@ -44,6 +45,9 @@ const Home = props => {
   const [Page, setPage] = useState(1);
   const isFetching = useRef(false);
   const loadingMore = useRef(false);
+  // what the first page was loaded against, to decide when to reload
+  const requested = useRef(null);
+  const loadedAt = useRef(null);
   const [NextPageUrl, setNextPageUrl] = useState('');
   //Effect
   const [InternetStatus, setInternetStatus] = useInternetStatus();
@@ -53,7 +57,9 @@ const Home = props => {
       // The screen is focused
       // Call any action
       console.log('Focus called');
-      setPage(1);
+      if (isStale(loadedAt.current)) {
+        setPage(1);
+      }
       //getData();
     });
 
@@ -113,6 +119,7 @@ const Home = props => {
   const OrderListCallback = response => {
     console.log('Order Listing', response);
     if (Page === 1) {
+      loadedAt.current = requested.current;
       setNextPageUrl(response?.pagination?.next_page_url);
       setAllOrderList(response?.data);
     } else {
@@ -129,6 +136,9 @@ const Home = props => {
 
   const GetAllOrdersList = async (UserToken, Page) => {
     isFetching.current = true;
+    if (Page === 1) {
+      requested.current = snapshot();
+    }
     console.log('Get order listing called');
     await setPage(Page + 1);
     let OrderObject = {

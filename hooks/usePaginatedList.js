@@ -76,6 +76,7 @@ const usePaginatedList = ({ fetchPage }) => {
       setList(prev => (reset ? items : [...prev, ...items]));
       setPage(pageNo);
       setNoMorePages(pageNo >= lastPage);
+      return true;
     } catch (e) {
       if (requestId !== requestRef.current) return;
       console.error(

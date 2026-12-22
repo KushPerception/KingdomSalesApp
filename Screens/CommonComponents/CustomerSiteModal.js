@@ -23,6 +23,7 @@ import {
 import ListSeparator from "../CommonComponents/ListSeparator";
 import LoaderComponent from "../CommonComponents/LoaderComponent";
 import ButtonWithLoader from "./ButtonLoader";
+import useDebouncedCallback from "../../hooks/useDebouncedCallback";
 
 const CustomerSiteModal = (props) => {
   let { CloseSiteModal, OtherSite, ClickSiteName, orderType, customerCode } =
@@ -58,6 +59,10 @@ const CustomerSiteModal = (props) => {
     }
   };
 
+  // a new search makes earlier requests stale: only the latest may update
+  const latest = useRef(0);
+  const [debounce, cancelDebounce] = useDebouncedCallback();
+
   // Function to load site data
   const loadSiteData = async (
     siteName,
@@ -66,6 +71,16 @@ const CustomerSiteModal = (props) => {
     SearchList,
     setLoading
   ) => {
+    // page 1 starts a new search; later pages belong to the current one
+    const id = Page === 1 ? ++latest.current : latest.current;
+    const ifLatest = setter => value => {
+      if (id === latest.current) {
+        setter?.(value);
+      }
+    };
+    if (Page === 1) {
+      setFooterLoading(false);
+    }
     const UserToken = await AsyncStorage.getItem("access_token");
     try {
       await getSiteList(
@@ -76,11 +91,11 @@ const CustomerSiteModal = (props) => {
         customerCode,
         orderType,
         siteList,
-        setSiteList,
-        setPage,
-        setLoading,
-        setFooterLoading,
-        setNoMorePage
+        ifLatest(setSiteList),
+        ifLatest(setPage),
+        ifLatest(setLoading),
+        ifLatest(setFooterLoading),
+        ifLatest(setNoMorePage)
       );
     } catch (error) {
       console.error(error);
@@ -98,18 +113,20 @@ const CustomerSiteModal = (props) => {
   };
 
   const onChangeSite = async (SiteName) => {
-    if (SiteName !== "") {
-      setPage(1);
-      setSiteList([]);
-      setSearchList(true);
+    if (SiteName !== '') {
       setSiteName(SiteName);
-      loadSiteData(SiteName, [], 1, true);
+      setSearchList(true);
+      // hide "Load More" until the new results arrive
+      latest.current += 1;
+      setNoMorePage(true);
+      debounce(() => loadSiteData(SiteName, [], 1, true));
     } else {
       clearInput();
     }
   };
 
   const clearInput = () => {
+    cancelDebounce();
     setSearchList(true);
     setPage(1);
     setSiteName("");
@@ -222,7 +239,7 @@ const CustomerSiteModal = (props) => {
                 data={siteList} // Use SiteList instead of CustomerSite
                 extraData={siteList}
                 keyExtractor={(item, index) => index.toString()} // Change the keyExtractor
-                ListFooterComponent={RenderFootorComponent}
+                ListFooterComponent={RenderFootorComponent()}
                 onEndReachedThreshold={1} // Adjust the threshold as needed
                 removeClippedSubviews={true}
                 ItemSeparatorComponent={renderSeparator}

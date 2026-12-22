@@ -25,6 +25,7 @@ import { formatPrice } from "../../utility/helpers";
 import ListEmptyComponent from "../CommonComponents/ListEmptyComponent";
 import ListSeparator from "../CommonComponents/ListSeparator";
 import LoaderComponent from "../CommonComponents/LoaderComponent";
+import useDebouncedCallback from "../../hooks/useDebouncedCallback";
 
 const StockListModal = (props) => {
   // Props
@@ -47,6 +48,13 @@ const StockListModal = (props) => {
   const [NextPageUrl, setNextPageUrl] = useState("");
   const [SearchList, setSearchList] = useState(false);
   const inputRef = useRef();
+  // only the latest request may update the screen
+  const latest = useRef(0);
+  const isFetching = useRef(false);
+  // the full screen loader is only for the first load, so that later reloads
+  // do not remove the search box and close the keyboard
+  const hasLoaded = useRef(false);
+  const [debounce, cancelDebounce] = useDebouncedCallback();
 
   // Effect
   useEffect(() => {
@@ -93,6 +101,23 @@ const StockListModal = (props) => {
     Page,
     SearchList
   ) => {
+    const id = ++latest.current;
+    isFetching.current = true;
+    const onResponse = (response, searched) => {
+      if (id === latest.current) {
+        StockListCallback(response, searched);
+      }
+    };
+    const onLoading = value => {
+      if (id !== latest.current) {
+        return;
+      }
+      if (!value) {
+        isFetching.current = false;
+        hasLoaded.current = true;
+      }
+      setloading(value);
+    };
     if (SearchList === true) {
       let StockObject = {
         Division: Division,
@@ -106,7 +131,7 @@ const StockListModal = (props) => {
       };
 
       console.log("StockObject ==== ", StockObject);
-      GetStocksByDivision(StockObject, StockListCallback, setloading);
+      GetStocksByDivision(StockObject, onResponse, onLoading);
     } else {
       setPage(Page + 1);
 
@@ -121,7 +146,7 @@ const StockListModal = (props) => {
         SiteName: SiteName,
       };
 
-      GetStocksByDivision(StockObject, StockListCallback, setloading);
+      GetStocksByDivision(StockObject, onResponse, onLoading);
     }
   };
 
@@ -130,7 +155,10 @@ const StockListModal = (props) => {
       setPage("");
       setSearchList(true);
       setStockName(stockname);
-      GetStockListing(UserToken, Division, stockname, 1, true);
+      latest.current += 1;
+      debounce(() =>
+        GetStockListing(UserToken, Division, stockname, 1, true)
+      );
     } else {
       clearInput();
     }
@@ -142,6 +170,9 @@ const StockListModal = (props) => {
   };
 
   const clearInput = async () => {
+    cancelDebounce();
+    latest.current += 1;
+    isFetching.current = false;
     setPage(1);
     setStockName("");
     setSearchList(false);
@@ -151,11 +182,11 @@ const StockListModal = (props) => {
   };
 
   const OnReachEnd = async (Division, SearchList) => {
-    if (SearchList === true) {
-      GetStockListing(UserToken, Division, StockName, Page, true);
-    } else {
-      GetStockListing(UserToken, Division, StockName, Page, false);
+    // search results come in one page
+    if (SearchList === true || isFetching.current) {
+      return;
     }
+    GetStockListing(UserToken, Division, StockName, Page, false);
   };
 
   //Renders
@@ -199,7 +230,7 @@ const StockListModal = (props) => {
 
   return (
     <View style={styles.ModalContainer}>
-      {loading ? (
+      {loading && !hasLoaded.current ? (
         <LoaderComponent />
       ) : (
         <View style={{ flex: 1 }}>

@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -20,6 +20,8 @@ const MaterialRequestStockPicker = props => {
   const [stockName, setStockName] = useState('');
   const [stocks, setStocks] = useState([]);
   const [loading, setLoading] = useState(false);
+  // only the latest search may update the list
+  const latest = useRef(0);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -29,15 +31,20 @@ const MaterialRequestStockPicker = props => {
   }, [stockCode, stockName]);
 
   const handleSearch = async () => {
+    const id = ++latest.current;
     try {
       setLoading(true);
       const token = await AsyncStorage.getItem('access_token');
       const res = await getMaterialRequestStocks(token, stockCode, stockName);
       const list = res?.data?.data ?? res?.data ?? res?.stocks ?? res ?? [];
-      setStocks(Array.isArray(list) ? list : []);
+      if (id === latest.current) {
+        setStocks(Array.isArray(list) ? list : []);
+      }
     } catch (e) {
     } finally {
-      setLoading(false);
+      if (id === latest.current) {
+        setLoading(false);
+      }
     }
   };
 

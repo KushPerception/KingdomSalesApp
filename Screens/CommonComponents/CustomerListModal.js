@@ -23,6 +23,7 @@ import {
 import ListSeparator from '../CommonComponents/ListSeparator';
 import LoaderComponent from '../CommonComponents/LoaderComponent';
 import ButtonWithLoader from './ButtonLoader';
+import useDebouncedCallback from "../../hooks/useDebouncedCallback";
 
 const CustomerListModal = props => {
   let {
@@ -69,6 +70,10 @@ const CustomerListModal = props => {
     }
   };
 
+  // a new search makes earlier requests stale: only the latest may update
+  const latest = useRef(0);
+  const [debounce, cancelDebounce] = useDebouncedCallback();
+
   // Function to load site data
   const loadCustomerData = async (
     customername,
@@ -77,6 +82,16 @@ const CustomerListModal = props => {
     SearchList,
     setLoading,
   ) => {
+    // page 1 starts a new search; later pages belong to the current one
+    const id = Page === 1 ? ++latest.current : latest.current;
+    const ifLatest = setter => value => {
+      if (id === latest.current) {
+        setter?.(value);
+      }
+    };
+    if (Page === 1) {
+      setFooterLoading(false);
+    }
     const UserToken = await AsyncStorage.getItem('access_token');
     try {
       await getCustomerList(
@@ -86,11 +101,11 @@ const CustomerListModal = props => {
         Page,
         SearchList,
         customerList,
-        setCustomerList,
-        setPage,
-        setLoading,
-        setFooterLoading,
-        setNoMorePage,
+        ifLatest(setCustomerList),
+        ifLatest(setPage),
+        ifLatest(setLoading),
+        ifLatest(setFooterLoading),
+        ifLatest(setNoMorePage),
       );
     } catch (error) {
       console.error(error);
@@ -102,19 +117,21 @@ const CustomerListModal = props => {
     CloseCustomerModal();
   };
 
-  const OnChangeCustomerName = async Customername => {
+  const OnChangeCustomerName = async (Customername) => {
     if (Customername !== '') {
-      setPage(1);
-      setCustomerList([]);
-      setSearchList(true);
       setCustomername(Customername);
-      loadCustomerData(Customername, [], 1, true);
+      setSearchList(true);
+      // hide "Load More" until the new results arrive
+      latest.current += 1;
+      setNoMorePage(true);
+      debounce(() => loadCustomerData(Customername, [], 1, true));
     } else {
       clearInput();
     }
   };
 
   const clearInput = () => {
+    cancelDebounce();
     setSearchList(true);
     setPage(1);
     setCustomername('');
@@ -224,7 +241,7 @@ const CustomerListModal = props => {
                 data={customerList}
                 extraData={customerList}
                 keyExtractor={(item, index) => index.toString()} // Change the keyExtractor
-                ListFooterComponent={RenderFootorComponent}
+                ListFooterComponent={RenderFootorComponent()}
                 onEndReachedThreshold={1} // Adjust the threshold as needed
                 removeClippedSubviews={true}
                 ItemSeparatorComponent={renderSeparator}
