@@ -68,6 +68,17 @@ const Home = props => {
     return unsubscribe;
   }, [props.navigation]);
 
+  // reload once the connection is back, including after a failed first load
+  const wasOffline = useRef(false);
+  useEffect(() => {
+    if (!InternetStatus) {
+      wasOffline.current = true;
+    } else if (wasOffline.current) {
+      wasOffline.current = false;
+      onFocusRef.current?.();
+    }
+  }, [InternetStatus]);
+
   useEffect(() => {
     if (Page === 1) {
       getData();
