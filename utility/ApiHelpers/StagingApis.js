@@ -1,6 +1,5 @@
 import moment from 'moment';
 import { Alert } from 'react-native';
-import { deleteSyncedSettledDriverOrder } from '../../Screens/db/driverOrders/crud';
 
 // Staging url 15-jul-2024
 // export const mainUrl = 'https://kingdom.thatsmytask.com/';
@@ -1076,70 +1075,11 @@ export const GetDriverOrdersPagination = (
     .finally(() => setloading(false));
 };
 
-export const SendOrderSignature = (
-  SendOrderObject,
-  CallBack,
-  setloading,
-  setSignaturePresent,
-  setEmptySignatureError,
-) => {
-  setloading(true);
-  console.log('SendOrderObject?.UserToken', SendOrderObject?.UserToken);
-  let formdata = new FormData();
-  formdata.append('signature', SendOrderObject?.Signature);
-  formdata.append('customer_email_1', SendOrderObject?.UserEmail);
-  formdata.append('customer_email_2', SendOrderObject?.UserEmail2);
-  formdata.append('customer_email_3', SendOrderObject?.UserEmail3);
-  formdata.append('SignatureRemarks', SendOrderObject?.SignatureRemarks);
-  formdata.append('customer_mobile', SendOrderObject?.CustomerPhone);
-  console.log('formdata', formdata);
-  console.log(
-    'url',
-    `${StagApiUrl}/delivery/${SendOrderObject?.Division}/order/${SendOrderObject?.DeliveryNo}`,
-  );
-  fetch(
-    `${StagApiUrl}/delivery/${SendOrderObject?.Division}/order/${SendOrderObject?.DeliveryNo}`,
-    {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        Authorization: 'Bearer ' + SendOrderObject?.UserToken,
-      },
-      body: formdata,
-    },
-  )
-    .then(response => {
-      console.log(
-        'failed signature response',
-        response.status,
-        JSON.stringify(response),
-      );
-      if (response?.status === 200) {
-        response.json().then(responseJson => {
-          CallBack(setSignaturePresent, setEmptySignatureError, responseJson);
-        });
-      } else {
-        response.json().then(responseJson => {
-          console.log(
-            'failed signature',
-            response.status,
-            JSON.stringify(responseJson),
-          );
-        });
-        Alert.alert('Something went wrong.');
-      }
-    })
-    .catch(error => {
-      console.error(error);
-    })
-    .finally(() => setloading(false));
-};
+const SIGNATURE_TIMEOUT_MS = 60000;
 
-export const SyncSendOrderSignature = (
-  SendOrderObject,
-  setSuccessErrorModal,
-  setModalText,
-) => {
+// Resolves to { ok, status } and never rejects. status is undefined when the
+// server could not be reached in time.
+export const UploadOrderSignature = async SendOrderObject => {
   let formdata = new FormData();
   formdata.append('signature', SendOrderObject?.Signature);
   formdata.append('customer_email_1', SendOrderObject?.UserEmail);
@@ -1148,37 +1088,28 @@ export const SyncSendOrderSignature = (
   formdata.append('SignatureRemarks', SendOrderObject?.SignatureRemarks);
   formdata.append('customer_mobile', SendOrderObject?.CustomerPhone);
 
-  fetch(
-    `${StagApiUrl}/delivery/${SendOrderObject?.Division}/order/${SendOrderObject?.DeliveryNo}`,
-    {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        Authorization: 'Bearer ' + SendOrderObject?.UserToken,
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), SIGNATURE_TIMEOUT_MS);
+  try {
+    const response = await fetch(
+      `${StagApiUrl}/delivery/${SendOrderObject?.Division}/order/${SendOrderObject?.DeliveryNo}`,
+      {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          Authorization: 'Bearer ' + SendOrderObject?.UserToken,
+        },
+        body: formdata,
+        signal: controller.signal,
       },
-      body: formdata,
-    },
-  )
-    .then(response => {
-      if (response?.status === 200) {
-        response.json().then(responseJson => {
-          deleteSyncedSettledDriverOrder(SendOrderObject._id);
-          console.log('responseJson success', responseJson);
-        });
-      } else {
-        console.log(response);
-        response.json().then(responseJson => {
-          console.log('responseJson failed', responseJson);
-        });
-        setSuccessErrorModal(true);
-        setModalText({ type: 'error', text: 'Sync Failed! Please try again.' });
-      }
-    })
-    .catch(error => {
-      console.log(error);
-      setSuccessErrorModal(true);
-      setModalText({ type: 'error', text: 'Sync Failed! Please try again.' });
-    });
+    );
+    return { ok: response.status === 200, status: response.status };
+  } catch (error) {
+    console.log('Signature upload failed', error);
+    return { ok: false };
+  } finally {
+    clearTimeout(timeout);
+  }
 };
 
 export const GetDriverInvoicePdf = (

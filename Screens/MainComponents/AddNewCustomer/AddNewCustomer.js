@@ -16,7 +16,7 @@ import { CheckedIcon } from "../../../Images/index";
 import LoginButton from "../../CommonComponents/LoginButton";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
 import Strings from "../../../utility/strings";
-import NetInfo from "@react-native-community/netinfo";
+import useInternetStatus from "../../../hooks/useInternetStatus";
 
 const AddNewCustomer = (props) => {
   const [CustomerName, setCustomerName] = useState("");
@@ -165,13 +165,8 @@ const AddNewCustomer = (props) => {
     });
   };
 
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus, setInternetStatus] = useInternetStatus();
 
-  useEffect(() => {
-    NetInfo.addEventListener((state) => {
-      setInternetStatus(state.isConnected);
-    });
-  }, [InternetStatus]);
 
   return (
     <View style={styles.container}>

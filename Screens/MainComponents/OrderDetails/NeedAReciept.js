@@ -15,7 +15,7 @@ import { GetDriverReceiptPdf } from "../../../utility/ApiHelpers/StagingApis";
 import Pdf from "react-native-pdf";
 import SunmiInnerPrinter from "react-native-sunmi-v2-printer";
 import { primaryColor } from "../../../utility/colors";
-import NetInfo from "@react-native-community/netinfo";
+import useInternetStatus from "../../../hooks/useInternetStatus";
 
 const NeedAReciept = (props) => {
   const OrderListItem = props.route.params?.OrderListItem;
@@ -25,20 +25,13 @@ const NeedAReciept = (props) => {
   const [UserToken, setUserToken] = useState("");
   const [PdfInvoice, setPdfInvoice] = useState("");
   const [ReceiptData, setReceiptData] = useState("");
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus] = useInternetStatus();
 
-  useEffect(() => {
-    NetInfo.addEventListener((state) => {
-      setInternetStatus(state.isConnected);
-    });
-  }, []);
 
   //Effect
   useEffect(() => {
-    if (InternetStatus) {
-      getData();
-    }
-  }, []);
+    getData();
+  }, [InternetStatus]);
 
   //Callback function
   const OrderPdfCallback = (response) => {
@@ -51,7 +44,11 @@ const NeedAReciept = (props) => {
       await AsyncStorage.multiGet(["access_token", "userinfo"]).then(
         (response) => {
           setUserToken(response[0][1]);
-          GetOrderPdf(response[0][1]);
+          if (InternetStatus) {
+            GetOrderPdf(response[0][1]);
+          } else {
+            setloading(false);
+          }
         }
       );
     } catch (e) {

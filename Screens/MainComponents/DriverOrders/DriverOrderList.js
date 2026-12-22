@@ -13,7 +13,7 @@ import DriverOrderListCard from "./DriverOrderListCard";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { GetDriverOrdersPagination } from "../../../utility/ApiHelpers/StagingApis";
 import { syncTodayDriverOrders } from "../../db/driverOrders/sync";
-import NetInfo from "@react-native-community/netinfo";
+import useInternetStatus from "../../../hooks/useInternetStatus";
 import { getTodayDriverOrdersList } from "../../db/driverOrders/crud";
 import moment from "moment";
 import { useFocusEffect } from "@react-navigation/native";
@@ -29,14 +29,9 @@ const DriverOrderList = (props) => {
   const [NextPageUrl, setNextPageUrl] = useState("");
   const [orderCount, setOrderCount] = useState("");
   const [syncOrderCount, setSyncOrderCount] = useState("");
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus] = useInternetStatus();
 
   //Effect
-  useEffect(() => {
-    NetInfo.addEventListener((state) => {
-      setInternetStatus(state.isConnected);
-    });
-  }, []);
 
   useEffect(() => {
     const unsubscribe = props.navigation.addListener("focus", () => {
@@ -59,6 +54,7 @@ const DriverOrderList = (props) => {
       } else {
         var orderList = getTodayDriverOrdersList();
         setAllOrderList(orderList);
+        setloading(false);
       }
     }, [Page, InternetStatus])
   );

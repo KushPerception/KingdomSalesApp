@@ -1,5 +1,5 @@
 // DriverOrders.js
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { BlackColor, whiteColor } from "../../../utility/colors";
 import DriverOrderList from "./DriverOrderList";
@@ -8,10 +8,10 @@ import { createMaterialTopTabNavigator } from "@react-navigation/material-top-ta
 import HeaderComponent from "../../CommonComponents/Header";
 import {
   logoutUser,
-  SyncSendOrderSignature,
 } from "../../../utility/ApiHelpers/StagingApis";
-import NetInfo from "@react-native-community/netinfo";
+import useInternetStatus from "../../../hooks/useInternetStatus";
 import { getSettledDriverOrders } from "../../db/driverOrders/crud";
+import { syncSettledSignatures } from "../../db/driverOrders/sync";
 import SuccessErrorModal from "../../CommonComponents/Success_Error_Modal";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -21,7 +21,7 @@ const DriverOrders = (props) => {
   const { navigation } = props;
 
   const Tab = createMaterialTopTabNavigator();
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus] = useInternetStatus();
   const [UserToken, setUserToken] = useState("");
   const [syncloading, setSyncloading] = useState(false);
   const [modalText, setModalText] = useState({
@@ -29,24 +29,16 @@ const DriverOrders = (props) => {
     text: "Sync Failed",
   });
   const [successErrorModal, setSuccessErrorModal] = useState(false);
+  const isSyncing = useRef(false);
 
   //Effect
-  useEffect(() => {
-    NetInfo.addEventListener((state) => {
-      // console.log('Connection type', state.type);
-      console.log("Is connected?", state.isConnected);
-      setInternetStatus(state.isConnected);
-    });
-  }, []);
   const styles = StyleSheet.create({
     container: { flex: 1 },
   });
 
   useFocusEffect(
     React.useCallback(() => {
-      if (InternetStatus) {
-        getData();
-      }
+      getData();
     }, [])
   );
 
@@ -88,15 +80,29 @@ const DriverOrders = (props) => {
     ]);
   };
 
-  const onSyncOrder = () => {
+  const onSyncOrder = async () => {
+    if (isSyncing.current) {
+      return;
+    }
+    isSyncing.current = true;
     setSyncloading(true);
-    let settledDriverOrders = getSettledDriverOrders();
-    settledDriverOrders.forEach((item) => {
-      SyncSendOrderSignature(item, setSuccessErrorModal, setModalText);
-    });
+    try {
+      const { sent, total } = await syncSettledSignatures();
+      setModalText(
+        sent === total
+          ? { type: "success", text: "Sync Successful" }
+          : {
+              type: "error",
+              text: `${sent} of ${total} signatures synced. The rest are still saved on this device. Please try again.`,
+            }
+      );
+    } catch (e) {
+      console.log(e);
+      setModalText({ type: "error", text: "Sync Failed! Please try again." });
+    }
+    isSyncing.current = false;
     setSyncloading(false);
     setSuccessErrorModal(true);
-    setModalText({ type: "success", text: "Sync Successful" });
   };
 
   const onSyncPress = () => {

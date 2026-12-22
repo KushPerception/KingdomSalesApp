@@ -11,12 +11,14 @@ import {
   Text,
   TextInput,
   View,
+  Alert,
+  ToastAndroid,
 } from "react-native";
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import NetInfo from "@react-native-community/netinfo";
+import useInternetStatus from "../../../hooks/useInternetStatus";
 import SignatureCanvas from "react-native-signature-canvas";
-import { SendOrderSignature } from "../../../utility/ApiHelpers/StagingApis";
+import { UploadOrderSignature } from "../../../utility/ApiHelpers/StagingApis";
 import { W, fonts } from "../../../utility/GlobalStyles";
 import {
   BlackColor,
@@ -30,7 +32,11 @@ import Strings from "../../../utility/strings";
 import Header from "../../CommonComponents/Header";
 import SaveButton from "../../CommonComponents/SaveButton";
 import SimpleTextfield from "../../CommonComponents/SimpleTextfield";
-import { addSingleSettledDriverOrder } from "../../db/driverOrders/crud";
+import {
+  deleteSyncedSettledDriverOrder,
+  markOrderSigned,
+  queueSignature,
+} from "../../db/driverOrders/crud";
 
 const OrderDetails = (props) => {
   //Props
@@ -59,15 +65,10 @@ const OrderDetails = (props) => {
   const [WhatsappPhoneNullError, setWhatsappPhoneNullError] = useState("");
   const [ShareTypeVia, setShareTypeVia] = useState("");
   const [UserInfo, setUserInfo] = useState("");
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus] = useInternetStatus();
 
   //Effect
 
-  useEffect(() => {
-    NetInfo.addEventListener((state) => {
-      setInternetStatus(state.isConnected);
-    });
-  }, []);
   useEffect(() => {
     getData();
     Keyboard.addListener("keyboardDidShow", _keyboardDidShow);
@@ -275,30 +276,54 @@ const OrderDetails = (props) => {
       SignatureRemarks: Remark,
       CustomerPhone: WatsappNumber,
     };
-    // console.log("SendSignatureEmail", SendDeliveryNoteObject);
+    // the cached copy is only for display, so failing to update it is not fatal
+    const markSigned = () => {
+      try {
+        markOrderSigned(OrderListItem?.DELIVERYNO, OrderListItem?.TABLENAME);
+      } catch (error) {
+        console.log(error);
+      }
+    };
     if (SignaturePresent === true) {
       console.log("Signature Send");
-      /* signature api */
+      // saved on the device first, so a failed upload cannot lose it
+      let queuedId;
+      try {
+        queuedId = queueSignature(SendDeliveryNoteObject);
+      } catch (error) {
+        console.log(error);
+        Alert.alert("Signature not saved", "Please try again.");
+        return;
+      }
+
       if (InternetStatus) {
-        SendOrderSignature(
-          SendDeliveryNoteObject,
-          SignatureCallback,
-          setloading,
-          setSignaturePresent,
-          setEmptySignatureError
+        setloading(true);
+        const { ok, status } = await UploadOrderSignature(
+          SendDeliveryNoteObject
         );
+        setloading(false);
+        if (ok) {
+          deleteSyncedSettledDriverOrder(queuedId);
+          markSigned();
+          SignatureCallback(setSignaturePresent, setEmptySignatureError);
+        } else {
+          markSigned();
+          Alert.alert(
+            "Signature saved, not sent",
+            `${
+              status
+                ? `The server did not accept it (error ${status}).`
+                : "The server could not be reached."
+            } It is saved on this device. Use Sync to send it later.`
+          );
+          props.navigation.goBack();
+        }
       } else {
-        console.log("_onSaveEvent offline");
-        addSingleSettledDriverOrder(
-          SendDeliveryNoteObject,
-          SignatureCallback,
-          setloading,
-          setSignaturePresent,
-          setEmptySignatureError,
-          OrderListItem?._id,
-          "1",
-          OrderListItem?.tag
-        );
+        markSigned();
+        if (Platform.OS === "android") {
+          ToastAndroid.show("Order Saved successfully", ToastAndroid.SHORT);
+        }
+        SignatureCallback(setSignaturePresent, setEmptySignatureError);
       }
     } else {
       console.log("No Signature Found");

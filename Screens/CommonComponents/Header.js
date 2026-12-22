@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -17,6 +17,50 @@ import {
 import { BlackColor, whiteColor } from "../../utility/colors";
 import { fonts } from "../../utility/GlobalStyles";
 import Strings from "../../utility/strings";
+import { recheckConnection } from "../../hooks/useInternetStatus";
+// tapping the badge while offline asks the server whether we are back online
+const ConnectionBadge = ({ InternetStatus }) => {
+  const [checking, setChecking] = useState(false);
+
+  const onPress = async () => {
+    setChecking(true);
+    await recheckConnection();
+    setChecking(false);
+  };
+
+  return (
+    <View style={{ flexDirection: "row", justifyContent: "center" }}>
+      <TouchableOpacity
+        disabled={InternetStatus || checking}
+        onPress={onPress}
+        hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+      >
+        <Text
+          style={{
+            ...styles.BactTitleTextStyle,
+            width: 125,
+            height: 21,
+            borderRadius: 11,
+            backgroundColor: InternetStatus ? "transparent" : BlackColor,
+            textAlign: "center",
+            fontWeight: "400",
+            fontStyle: "normal",
+            color: InternetStatus
+              ? "rgba(70, 222, 113, 1)"
+              : " rgba(255, 118, 118, 1)",
+          }}
+        >
+          {InternetStatus
+            ? "Online"
+            : checking
+            ? "Checking..."
+            : "You're Offline"}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
 const Header = (props) => {
   let {
     Title,
@@ -72,27 +116,7 @@ const Header = (props) => {
               {Title}
             </Text>
             {driverOrd && (
-              <View style={{ flexDirection: "row", justifyContent: "center" }}>
-                <Text
-                  style={{
-                    ...styles.BactTitleTextStyle,
-                    width: 125,
-                    height: 21,
-                    borderRadius: 11,
-                    backgroundColor: InternetStatus
-                      ? "transparent"
-                      : BlackColor,
-                    textAlign: "center",
-                    fontWeight: "400",
-                    fontStyle: "normal",
-                    color: InternetStatus
-                      ? "rgba(70, 222, 113, 1)"
-                      : " rgba(255, 118, 118, 1)",
-                  }}
-                >
-                  {InternetStatus ? "Online" : "You're Offline"}
-                </Text>
-              </View>
+              <ConnectionBadge InternetStatus={InternetStatus} />
             )}
           </View>
           <View style={{ marginRight: 60 }} />
@@ -171,27 +195,7 @@ const Header = (props) => {
               {Title}
             </Text>
             {driverOrd && (
-              <View style={{ flexDirection: "row", justifyContent: "center" }}>
-                <Text
-                  style={{
-                    ...styles.BactTitleTextStyle,
-                    width: 125,
-                    height: 21,
-                    borderRadius: 11,
-                    backgroundColor: InternetStatus
-                      ? "transparent"
-                      : BlackColor,
-                    textAlign: "center",
-                    fontWeight: "400",
-                    fontStyle: "normal",
-                    color: InternetStatus
-                      ? "rgba(70, 222, 113, 1)"
-                      : " rgba(255, 118, 118, 1)",
-                  }}
-                >
-                  {InternetStatus ? "Online" : "You're Offline"}
-                </Text>
-              </View>
+              <ConnectionBadge InternetStatus={InternetStatus} />
             )}
           </View>
           <TouchableOpacity onPress={onPressRight} style={{ marginRight: 20 }}>
@@ -244,27 +248,7 @@ const Header = (props) => {
               <Text style={[styles.BactTitleTextStyle, { marginLeft: 20 }]}>
                 {Title}
               </Text>
-              <View style={{ flexDirection: "row", justifyContent: "center" }}>
-                <Text
-                  style={{
-                    ...styles.BactTitleTextStyle,
-                    width: 125,
-                    height: 21,
-                    borderRadius: 11,
-                    backgroundColor: InternetStatus
-                      ? "transparent"
-                      : BlackColor,
-                    textAlign: "center",
-                    fontWeight: "400",
-                    fontStyle: "normal",
-                    color: InternetStatus
-                      ? "rgba(70, 222, 113, 1)"
-                      : " rgba(255, 118, 118, 1)",
-                  }}
-                >
-                  {InternetStatus ? "Online" : "You're Offline"}
-                </Text>
-              </View>
+              <ConnectionBadge InternetStatus={InternetStatus} />
             </View>
 
             <TouchableOpacity

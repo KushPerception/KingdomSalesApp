@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import NetInfo from "@react-native-community/netinfo";
+import useInternetStatus from "../../../hooks/useInternetStatus";
 import React, { useEffect, useState } from "react";
 import {
   Alert,
@@ -38,13 +38,8 @@ const ProductInvoice = (props) => {
   const [UserToken, setUserToken] = useState("");
   const [PdfInvoice, setPdfInvoice] = useState("");
   const [downloadUrl, setDownloadUrl] = useState("");
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus, setInternetStatus] = useInternetStatus();
 
-  useEffect(() => {
-    NetInfo.addEventListener((state) => {
-      setInternetStatus(state.isConnected);
-    });
-  }, [InternetStatus]);
 
   useEffect(() => {
     getData();

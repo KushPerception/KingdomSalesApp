@@ -1,6 +1,6 @@
 // CashReceipt.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import NetInfo from "@react-native-community/netinfo";
+import useInternetStatus from "../../../hooks/useInternetStatus";
 import React, { useEffect, useState } from "react";
 import {
   Alert,
@@ -33,7 +33,7 @@ import LoginButton from "../../CommonComponents/LoginButton";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
 
 const CreateCashReceipt = (props) => {
-  const [internetStatus, setInternetStatus] = useState(true);
+  const [internetStatus, setInternetStatus] = useInternetStatus();
   const [companiesList, setCompaniesList] = useState([]);
   const [paymentModeList, setPaymentModeList] = useState([]);
   const [company, setCompany] = useState("");
@@ -61,12 +61,6 @@ const CreateCashReceipt = (props) => {
   const [CreditOrder, setCreditOrder] = useState(false);
   const [tempOrderType, setTempOrderType] = useState("");
   const [editForm, setEditForm] = useState(false);
-  useEffect(() => {
-    const unsubscribe = NetInfo.addEventListener((state) => {
-      setInternetStatus(state.isConnected);
-    });
-    return () => unsubscribe();
-  }, []);
 
   useEffect(() => {
     getData();

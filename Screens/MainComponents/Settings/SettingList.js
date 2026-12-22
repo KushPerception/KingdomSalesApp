@@ -6,7 +6,7 @@ import SettingListCard from './SettingListCard';
 import { clearAllData } from '../../../utility/helpers';
 import Strings from '../../../utility/strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import NetInfo from '@react-native-community/netinfo';
+import useInternetStatus from '../../../hooks/useInternetStatus';
 import { logoutUser } from '../../../utility/ApiHelpers/StagingApis';
 import OfflineNotice from '../../CommonComponents/OfflineNotice';
 import DeviceInfo from 'react-native-device-info';
@@ -41,13 +41,8 @@ const SettingList = props => {
   //States
   const [VersionBuild, setVersionBuild] = useState(0.0);
   const [UserToken, setUserToken] = useState('');
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus, setInternetStatus] = useInternetStatus();
 
-  useEffect(() => {
-    NetInfo.addEventListener(state => {
-      setInternetStatus(state.isConnected);
-    });
-  }, [InternetStatus]);
   //Effect
   useEffect(() => {
     getData();

@@ -23,7 +23,7 @@ import SaveButton from "../../CommonComponents/SaveButton";
 import { fonts, W } from "../../../utility/GlobalStyles";
 import RNFetchBlob from "react-native-blob-util";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
-import NetInfo from "@react-native-community/netinfo";
+import useInternetStatus from "../../../hooks/useInternetStatus";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
 
 const OrderHtmlInvoiceSales = (props) => {
@@ -40,13 +40,8 @@ const OrderHtmlInvoiceSales = (props) => {
   const [UserToken, setUserToken] = useState("");
   const [PdfInvoice, setPdfInvoice] = useState("");
   const [downloadUrl, setDownloadUrl] = useState("");
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus, setInternetStatus] = useInternetStatus();
 
-  useEffect(() => {
-    NetInfo.addEventListener((state) => {
-      setInternetStatus(state.isConnected);
-    });
-  }, [InternetStatus]);
   //Effect
 
   // useEffect(() => {

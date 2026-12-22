@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import NetInfo from "@react-native-community/netinfo";
+import useInternetStatus from "../../../hooks/useInternetStatus";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -58,13 +58,8 @@ const OrderHtmlInvoice = (props) => {
 
   const [WhatsappPhoneNullError, setWhatsappPhoneNullError] = useState("");
 
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus] = useInternetStatus();
   //Effect
-  useEffect(() => {
-    NetInfo.addEventListener((state) => {
-      setInternetStatus(state.isConnected);
-    });
-  }, []);
 
   useEffect(() => {
     const unsubscribe = props.navigation.addListener("focus", () => {
@@ -83,11 +78,13 @@ const OrderHtmlInvoice = (props) => {
 
     // Return the function to unsubscribe from the event so it gets removed on unmount
     return unsubscribe;
-  }, [props.navigation, NavigateWatsapp]);
+  }, [props.navigation, NavigateWatsapp, InternetStatus]);
 
   useEffect(() => {
     if (InternetStatus) {
       getData();
+    } else {
+      setloading(false);
     }
   }, [InternetStatus]);
 

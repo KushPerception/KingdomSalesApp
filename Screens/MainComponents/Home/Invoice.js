@@ -1,6 +1,6 @@
 // Invoice.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import NetInfo from "@react-native-community/netinfo";
+import useInternetStatus from "../../../hooks/useInternetStatus";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -26,7 +26,7 @@ import OfflineNotice from "../../CommonComponents/OfflineNotice";
 
 const Invoice = (props) => {
   //Effect
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus, setInternetStatus] = useInternetStatus();
   const [invoiceList, setInvoiceList] = useState([]);
   const [divisionList, setdivisionList] = useState([]);
   const [division, setdivision] = useState("");
@@ -41,11 +41,6 @@ const Invoice = (props) => {
   const [isDivisionModalVisible, setIsDivisionModalVisible] = useState(false);
   const [isSalesManModalVisible, setIsSalesManModalVisible] = useState(false);
 
-  useEffect(() => {
-    NetInfo.addEventListener((state) => {
-      setInternetStatus(state.isConnected);
-    });
-  }, [InternetStatus]);
 
   useEffect(() => {
     getData();

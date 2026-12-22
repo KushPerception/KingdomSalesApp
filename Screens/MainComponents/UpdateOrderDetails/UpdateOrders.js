@@ -8,6 +8,7 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Dimensions,
+  Platform,
 } from 'react-native';
 import {
   lightGreyTextColor,
@@ -29,7 +30,7 @@ import Strings from '../../../utility/strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import ProductList from '../AddProduct/ProductList';
 import CheckBox from '@react-native-community/checkbox';
-import NetInfo from '@react-native-community/netinfo';
+import useInternetStatus from '../../../hooks/useInternetStatus';
 import { UpdateZeroVat } from '../../../utility/ApiHelpers/StagingApis';
 import OfflineNotice from '../../CommonComponents/OfflineNotice';
 const { width } = Dimensions.get('window');
@@ -95,7 +96,7 @@ const UpdateOrders = props => {
   const [OrderType, setOrderType] = useState(
     UpdateOrder ? UpdateOrder.ORDERTYPE : null,
   );
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus, setInternetStatus] = useInternetStatus();
   const [toggleTransactionFee, setToggleTansactionFee] = useState(
     UpdateOrder ? UpdateOrder.NOTRANSPORT : false,
   );
@@ -103,11 +104,6 @@ const UpdateOrders = props => {
     UpdateOrder ? UpdateOrder.NOTRANSPORT : false,
   );
 
-  useEffect(() => {
-    NetInfo.addEventListener(state => {
-      setInternetStatus(state.isConnected);
-    });
-  }, [InternetStatus]);
 
   // Functions
   const SetCustomerDetails = (CustomerCode, CustomerName, Id, PhoneNo) => {

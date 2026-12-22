@@ -1,6 +1,6 @@
 // CashReceipt.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import NetInfo from "@react-native-community/netinfo";
+import useInternetStatus from "../../../hooks/useInternetStatus";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -40,7 +40,7 @@ import CompanyDropdownComponent from "../../CommonComponents/CompanyDropdownComp
 
 const CashReceipt = (props) => {
   //Effect
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus, setInternetStatus] = useInternetStatus();
   const [cashReceiptList, setCashReceiptList] = useState([]);
   const [companiesList, setCompaniesList] = useState([]);
   const [company, setCompany] = useState("");
@@ -55,11 +55,6 @@ const CashReceipt = (props) => {
   const [ShowDatePicker, setShowDatePicker] = useState(false);
   const [filterDate, setFilterDate] = useState(null);
 
-  useEffect(() => {
-    NetInfo.addEventListener((state) => {
-      setInternetStatus(state.isConnected);
-    });
-  }, [InternetStatus]);
 
   // useEffect(() => {
   //   // Check if there's a refreshData callback passed from navigation

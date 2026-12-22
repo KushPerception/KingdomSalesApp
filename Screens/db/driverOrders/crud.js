@@ -1,5 +1,4 @@
 import moment from "moment";
-import { ToastAndroid } from "react-native";
 import realmdb from "../index";
 
 /* get today's order */
@@ -117,64 +116,59 @@ let addPastSingleDriverOrders = (
   });
 };
 
-/* updating driver order after storing signature */
-let updateSingleDriverOrder = (_id, SIGNED, tag) => {
-  var obj;
-
-  if (tag === "today") {
-    obj = realmdb.objects("DriverOrders").filtered("_id =" + _id);
-  } else {
-    obj = realmdb.objects("PastDriverOrders").filtered("_id =" + _id);
-  }
-  if (obj.length > 0) {
-    obj[0].SIGNED = SIGNED;
-    ToastAndroid.show("Order Saved successfully", ToastAndroid.SHORT);
-  }
+/* marks the cached order as signed. It is matched on delivery number because an
+   order opened from the online list has no local _id */
+let markOrderSigned = (DeliveryNo, TableName) => {
+  realmdb.write(() => {
+    [getTodayDriverOrdersList(), getPastDriverOrdersList()].forEach((list) => {
+      list
+        .filtered(
+          "DELIVERYNO == $0 AND TABLENAME == $1",
+          String(DeliveryNo),
+          String(TableName)
+        )
+        .forEach((order) => {
+          order.SIGNED = "1";
+        });
+    });
+  });
 };
 
-/* Adding settled driver order  */
-let addSingleSettledDriverOrder = (
-  delilveryObj,
-  callback,
-  setloading,
-  setSignaturePresent,
-  setEmptySignatureError,
-  OrderId,
-  SIGNED,
-  tag
-) => {
-  console.log("inside addSingleSettledDriverOrder", delilveryObj);
-  let _id =
-    getSettledDriverOrders().length > 0
-      ? getSettledDriverOrders().length + 1
-      : 1;
-  console.log({ _id });
-  setloading(true);
+/* Saves a signature until the server has accepted it, and returns its _id.
+   Signing the same delivery again replaces the waiting entry. */
+let queueSignature = (delivery) => {
+  const DeliveryNo = String(delivery.DeliveryNo);
+  const Division = String(delivery.Division);
+  let _id;
   realmdb.write(() => {
-    try {
-      realmdb.create(
-        "SettledDriverOrders",
-        {
-          _id: _id,
-          Signature: delilveryObj.Signature,
-          UserToken: delilveryObj.UserToken,
-          UserEmail: delilveryObj.UserEmail,
-          UserEmail2: delilveryObj.UserEmail2,
-          UserEmail3: delilveryObj.UserEmail3,
-          Division: delilveryObj.Division,
-          DeliveryNo: delilveryObj.DeliveryNo,
-          SignatureRemarks: delilveryObj.SignatureRemarks,
-          CustomerPhone: delilveryObj.CustomerPhone,
-        },
-        "modified"
-      );
-    } catch (error) {
-      console.log({ error });
-    }
-    setloading(false);
-    updateSingleDriverOrder(OrderId, SIGNED, tag);
-    callback(setSignaturePresent, setEmptySignatureError);
+    const waiting = getSettledDriverOrders().filtered(
+      "DeliveryNo == $0 AND Division == $1",
+      DeliveryNo,
+      Division
+    );
+    // highest _id + 1, so an entry that is still waiting is never overwritten
+    _id =
+      waiting.length > 0
+        ? waiting[0]._id
+        : (Number(getSettledDriverOrders().max("_id")) || 0) + 1;
+    realmdb.create(
+      "SettledDriverOrders",
+      {
+        _id: _id,
+        Signature: delivery.Signature,
+        UserToken: delivery.UserToken ?? "",
+        UserEmail: delivery.UserEmail ?? "",
+        UserEmail2: delivery.UserEmail2,
+        UserEmail3: delivery.UserEmail3,
+        Division: Division,
+        DeliveryNo: DeliveryNo,
+        SignatureRemarks: delivery.SignatureRemarks,
+        CustomerPhone: delivery.CustomerPhone,
+      },
+      "modified"
+    );
   });
+  return _id;
 };
 
 /* Adding past orders */
@@ -263,7 +257,6 @@ let deleteSyncedSettledDriverOrder = (_id) => {
 export {
   addPastDriverOrdersListInDb,
   addPastSingleDriverOrders,
-  addSingleSettledDriverOrder,
   addTodayDriverOrdersListInDb,
   addTodaySingleDriverOrders,
   deletePastDiverOrder,
@@ -272,6 +265,7 @@ export {
   getPastDriverOrdersList,
   getSettledDriverOrders,
   getTodayDriverOrdersList,
-  updateSingleDriverOrder,
+  markOrderSigned,
+  queueSignature,
 };
 

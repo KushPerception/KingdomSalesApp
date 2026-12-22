@@ -1,14 +1,14 @@
 import React from "react";
 import { View, Text, StyleSheet, Modal, Keyboard } from "react-native";
 
-import NetInfo from "@react-native-community/netinfo";
 import { useDeviceDimensions } from "../../utility/Dimensions";
 import { successColor } from "../../utility/colors";
+import { recheckConnection } from "../../hooks/useInternetStatus";
 import Button from "./Button";
 
 const OfflineNotice = (props) => {
   //Props
-  const { isConnected, setIsConnected } = props;
+  const { isConnected } = props;
 
   //Device Dimensions
   const { HEIGHT, WIDTH } = useDeviceDimensions();
@@ -73,14 +73,8 @@ const OfflineNotice = (props) => {
               buttonContainer={styles.modelnoteAddNoteBtn}
               textStyle={{ fontSize: 15 }}
               onPress={() => {
-                NetInfo.addEventListener((state) => {
-                  if (state.isConnected === true) {
-                    setIsConnected(true);
-                  } else {
-                    setIsConnected(false);
-                  }
-                  Keyboard.dismiss();
-                });
+                Keyboard.dismiss();
+                recheckConnection();
               }}
             />
           </View>

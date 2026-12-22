@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import NetInfo from '@react-native-community/netinfo';
+import useInternetStatus from '../../../hooks/useInternetStatus';
 import moment from 'moment';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -27,7 +27,7 @@ const SEARCH_BY_OPTIONS = ['MRNO', 'Division', 'Dept'];
 
 const MaterialRequestList = props => {
   const tokenRef = useRef(null);
-  const [internetStatus, setInternetStatus] = useState(true);
+  const [internetStatus, setInternetStatus] = useInternetStatus();
 
   const [fromDate, setFromDate] = useState(
     new Date(new Date().setMonth(new Date().getMonth() - 1)),
@@ -57,9 +57,6 @@ const MaterialRequestList = props => {
     mrno: searchBy === 'MRNO' ? keyword : '',
   });
 
-  useEffect(() => {
-    NetInfo.addEventListener(state => setInternetStatus(state.isConnected));
-  }, []);
 
   useEffect(() => {
     (async () => {

@@ -9,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Dimensions,
   Alert,
+  Platform,
 } from "react-native";
 import {
   lightGreyTextColor,
@@ -47,7 +48,7 @@ import {
 } from "../../../utility/ApiHelpers/StagingApis";
 import CheckBox from "@react-native-community/checkbox";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
-import NetInfo from "@react-native-community/netinfo";
+import useInternetStatus from "../../../hooks/useInternetStatus";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
 
 const { width, height } = Dimensions.get("window");
@@ -110,13 +111,8 @@ const AddEditScheduleOrder = (props) => {
   const [VATPercentage, setVATPercentage] = useState(0);
   const [showAllSites, setShowAllSites] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [InternetStatus, setInternetStatus] = useState(true);
+  const [InternetStatus, setInternetStatus] = useInternetStatus();
 
-  useEffect(() => {
-    NetInfo.addEventListener((state) => {
-      setInternetStatus(state.isConnected);
-    });
-  }, [InternetStatus]);
   //Effect
   useEffect(() => {
     getData();
