@@ -159,9 +159,6 @@ const ResendView = (props) => {
           <View style={{ marginTop: -20, alignItems: "center" }}>
             <View style={{ width: W(320) }}>
               <TextInput
-                ref={(input1) => {
-                  textInput1 = input1;
-                }}
                 style={[
                   styles.TextInputWidth,
                   {
@@ -196,9 +193,6 @@ const ResendView = (props) => {
           <View style={{ marginTop: -20, alignItems: "center" }}>
             <View style={{ width: W(320) }}>
               <TextInput
-                ref={(input2) => {
-                  textInput2 = input2;
-                }}
                 style={[
                   styles.TextInputWidth,
                   {
@@ -225,9 +219,6 @@ const ResendView = (props) => {
           <View style={{ marginTop: -20, alignItems: "center" }}>
             <View style={{ width: W(320) }}>
               <TextInput
-                ref={(input3) => {
-                  textInput3 = input3;
-                }}
                 style={[
                   styles.TextInputWidth,
                   {

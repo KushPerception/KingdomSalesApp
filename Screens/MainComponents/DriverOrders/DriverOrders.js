@@ -17,10 +17,13 @@ import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect } from "@react-navigation/native";
 
+// created once: a navigator made during render is rebuilt on every state change,
+// which remounted both order lists
+const Tab = createMaterialTopTabNavigator();
+
 const DriverOrders = (props) => {
   const { navigation } = props;
 
-  const Tab = createMaterialTopTabNavigator();
   const [InternetStatus] = useInternetStatus();
   const [UserToken, setUserToken] = useState("");
   const [syncloading, setSyncloading] = useState(false);

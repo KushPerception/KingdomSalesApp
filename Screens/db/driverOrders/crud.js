@@ -16,103 +16,48 @@ let getSettledDriverOrders = () => {
   return realmdb.objects("SettledDriverOrders");
 };
 
-/* add today single driver order */
-let addTodaySingleDriverOrders = (
-  DIVISION,
-  CUSTNAME,
-  CUSTPHONE,
-  CUSTEMAIL,
-  TABLENAME,
-  DELIVERYNO,
-  DELIVERYDATE,
-  STOCKNAME,
-  CUSTCODE,
-  TRUCKNO,
-  SITENAME,
-  SIGNED,
-  orderPdf,
-  receiptPdf,
-  receiptData,
-  tag,
-  primaryEmail
-) => {
-  console.log("inside addTodaySingleDriverOrders");
-  let _id = getTodayDriverOrdersList()?.length + 1;
-  realmdb.write(() => {
-    realmdb.create(
-      "DriverOrders",
-      {
-        _id: _id,
-        DIVISION: DIVISION,
-        CUSTNAME: CUSTNAME,
-        CUSTPHONE: CUSTPHONE,
-        CUSTEMAIL: CUSTEMAIL,
-        TABLENAME: TABLENAME,
-        DELIVERYNO: DELIVERYNO,
-        DELIVERYDATE: DELIVERYDATE,
-        STOCKNAME: STOCKNAME,
-        CUSTCODE: CUSTCODE,
-        TRUCKNO: TRUCKNO,
-        SITENAME: SITENAME,
-        SIGNED: SIGNED,
-        orderPdf: orderPdf,
-        receiptPdf: receiptPdf,
-        receiptData: receiptData,
-        tag: tag,
-        primaryEmail: primaryEmail,
-      },
-      "modified"
-    );
-  });
-};
+const text = (value) => String(value ?? "");
+const optionalText = (value) => (value == null ? value : String(value));
 
-/* add past single driver order */
-let addPastSingleDriverOrders = (
-  DIVISION,
-  CUSTNAME,
-  CUSTPHONE,
-  CUSTEMAIL,
-  TABLENAME,
-  DELIVERYNO,
-  DELIVERYDATE,
-  STOCKNAME,
-  CUSTCODE,
-  TRUCKNO,
-  SITENAME,
-  SIGNED,
-  orderPdf,
-  receiptPdf,
-  receiptData,
-  tag,
-  primaryEmail
-) => {
-  console.log("inside addPastSingleDriverOrders");
-  let _id = getPastDriverOrdersList()?.length + 1;
+/* a plain copy of a server or cached order. Required fields get a value, so one
+   missing field cannot break the whole cache */
+const toCachedOrder = (item, index) => ({
+  _id: index + 1,
+  DIVISION: text(item.DIVISION),
+  CUSTNAME: optionalText(item.CUSTNAME),
+  CUSTPHONE: optionalText(item.CUSTPHONE),
+  CUSTEMAIL: optionalText(item.CUSTEMAIL),
+  TABLENAME: text(item.TABLENAME),
+  DELIVERYNO: text(item.DELIVERYNO),
+  DELIVERYDATE: text(item.DELIVERYDATE),
+  STOCKNAME: text(item.STOCKNAME),
+  CUSTCODE: text(item.CUSTCODE),
+  TRUCKNO: text(item.TRUCKNO),
+  SITENAME: optionalText(item.SITENAME),
+  SIGNED: text(item.SIGNED),
+  orderPdf: text(item.orderPdf),
+  receiptPdf: text(item.receiptPdf),
+  receiptData: item.receiptData?.toJSON?.() ?? item.receiptData,
+  tag:
+    moment(item.DELIVERYDATE).format("LL") === moment().format("LL")
+      ? "today"
+      : "past",
+  primaryEmail: text(item.primary_email ?? item.primaryEmail),
+});
+
+/* replaces a cached list in a single transaction */
+const replaceCachedOrders = (table, orderList) => {
+  // copied before deleting, in case the list holds objects from this table
+  const rows = Array.from(orderList ?? [], toCachedOrder);
   realmdb.write(() => {
-    realmdb.create(
-      "PastDriverOrders",
-      {
-        _id: _id,
-        DIVISION: DIVISION,
-        CUSTNAME: CUSTNAME,
-        CUSTPHONE: CUSTPHONE,
-        CUSTEMAIL: CUSTEMAIL,
-        TABLENAME: TABLENAME,
-        DELIVERYNO: DELIVERYNO,
-        DELIVERYDATE: DELIVERYDATE,
-        STOCKNAME: STOCKNAME,
-        CUSTCODE: CUSTCODE,
-        TRUCKNO: TRUCKNO,
-        SITENAME: SITENAME,
-        SIGNED: SIGNED,
-        orderPdf: orderPdf,
-        receiptPdf: receiptPdf,
-        receiptData: receiptData,
-        tag: tag,
-        primaryEmail: primaryEmail,
-      },
-      "modified"
-    );
+    realmdb.delete(realmdb.objects(table));
+    rows.forEach((row) => {
+      try {
+        realmdb.create(table, row, "modified");
+      } catch (error) {
+        console.log("Order not cached", row.DELIVERYNO, error);
+      }
+    });
   });
 };
 
@@ -173,76 +118,12 @@ let queueSignature = (delivery) => {
 
 /* Adding past orders */
 let addPastDriverOrdersListInDb = (orderList) => {
-  console.log("inside addPastDrive1rOrdersListInDb");
-  getPastDriverOrdersList()?.length > 0 && deletePastDiverOrder();
-  orderList.forEach((item) => {
-    addPastSingleDriverOrders(
-      item.DIVISION,
-      item.CUSTNAME,
-      item.CUSTPHONE,
-      item.CUSTEMAIL,
-      item.TABLENAME,
-      item.DELIVERYNO,
-      item.DELIVERYDATE,
-      item.STOCKNAME,
-      item.CUSTCODE,
-      item.TRUCKNO,
-      item.SITENAME,
-      item.SIGNED,
-      item.orderPdf,
-      item.receiptPdf,
-      item.receiptData,
-      moment(item?.DELIVERYDATE).format("LL") === moment().format("LL")
-        ? "today"
-        : "past",
-      item.primary_email
-    );
-  });
+  replaceCachedOrders("PastDriverOrders", orderList);
 };
 
 /* Adding today order */
 let addTodayDriverOrdersListInDb = (orderList) => {
-  console.log("inside addTodayDriverOrdersListInDb");
-  getTodayDriverOrdersList()?.length > 0 && deleteTodayDiverOrder();
-  orderList.forEach((item) => {
-    addTodaySingleDriverOrders(
-      item.DIVISION,
-      item.CUSTNAME,
-      item.CUSTPHONE,
-      item.CUSTEMAIL,
-      item.TABLENAME,
-      item.DELIVERYNO,
-      item.DELIVERYDATE,
-      item.STOCKNAME,
-      item.CUSTCODE,
-      item.TRUCKNO,
-      item.SITENAME,
-      item.SIGNED,
-      item.orderPdf,
-      item.receiptPdf,
-      item.receiptData,
-      moment(item?.DELIVERYDATE).format("LL") === moment().format("LL")
-        ? "today"
-        : "past",
-      item.primary_email
-    );
-  });
-};
-
-/* deleting taday order */
-let deleteTodayDiverOrder = () => {
-  console.log("inside deleteTodayDiverOrder");
-  realmdb.write(() => {
-    realmdb.delete(getTodayDriverOrdersList());
-  });
-};
-
-/* deleting past order */
-let deletePastDiverOrder = () => {
-  console.log("inside deletePastDiverOrder");
-  realmdb.write(() => {
-    realmdb.delete(getPastDriverOrdersList());
-  });
+  replaceCachedOrders("DriverOrders", orderList);
 };
 
 /* deleting settled order of specific id */
@@ -256,12 +137,8 @@ let deleteSyncedSettledDriverOrder = (_id) => {
 
 export {
   addPastDriverOrdersListInDb,
-  addPastSingleDriverOrders,
   addTodayDriverOrdersListInDb,
-  addTodaySingleDriverOrders,
-  deletePastDiverOrder,
   deleteSyncedSettledDriverOrder,
-  deleteTodayDiverOrder,
   getPastDriverOrdersList,
   getSettledDriverOrders,
   getTodayDriverOrdersList,
