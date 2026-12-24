@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
+  ActivityIndicator,
   View,
   Text,
   StyleSheet,
@@ -41,6 +42,7 @@ import LoginButton from "../CommonComponents/LoginButton";
 import { formatPrice } from "../../utility/helpers";
 import LoaderComponent from "./LoaderComponent";
 import AppTextInput from './AppTextInput';
+import LoadError from './LoadError';
 
 const AddEditProductModal = (props) => {
   let {
@@ -103,6 +105,8 @@ const AddEditProductModal = (props) => {
     EditProductListItem ? EditProductListItem.SCHEDULEDATE : moment().format()
   );
   const [DivisionList, setDivisionList] = useState([]);
+  const [divisionsLoading, setDivisionsLoading] = useState(false);
+  const [divisionsFailed, setDivisionsFailed] = useState(false);
   const [StockList, setStockList] = useState([]);
   const [keyboardStatus, setKeyboardStatus] = useState(undefined);
   const [UserToken, setUserToken] = useState(null);
@@ -221,6 +225,7 @@ const AddEditProductModal = (props) => {
     }, {});
     console.log("res", res);
     setDivisionList(res);
+    setDivisionsLoading(false);
   };
 
   const _keyboardDidShow = () => setKeyboardStatus("Keyboard Shown");
@@ -285,7 +290,12 @@ const AddEditProductModal = (props) => {
     let DivisionObject = {
       UserToken: UserToken,
     };
-    GetAllDivisions(DivisionObject, DivisionCallBack);
+    setDivisionsLoading(true);
+    setDivisionsFailed(false);
+    GetAllDivisions(DivisionObject, DivisionCallBack, () => {
+      setDivisionsLoading(false);
+      setDivisionsFailed(true);
+    });
   };
 
   const OnSelectStocknName = (stockname, stockcode, stockprice) => {
@@ -360,6 +370,17 @@ const AddEditProductModal = (props) => {
   };
 
   const RenderDivisionListEmpty = () => {
+    if (divisionsLoading) {
+      return <ActivityIndicator color={primaryColor} />;
+    }
+    if (divisionsFailed) {
+      return (
+        <LoadError
+          inline
+          onRetry={() => GetAllDivisionsList(UserToken)}
+        />
+      );
+    }
     return (
       <View>
         <Text>No Divisions Found</Text>
@@ -411,7 +432,7 @@ const AddEditProductModal = (props) => {
           <View style={{ alignItems: "center" }}>
             <TouchableOpacity
               onPress={() =>
-                setShowDivisionList({ ShowDivisionList: !ShowDivisionList })
+                setShowDivisionList(!ShowDivisionList)
               }
               style={styles.DateButtonStyle}
             >

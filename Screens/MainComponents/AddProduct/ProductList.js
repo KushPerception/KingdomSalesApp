@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { Component } from "react";
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
   Image,
@@ -119,6 +120,8 @@ export class ProductList extends Component {
       refreshLoading: false,
       addLoader: false,
       loadFailed: false,
+      divisionsLoading: false,
+      divisionsFailed: false,
     };
   }
 
@@ -199,14 +202,17 @@ export class ProductList extends Component {
 
       return divObj;
     }, {});
-    this.setState({ DivisionsList: res });
+    this.setState({ DivisionsList: res, divisionsLoading: false });
   }
 
   GetAllDivisionsList(UserToken) {
     let DivisionObject = {
       UserToken: UserToken,
     };
-    GetAllDivisions(DivisionObject, this.DivisionCallBack);
+    this.setState({ divisionsLoading: true, divisionsFailed: false });
+    GetAllDivisions(DivisionObject, this.DivisionCallBack, () =>
+      this.setState({ divisionsLoading: false, divisionsFailed: true })
+    );
   }
 
   StockCallback(response, Division) {
@@ -680,6 +686,17 @@ export class ProductList extends Component {
   }
 
   RenderDivisionListEmpty() {
+    if (this.state.divisionsLoading) {
+      return <ActivityIndicator color={primaryColor} />;
+    }
+    if (this.state.divisionsFailed) {
+      return (
+        <LoadError
+          inline
+          onRetry={() => this.GetAllDivisionsList(this.state.UserToken)}
+        />
+      );
+    }
     return (
       <View style={{ alignItems: "center", marginTop: 10 }}>
         <Text>No Divisions Found</Text>

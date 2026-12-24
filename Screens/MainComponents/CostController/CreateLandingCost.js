@@ -89,6 +89,8 @@ const CreateLandingCost = props => {
 
   // ── data lists ──
   const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(false);
+  const [categoriesFailed, setCategoriesFailed] = useState(false);
   const [poList, setPoList] = useState([]);
 
   // ── UI state ──
@@ -96,6 +98,7 @@ const CreateLandingCost = props => {
   const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [poLoading, setPoLoading] = useState(false);
+  const [poFailed, setPoFailed] = useState(false);
   const [activeModal, setActiveModal] = useState(null); // 'category' | 'po'
   const [token, setToken] = useState('');
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -164,6 +167,19 @@ const CreateLandingCost = props => {
   };
 
   const fetchCategories = async t => {
+    setCategoriesLoading(true);
+    setCategoriesFailed(false);
+    try {
+      await requestCategories(t);
+    } catch (e) {
+      setCategoriesFailed(true);
+      throw e;
+    } finally {
+      setCategoriesLoading(false);
+    }
+  };
+
+  const requestCategories = async t => {
     const url = `${mainUrl}api/landing-cost/cost-categories`;
     console.log('[CreateLandingCost] fetchCategories: url =', url);
     const res = await fetch(url, {
@@ -183,6 +199,7 @@ const CreateLandingCost = props => {
   const fetchPOs = async (t, supCode) => {
     console.log('[CreateLandingCost] fetchPOs: supCode =', supCode);
     setPoLoading(true);
+    setPoFailed(false);
     setPoList([]);
     try {
       const url = `${mainUrl}api/landing-cost/purchase-orders?supcode=${encodeURIComponent(supCode)}`;
@@ -192,6 +209,7 @@ const CreateLandingCost = props => {
         headers: {Accept: 'application/json', Authorization: `Bearer ${t}`},
       });
       console.log('[CreateLandingCost] fetchPOs: status =', res.status);
+      if (!res.ok) throw new Error('purchase orders failed: ' + res.status);
       const json = await res.json();
       console.log('[CreateLandingCost] fetchPOs: response =', JSON.stringify(json, null, 2));
       const pos = json.data ?? [];
@@ -199,6 +217,7 @@ const CreateLandingCost = props => {
       console.log('[CreateLandingCost] fetchPOs: count =', pos.length);
     } catch (e) {
       console.error('[CreateLandingCost] fetchPOs ERROR:', e?.message);
+      setPoFailed(true);
     } finally {
       setPoLoading(false);
     }
@@ -378,7 +397,21 @@ const CreateLandingCost = props => {
             data={items}
             keyExtractor={(item, idx) => String(keyExtractor(item)) + idx}
             ListEmptyComponent={
-              <Text style={styles.emptyModal}>No options available.</Text>
+              (activeModal === 'po' ? poLoading : categoriesLoading) ? (
+                <ActivityIndicator color={primaryColor} />
+              ) : (activeModal === 'po' ? poFailed : categoriesFailed) ? (
+                <LoadError
+                  inline
+                  onRetry={() =>
+                    activeModal === 'po'
+                      ? fetchPOs(token, supplierCode)
+                      : // the dropdown shows the failure, so no alert here
+                        fetchCategories(token).catch(() => {})
+                  }
+                />
+              ) : (
+                <Text style={styles.emptyModal}>No options available.</Text>
+              )
             }
             renderItem={({item}) => {
               const label = keyExtractor(item);

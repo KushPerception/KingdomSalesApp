@@ -4,8 +4,9 @@ import { primaryColor, whiteColor } from '../../utility/colors';
 
 // Shown when data did not load, so that a failure is not taken for an empty list
 // and nothing blank or half filled can be saved over a record
-const LoadError = ({ onRetry }) => (
-  <View style={styles.container}>
+// inline: sized to its content, for use inside a dropdown
+const LoadError = ({ onRetry, inline }) => (
+  <View style={[styles.container, inline && styles.inline]}>
     <Text style={styles.message}>
       Could not load. Please check your connection and try again.
     </Text>
@@ -22,6 +23,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 24,
   },
+  inline: { flex: 0 },
   message: { color: '#555', textAlign: 'center', marginBottom: 16 },
   button: {
     backgroundColor: primaryColor,

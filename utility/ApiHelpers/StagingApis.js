@@ -896,7 +896,7 @@ export const getCustomerList = async (
 };
 
 // Division List
-export const GetAllDivisions = (DivisionObject, CallBack) => {
+export const GetAllDivisions = (DivisionObject, CallBack, FailureCallback) => {
   fetch(`${StagApiUrl}/getdivision`, {
     method: 'GET',
     headers: {
@@ -907,14 +907,16 @@ export const GetAllDivisions = (DivisionObject, CallBack) => {
   })
     .then(response => {
       if (response?.status === 200) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           CallBack(responseJson);
         });
       } else {
+        FailureCallback?.();
         Alert.alert('Something went wrong.');
       }
     })
     .catch(error => {
+      FailureCallback?.();
       console.error(error);
     });
 };
