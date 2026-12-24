@@ -951,18 +951,16 @@ export class ProductList extends Component {
                 )}
 
                 {ShowDivisionList ? (
-                  <FlatList
-                    data={DivisionsList}
-                    extraData={DivisionsList}
-                    ListEmptyComponent={() => this.RenderDivisionListEmpty()}
-                    ItemSeparatorComponent={() =>
-                      this.renderDivisionSeparator()
-                    }
-                    renderItem={({ item, index }) =>
-                      this.RenderDivisionData(item, index)
-                    }
-                    keyExtractor={(item) => String(item.label)}
-                  />
+                  // Few rows inside a ScrollView, so no FlatList here.
+                  <View>
+                    {DivisionsList?.length === 0 && this.RenderDivisionListEmpty()}
+                    {DivisionsList?.map((item, index) => (
+                      <React.Fragment key={item.label}>
+                        {index > 0 && this.renderDivisionSeparator()}
+                        {this.RenderDivisionData(item, index)}
+                      </React.Fragment>
+                    ))}
+                  </View>
                 ) : (
                   false
                 )}

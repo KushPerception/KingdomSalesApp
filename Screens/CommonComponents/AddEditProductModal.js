@@ -9,7 +9,6 @@ import {
   KeyboardAvoidingView,
   ScrollView,
   Image,
-  FlatList,
   Keyboard,
   Alert,
 } from "react-native";
@@ -428,14 +427,16 @@ const AddEditProductModal = (props) => {
           )}
 
           {ShowDivisionList ? (
-            <FlatList
-              data={DivisionList}
-              extraData={DivisionList}
-              ListEmptyComponent={RenderDivisionListEmpty}
-              ItemSeparatorComponent={renderDivisionSeparator}
-              renderItem={RenderDivisionData}
-              keyExtractor={(item) => String(item.label)}
-            />
+            // Few rows inside a ScrollView, so no FlatList here.
+            <View>
+              {DivisionList?.length === 0 && RenderDivisionListEmpty()}
+              {DivisionList?.map((item, index) => (
+                <React.Fragment key={item.label}>
+                  {index > 0 && renderDivisionSeparator()}
+                  {RenderDivisionData({ item, index })}
+                </React.Fragment>
+              ))}
+            </View>
           ) : (
             false
           )}
