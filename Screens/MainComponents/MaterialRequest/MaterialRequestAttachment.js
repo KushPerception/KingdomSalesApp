@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useState, useEffect } from 'react';
+import { usePreventRemove } from '@react-navigation/native';
 import {
   Alert,
   FlatList,
@@ -72,6 +73,39 @@ const MaterialRequestAttachment = props => {
     } finally {
       setFetchingExisting(false);
     }
+  };
+
+  // Once saved, going back to the form would let the same request be saved
+  // again, so the only way out is to the list. Back is ignored while saving
+  const lockBack = loading || mrSubmitted;
+
+  useEffect(() => {
+    props.navigation.setOptions({ gestureEnabled: !lockBack });
+  }, [lockBack, props.navigation]);
+
+  usePreventRemove(lockBack, ({ data }) => {
+    if (data.action.type === 'POP_TO') {
+      // already on the way to the list
+      props.navigation.dispatch(data.action);
+    } else if (!loading) {
+      leaveSavedRequest();
+    }
+  });
+
+  const leaveSavedRequest = () => {
+    const goToList = () => props.navigation.popTo('MaterialRequestList');
+    if (files.every(f => f.uploaded)) {
+      goToList();
+      return;
+    }
+    Alert.alert(
+      'Attachments Not Uploaded',
+      'The material request is already saved. To add the missing attachments later, edit it from the list.',
+      [
+        { text: 'Stay', style: 'cancel' },
+        { text: 'Go to List', onPress: goToList },
+      ],
+    );
   };
 
   const uploadAttachment = (file, token) =>
