@@ -24,6 +24,7 @@ import LoaderComponent from "../CommonComponents/LoaderComponent";
 import ButtonWithLoader from "./ButtonLoader";
 import useDebouncedCallback from "../../hooks/useDebouncedCallback";
 import AppTextInput from './AppTextInput';
+import LoadError from './LoadError';
 
 const CustomerSiteModal = (props) => {
   let { CloseSiteModal, OtherSite, ClickSiteName, orderType, customerCode } =
@@ -38,6 +39,7 @@ const CustomerSiteModal = (props) => {
   const [searchList, setSearchList] = useState(false);
   const [footerLoading, setFooterLoading] = useState(false);
   const [noMorePage, setNoMorePage] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Ref
   const inputRef = useRef();
@@ -80,6 +82,7 @@ const CustomerSiteModal = (props) => {
     };
     if (Page === 1) {
       setFooterLoading(false);
+      setLoadFailed(false);
     }
     const UserToken = await AsyncStorage.getItem("access_token");
     try {
@@ -99,6 +102,11 @@ const CustomerSiteModal = (props) => {
       );
     } catch (error) {
       console.error(error);
+      // a failed "load more" keeps the rows, and its button can be tapped again
+      if (Page === 1 && id === latest.current) {
+        setSiteList([]);
+        setLoadFailed(true);
+      }
     }
   };
 
@@ -246,6 +254,10 @@ const CustomerSiteModal = (props) => {
                 renderItem={RenderCustomerData}
               />
             </View>
+          ) : loadFailed && loading === false ? (
+            <LoadError
+              onRetry={() => loadSiteData(siteName, [], 1, searchList, setLoading)}
+            />
           ) : !siteList.length > 0 && loading === false ? (
             <View
               style={{

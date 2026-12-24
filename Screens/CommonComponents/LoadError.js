@@ -2,12 +2,12 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { primaryColor, whiteColor } from '../../utility/colors';
 
-// Shown in place of a form whose data did not load, so that nothing blank or
-// half filled can be saved over the record
+// Shown when data did not load, so that a failure is not taken for an empty list
+// and nothing blank or half filled can be saved over a record
 const LoadError = ({ onRetry }) => (
   <View style={styles.container}>
     <Text style={styles.message}>
-      Could not load this form. Please check your connection and try again.
+      Could not load. Please check your connection and try again.
     </Text>
     <TouchableOpacity style={styles.button} onPress={onRetry}>
       <Text style={styles.buttonText}>RETRY</Text>

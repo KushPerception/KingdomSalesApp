@@ -51,6 +51,7 @@ import SaveButton from "../../CommonComponents/SaveButton";
 import StockListModal from "../../CommonComponents/StockListModal";
 import ProductListCard from "./ProductListCard";
 import AppTextInput from '../../CommonComponents/AppTextInput';
+import LoadError from '../../CommonComponents/LoadError';
 const moment = require("moment");
 
 export class ProductList extends Component {
@@ -117,6 +118,7 @@ export class ProductList extends Component {
       },
       refreshLoading: false,
       addLoader: false,
+      loadFailed: false,
     };
   }
 
@@ -148,12 +150,12 @@ export class ProductList extends Component {
   }
 
   getOrderDetails(UserToken) {
-    this.setState({ setloading: true });
+    this.setState({ setloading: true, loadFailed: false });
     GetOrderDetailFromServer(
       UserToken,
       this.props.Slno,
       this.getOrderDetail,
-      () => this.setState({ setloading: false })
+      () => this.setState({ setloading: false, loadFailed: true })
     );
   }
 
@@ -834,6 +836,12 @@ export class ProductList extends Component {
             />
           </View>
         )}
+
+        {!setloading && this.state.loadFailed && !ProductData?.length ? (
+          <LoadError
+            onRetry={() => this.getOrderDetails(this.state.UserToken)}
+          />
+        ) : null}
 
         {!setloading && (
           <View style={{ flex: 1, paddingBottom: 10, marginTop: 10 }}>

@@ -146,8 +146,14 @@ const usePaginatedList = ({ fetchPage }) => {
     }
   };
 
+  // runs the last search again, for the retry message
+  const retry = () => search(filtersRef.current);
+
   const loadMore = () => {
     if (!hasSearchedRef.current) return;
+    // there is nothing to add to until a first page has arrived. Without this,
+    // an empty list after a failure would ask for page 2 and hide the error
+    if (!pagesRef.current) return;
     if (loading || footerLoading || noMorePages || fetchingRef.current) return;
     runFetch(filtersRef.current, page + 1, false);
   };
@@ -158,6 +164,7 @@ const usePaginatedList = ({ fetchPage }) => {
     footerLoading,
     noMorePages,
     error,
+    retry,
     refresh,
     sync,
     search,

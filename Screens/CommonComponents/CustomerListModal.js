@@ -24,6 +24,7 @@ import LoaderComponent from '../CommonComponents/LoaderComponent';
 import ButtonWithLoader from './ButtonLoader';
 import useDebouncedCallback from "../../hooks/useDebouncedCallback";
 import AppTextInput from './AppTextInput';
+import LoadError from './LoadError';
 
 const CustomerListModal = props => {
   let {
@@ -42,6 +43,7 @@ const CustomerListModal = props => {
   const [searchList, setSearchList] = useState(false);
   const [footerLoading, setFooterLoading] = useState(false);
   const [noMorePage, setNoMorePage] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   // Ref
   const inputRef = useRef();
@@ -91,6 +93,7 @@ const CustomerListModal = props => {
     };
     if (Page === 1) {
       setFooterLoading(false);
+      setLoadFailed(false);
     }
     const UserToken = await AsyncStorage.getItem('access_token');
     try {
@@ -109,6 +112,11 @@ const CustomerListModal = props => {
       );
     } catch (error) {
       console.error(error);
+      // a failed "load more" keeps the rows, and its button can be tapped again
+      if (Page === 1 && id === latest.current) {
+        setCustomerList([]);
+        setLoadFailed(true);
+      }
     }
   };
 
@@ -248,6 +256,10 @@ const CustomerListModal = props => {
                 renderItem={RenderCustomerData}
               />
             </View>
+          ) : loadFailed && loading === false ? (
+            <LoadError
+              onRetry={() => loadCustomerData(customername, [], 1, searchList, setLoading)}
+            />
           ) : !customerList.length > 0 && loading === false ? (
             <View
               style={{

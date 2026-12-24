@@ -32,6 +32,7 @@ import {
   deleteMaterialRequestAttachment,
 } from '../../../utility/ApiHelpers/MaterialRequestApi';
 import MaterialRequestFileCard from './Components/MaterialRequestFileCard';
+import LoadError from '../../CommonComponents/LoadError';
 
 const ALLOWED_TYPES = ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'xls'];
 const MAX_SIZE = 10 * 1024 * 1024; // 10MB
@@ -54,6 +55,7 @@ const MaterialRequestAttachment = props => {
   const [existingAttachments, setExistingAttachments] = useState([]);
   const [loading, setLoading] = useState(false);
   const [fetchingExisting, setFetchingExisting] = useState(false);
+  const [existingFailed, setExistingFailed] = useState(false);
   const [mrSubmitted, setMrSubmitted] = useState(false);
 
   useEffect(() => {
@@ -64,12 +66,14 @@ const MaterialRequestAttachment = props => {
 
   const fetchExistingAttachments = async () => {
     setFetchingExisting(true);
+    setExistingFailed(false);
     try {
       const token = await AsyncStorage.getItem('access_token');
       const res = await getMaterialRequestAttachments(token, mrNo);
-      if (res?.success) setExistingAttachments(res.data ?? []);
+      if (!res?.success) throw new Error('attachments missing');
+      setExistingAttachments(res.data ?? []);
     } catch (e) {
-      Alert.alert('Error', 'Failed to load existing attachments.');
+      setExistingFailed(true);
     } finally {
       setFetchingExisting(false);
     }
@@ -429,6 +433,9 @@ const MaterialRequestAttachment = props => {
                 style={{ marginVertical: 16 }}
               />
             )}
+            {existingFailed && (
+              <LoadError onRetry={fetchExistingAttachments} />
+            )}
             {existingAttachments.length > 0 && (
               <Text style={styles.sectionLabel}>Existing Attachments</Text>
             )}
@@ -437,7 +444,9 @@ const MaterialRequestAttachment = props => {
         ListFooterComponent={
           <>
             {readOnly ? (
-              !fetchingExisting && existingAttachments.length === 0 ? (
+              !fetchingExisting &&
+              !existingFailed &&
+              existingAttachments.length === 0 ? (
                 <Text style={styles.emptyText}>No attachments</Text>
               ) : null
             ) : (

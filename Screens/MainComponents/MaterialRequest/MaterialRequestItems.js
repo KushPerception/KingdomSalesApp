@@ -20,6 +20,7 @@ import FabButton from '../../CommonComponents/FabButton';
 import HeaderComponent from '../../CommonComponents/Header';
 import LoaderComponent from '../../CommonComponents/LoaderComponent';
 import MaterialRequestItemCard from './Components/MaterialRequestItemCard';
+import LoadError from '../../CommonComponents/LoadError';
 
 const MaterialRequestItems = props => {
   const {
@@ -39,6 +40,7 @@ const MaterialRequestItems = props => {
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(!!isEditMode);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [canEdit, setCanEdit] = useState(!isEditMode);
   const [submitting, setSubmitting] = useState(false);
   const [hasAttachments, setHasAttachments] = useState(false);
@@ -58,10 +60,13 @@ const MaterialRequestItems = props => {
   };
 
   const loadExistingItems = async () => {
+    setLoading(true);
+    setLoadFailed(false);
     try {
       const t = await AsyncStorage.getItem('access_token');
       const res = await getMaterialRequestDetail(t, mrNo);
-      const d = res?.data ?? {};
+      if (!res?.data) throw new Error('detail missing');
+      const d = res.data;
       const raw = d?.items ?? d?.ITEMS ?? res?.items ?? res?.ITEMS ?? [];
       const mapped = raw.map(i => ({
         stockcode: i?.STOCKCODE ?? i?.stockcode ?? '',
@@ -76,7 +81,7 @@ const MaterialRequestItems = props => {
         !readOnly && (d?.is_editable ?? d?.IS_EDITABLE ?? true),
       );
     } catch (e) {
-      Alert.alert('Error', 'Failed to load existing items.');
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -269,6 +274,8 @@ const MaterialRequestItems = props => {
 
       {loading ? (
         <LoaderComponent />
+      ) : loadFailed ? (
+        <LoadError onRetry={loadExistingItems} />
       ) : (
         <ScrollView contentContainerStyle={styles.content}>
           {!canEdit && !readOnly && (
@@ -327,7 +334,7 @@ const MaterialRequestItems = props => {
         </ScrollView>
       )}
 
-      {!readOnly && (
+      {!readOnly && !loadFailed && (
         <FabButton
           onPress={() =>
             canEdit

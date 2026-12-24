@@ -21,6 +21,7 @@ import ApproveModal from '../../../CommonComponents/ApproveModal';
 import BottomSheetModal from '../../../CommonComponents/BottomSheetModal';
 import FilterBar from '../../../CommonComponents/FilterBar';
 import QuotationTab from './QuotationTab';
+import LoadError from '../../../CommonComponents/LoadError';
 
 const SEARCH_BY_OPTIONS = ['MRNO', 'Stock Code'];
 const STATUS_OPTIONS = ['Pending', 'Approved', 'Rejected'];
@@ -52,7 +53,7 @@ const QuotationList = ({ navigation }) => {
   const [approvalRemarks, setApprovalRemarks] = useState('');
   const [approving, setApproving] = useState(false);
 
-  const { list, loading, footerLoading, search, loadMore, refresh } = usePaginatedList({
+  const { list, loading, footerLoading, error, retry, search, loadMore, refresh } = usePaginatedList({
     fetchPage: (filters, page) =>
       fetchQuotationList(tokenRef.current, filters, page),
   });
@@ -276,9 +277,13 @@ const QuotationList = ({ navigation }) => {
             ) : null
           }
           ListEmptyComponent={
-            <View style={styles.empty}>
-              <Text style={styles.emptyText}>No data found.</Text>
-            </View>
+            error ? (
+              <LoadError onRetry={retry} />
+            ) : (
+              <View style={styles.empty}>
+                <Text style={styles.emptyText}>No data found.</Text>
+              </View>
+            )
           }
         />
       )}

@@ -1,7 +1,7 @@
 // Invoice.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import useInternetStatus from "../../../hooks/useInternetStatus";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -23,6 +23,7 @@ import HeaderComponent from "../../CommonComponents/Header";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
 import AppTextInput from '../../CommonComponents/AppTextInput';
+import LoadError from '../../CommonComponents/LoadError';
 
 const Invoice = (props) => {
   //Effect
@@ -37,6 +38,8 @@ const Invoice = (props) => {
   const [Page, setPage] = useState(1);
   const [footerLoading, setFooterLoading] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const listRequest = useRef(0);
   const [noMorePage, setNoMorePage] = useState(false);
   const [isDivisionModalVisible, setIsDivisionModalVisible] = useState(false);
   const [isSalesManModalVisible, setIsSalesManModalVisible] = useState(false);
@@ -47,6 +50,8 @@ const Invoice = (props) => {
   }, []);
 
   const getData = async () => {
+    setLoadFailed(false);
+    setLoading(true);
     try {
       const UserToken = await AsyncStorage.getItem("access_token");
       if (UserToken !== null) {
@@ -71,6 +76,9 @@ const Invoice = (props) => {
       }
     } catch (e) {
       console.error(e);
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -89,19 +97,29 @@ const Invoice = (props) => {
     Page,
     setLoading
   ) => {
+    const id = ++listRequest.current;
+    setLoadFailed(false);
     const UserToken = await AsyncStorage.getItem("access_token");
-    await getInvoiceList(
-      UserToken,
-      division, // Pass the first division as the parameter
-      keyword,
-      invoiceList,
-      setInvoiceList,
-      Page,
-      setPage,
-      setFooterLoading,
-      setNoMorePage,
-      setLoading
-    );
+    try {
+      await getInvoiceList(
+        UserToken,
+        division, // Pass the first division as the parameter
+        keyword,
+        invoiceList,
+        setInvoiceList,
+        Page,
+        setPage,
+        setFooterLoading,
+        setNoMorePage,
+        setLoading
+      );
+    } catch (e) {
+      // shown only while the list is empty, so rows already there stay
+      console.log(e);
+      if (id === listRequest.current) {
+        setLoadFailed(true);
+      }
+    }
   };
 
   const RenderFootorComponent = () => {
@@ -278,6 +296,13 @@ const Invoice = (props) => {
             renderItem={RenderOrderData}
           />
         </View>
+      ) : loadFailed && loading === false ? (
+        <LoadError
+          onRetry={() =>
+            // without the dropdown list there is nothing to search in yet
+            divisionList?.length ? getInvoices(division, keyword, [], 1, setLoading) : getData()
+          }
+        />
       ) : !invoiceList.length > 0 && loading === false ? (
         <View
           style={{

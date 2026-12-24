@@ -209,7 +209,12 @@ export const GetSalesReceiptPdf = (
 
 // Get Order Listing
 
-export const GetAllOrdersFromServer = (OrderObject, CallBack, setloading) => {
+export const GetAllOrdersFromServer = (
+  OrderObject,
+  CallBack,
+  setloading,
+  FailureCallback,
+) => {
   console.log(`${StagApiUrl}/v2/order/list?page=` + OrderObject?.page);
   fetch(`${StagApiUrl}/v2/order/list?page=` + OrderObject?.page, {
     method: 'GET',
@@ -225,11 +230,13 @@ export const GetAllOrdersFromServer = (OrderObject, CallBack, setloading) => {
           CallBack(responseJson);
         });
       } else {
+        FailureCallback?.();
         //Alert.alert("Something went wrong.");
         console.log('Sales person order response', response.status);
       }
     })
     .catch(error => {
+      FailureCallback?.();
       console.error(error);
     })
     .finally(() => setloading(false));
@@ -937,7 +944,12 @@ export const GetAllStocks = (StockObject, CallBack) => {
     });
 };
 
-export const GetStocksByDivision = (StockObject, CallBack, setloading) => {
+export const GetStocksByDivision = (
+  StockObject,
+  CallBack,
+  setloading,
+  FailureCallback,
+) => {
   console.log(
     'Stock Url',
     `${StagApiUrl}/stock/` +
@@ -981,11 +993,13 @@ export const GetStocksByDivision = (StockObject, CallBack, setloading) => {
           CallBack(responseJson, StockObject?.SearchList);
         });
       } else {
+        FailureCallback?.();
         console.log('Stock list', response.status);
         //Alert.alert("Something went wrong.");
       }
     })
     .catch(error => {
+      FailureCallback?.();
       console.error(error);
     })
     .finally(() => setloading(false));
@@ -1056,6 +1070,7 @@ export const GetDriverOrdersPagination = (
   CallBack,
   setloading,
   source,
+  FailureCallback,
 ) => {
   setloading(true);
   console.log(
@@ -1079,11 +1094,13 @@ export const GetDriverOrdersPagination = (
           CallBack(responseJson);
         });
       } else {
+        FailureCallback?.();
         //Alert.alert("Something went wrong.");
         console.log('Driver order listing', response.status);
       }
     })
     .catch(error => {
+      FailureCallback?.();
       console.error(error);
     })
     .finally(() => setloading(false));

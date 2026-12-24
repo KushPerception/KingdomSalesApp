@@ -16,6 +16,7 @@ import {BlackColor, darkGreyTextColor, lightGreyTextColor, primaryColor, whiteCo
 import {fonts} from '../../../utility/GlobalStyles';
 import HeaderComponent from '../../CommonComponents/Header';
 import AppTextInput from '../../CommonComponents/AppTextInput';
+import LoadError from '../../CommonComponents/LoadError';
 
 const SupplierPickerScreen = props => {
   const {onSelect} = props.route?.params ?? {};
@@ -23,7 +24,7 @@ const SupplierPickerScreen = props => {
 
   const [search, setSearch] = useState('');
 
-  const {list, loading, footerLoading, search: runSearch, loadMore} = usePaginatedList({
+  const {list, loading, footerLoading, error, retry, search: runSearch, loadMore} = usePaginatedList({
     fetchPage: (keyword, page) => fetchSupplierList(tokenRef.current, keyword, page),
   });
 
@@ -86,9 +87,13 @@ const SupplierPickerScreen = props => {
               : null
           }
           ListEmptyComponent={
-            <View style={styles.empty}>
-              <Text style={styles.emptyText}>No suppliers found.</Text>
-            </View>
+            error ? (
+              <LoadError onRetry={retry} />
+            ) : (
+              <View style={styles.empty}>
+                <Text style={styles.emptyText}>No suppliers found.</Text>
+              </View>
+            )
           }
         />
       )}

@@ -14,12 +14,14 @@ import { getMaterialRequestStocks } from '../../../utility/ApiHelpers/MaterialRe
 import { BlackColor, primaryColor } from '../../../utility/colors';
 import HeaderComponent from '../../CommonComponents/Header';
 import AppTextInput from '../../CommonComponents/AppTextInput';
+import LoadError from '../../CommonComponents/LoadError';
 
 const MaterialRequestStockPicker = props => {
   const [stockCode, setStockCode] = useState('');
   const [stockName, setStockName] = useState('');
   const [stocks, setStocks] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   // only the latest search may update the list
   const latest = useRef(0);
 
@@ -34,6 +36,7 @@ const MaterialRequestStockPicker = props => {
     const id = ++latest.current;
     try {
       setLoading(true);
+      setLoadFailed(false);
       const token = await AsyncStorage.getItem('access_token');
       const res = await getMaterialRequestStocks(token, stockCode, stockName);
       const list = res?.data?.data ?? res?.data ?? res?.stocks ?? res ?? [];
@@ -41,6 +44,10 @@ const MaterialRequestStockPicker = props => {
         setStocks(Array.isArray(list) ? list : []);
       }
     } catch (e) {
+      if (id === latest.current) {
+        setStocks([]);
+        setLoadFailed(true);
+      }
     } finally {
       if (id === latest.current) {
         setLoading(false);
@@ -95,7 +102,13 @@ const MaterialRequestStockPicker = props => {
             String(item?.STOCKCODE ?? item?.StockCode ?? idx)
           }
           contentContainerStyle={styles.list}
-          ListEmptyComponent={<Text style={styles.empty}>No stocks found</Text>}
+          ListEmptyComponent={
+            loadFailed ? (
+              <LoadError onRetry={handleSearch} />
+            ) : (
+              <Text style={styles.empty}>No stocks found</Text>
+            )
+          }
           renderItem={({ item }) => (
             <TouchableOpacity
               style={styles.card}

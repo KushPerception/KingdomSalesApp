@@ -23,6 +23,7 @@ import OfflineNotice from '../../CommonComponents/OfflineNotice';
 import ButtonWithLoader from '../../CommonComponents/ButtonLoader';
 import MaterialRequestTab from './Components/MaterialRequestTab';
 import AppTextInput from '../../CommonComponents/AppTextInput';
+import LoadError from '../../CommonComponents/LoadError';
 
 const SEARCH_BY_OPTIONS = ['MRNO', 'Division', 'Dept'];
 
@@ -44,7 +45,7 @@ const MaterialRequestList = props => {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  const { list, loading, footerLoading, noMorePages, search, loadMore, refresh, sync } =
+  const { list, loading, footerLoading, noMorePages, error, retry, search, loadMore, refresh, sync } =
     usePaginatedList({
       fetchPage: (filters, page) =>
         fetchMaterialRequestList(tokenRef.current, filters, page),
@@ -271,6 +272,8 @@ const MaterialRequestList = props => {
             setRefreshing(false);
           }}
         />
+      ) : error ? (
+        <LoadError onRetry={retry} />
       ) : (
         <View style={styles.emptyContainer}>
           <Text>No Material Requests found.</Text>

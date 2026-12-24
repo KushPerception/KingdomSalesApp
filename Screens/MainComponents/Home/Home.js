@@ -33,6 +33,7 @@ import HomeListCard from './HomeListCard';
 import DeviceInfo from 'react-native-device-info';
 import fetchPages from '../../../utility/fetchPages';
 import sameData from '../../../utility/sameData';
+import LoadError from '../../CommonComponents/LoadError';
 
 const Home = props => {
   //Props
@@ -40,6 +41,7 @@ const Home = props => {
   //States
   const [AllOrderList, setAllOrderList] = useState([]);
   const [loading, setloading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [UserToken, setUserToken] = useState('');
   const [AccessInvoices, setAccessInvoices] = useState('');
   const [VersionBuild, setVersionBuild] = useState(0.0);
@@ -149,6 +151,7 @@ const Home = props => {
 
   const GetAllOrdersList = async (UserToken, Page) => {
     isFetching.current = true;
+    setLoadFailed(false);
     generation.current += 1;
     // a newer request (such as pull to refresh) makes this one stale
     const requestId = generation.current;
@@ -165,7 +168,12 @@ const Home = props => {
       UserToken: UserToken,
       page: Page,
     };
-    GetAllOrdersFromServer(OrderObject, ifCurrent(OrderListCallback), ifCurrent(trackLoading));
+    GetAllOrdersFromServer(
+      OrderObject,
+      ifCurrent(OrderListCallback),
+      ifCurrent(trackLoading),
+      ifCurrent(() => setLoadFailed(true)),
+    );
   };
 
   // a failed first load leaves Page at 1, where setPage(1) would do nothing
@@ -252,6 +260,9 @@ const Home = props => {
   };
 
   const RenderOrderListEmpty = ({ item, index }) => {
+    if (loadFailed) {
+      return <LoadError onRetry={reloadFirstPage} />;
+    }
     return (
       <View
         style={{

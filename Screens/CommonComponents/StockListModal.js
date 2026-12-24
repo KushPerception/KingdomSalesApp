@@ -26,6 +26,7 @@ import ListSeparator from "../CommonComponents/ListSeparator";
 import LoaderComponent from "../CommonComponents/LoaderComponent";
 import useDebouncedCallback from "../../hooks/useDebouncedCallback";
 import AppTextInput from './AppTextInput';
+import LoadError from './LoadError';
 
 const StockListModal = (props) => {
   // Props
@@ -46,6 +47,7 @@ const StockListModal = (props) => {
   const [StockName, setStockName] = useState("");
   const [Page, setPage] = useState(1);
   const [NextPageUrl, setNextPageUrl] = useState("");
+  const [loadFailed, setLoadFailed] = useState(false);
   const [SearchList, setSearchList] = useState(false);
   const inputRef = useRef();
   // only the latest request may update the screen
@@ -103,6 +105,16 @@ const StockListModal = (props) => {
   ) => {
     const id = ++latest.current;
     isFetching.current = true;
+    setLoadFailed(false);
+    const onFailure = () => {
+      if (id === latest.current) {
+        // old results must not pass for the answer to a failed search
+        if (SearchList === true) {
+          setStockList([]);
+        }
+        setLoadFailed(true);
+      }
+    };
     const onResponse = (response, searched) => {
       if (id === latest.current) {
         StockListCallback(response, searched);
@@ -134,7 +146,7 @@ const StockListModal = (props) => {
       };
 
       console.log("StockObject ==== ", StockObject);
-      GetStocksByDivision(StockObject, onResponse, onLoading);
+      GetStocksByDivision(StockObject, onResponse, onLoading, onFailure);
     } else {
       let StockObject = {
         Division: Division,
@@ -147,7 +159,7 @@ const StockListModal = (props) => {
         SiteName: SiteName,
       };
 
-      GetStocksByDivision(StockObject, onResponse, onLoading);
+      GetStocksByDivision(StockObject, onResponse, onLoading, onFailure);
     }
   };
 
@@ -180,6 +192,12 @@ const StockListModal = (props) => {
     if (inputRef.current) {
       inputRef.current.clear();
     }
+  };
+
+  // after a failed search or first page. Page has not moved on, so it is the same one
+  const retryStocks = () => {
+    setloading(true);
+    GetStockListing(UserToken, Division, StockName, Page, SearchList);
   };
 
   const OnReachEnd = async (Division, SearchList) => {
@@ -290,7 +308,11 @@ const StockListModal = (props) => {
               removeClippedSubviews={true}
               ItemSeparatorComponent={renderSeparator}
               ListEmptyComponent={
-                <ListEmptyComponent EmptyTitle="No Stock Found" />
+                loadFailed ? (
+                  <LoadError onRetry={retryStocks} />
+                ) : (
+                  <ListEmptyComponent EmptyTitle="No Stock Found" />
+                )
               }
               renderItem={RenderCustomerData}
             />

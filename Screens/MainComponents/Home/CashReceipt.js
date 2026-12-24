@@ -37,6 +37,7 @@ import { W } from "../../../utility/GlobalStyles";
 import DatePicker from 'react-native-date-picker';
 import CompanyDropdownComponent from "../../CommonComponents/CompanyDropdownComponent";
 import AppTextInput from '../../CommonComponents/AppTextInput';
+import LoadError from '../../CommonComponents/LoadError';
 
 const CashReceipt = (props) => {
   //Effect
@@ -49,6 +50,8 @@ const CashReceipt = (props) => {
   const [Page, setPage] = useState(1);
   const [footerLoading, setFooterLoading] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const listRequest = useRef(0);
   const [refreshing, setRefreshing] = useState(false);
   const [noMorePage, setNoMorePage] = useState(false);
   const [isCompanyModalVisible, setIsCompanyModalVisible] = useState(false);
@@ -123,6 +126,8 @@ const CashReceipt = (props) => {
   onFocusRef.current = refreshInBackground;
 
   const getData = async () => {
+    setLoadFailed(false);
+    setLoading(true);
     try {
       const UserToken = await AsyncStorage.getItem("access_token");
       if (UserToken !== null) {
@@ -149,6 +154,9 @@ const CashReceipt = (props) => {
       }
     } catch (e) {
       console.error(e);
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -160,22 +168,32 @@ const CashReceipt = (props) => {
     Page,
     setLoading
   ) => {
+    const id = ++listRequest.current;
+    setLoadFailed(false);
     generation.current += 1;
     applied.current = { company, keyword, filterDate };
     const UserToken = await AsyncStorage.getItem("access_token");
-    await getCashReceiptList(
-      UserToken,
-      company,
-      keyword,
-      filterDate,
-      cashReceiptList,
-      setCashReceiptList,
-      Page,
-      setPage,
-      setFooterLoading,
-      setNoMorePage,
-      setLoading
-    );
+    try {
+      await getCashReceiptList(
+        UserToken,
+        company,
+        keyword,
+        filterDate,
+        cashReceiptList,
+        setCashReceiptList,
+        Page,
+        setPage,
+        setFooterLoading,
+        setNoMorePage,
+        setLoading
+      );
+    } catch (e) {
+      // shown only while the list is empty, so rows already there stay
+      console.log(e);
+      if (id === listRequest.current) {
+        setLoadFailed(true);
+      }
+    }
   };
 
   const RenderFootorComponent = () => {
@@ -432,6 +450,13 @@ const CashReceipt = (props) => {
             }}
           />
         </View>
+      ) : loadFailed && loading === false ? (
+        <LoadError
+          onRetry={() =>
+            // without the dropdown list there is nothing to search in yet
+            companiesList?.length ? getCashReceipts(company, keyword, filterDate, [], 1, setLoading) : getData()
+          }
+        />
       ) : !cashReceiptList.length > 0 && loading === false ? (
         <View
           style={{

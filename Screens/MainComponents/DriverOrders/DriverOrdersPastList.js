@@ -20,12 +20,14 @@ import moment from "moment";
 import { useFocusEffect } from "@react-navigation/native";
 import fetchPages from '../../../utility/fetchPages';
 import sameData from '../../../utility/sameData';
+import LoadError from '../../CommonComponents/LoadError';
 
 /* driver order list */
 const DriverOrdersPastList = (props) => {
   //States
   const [AllOrderList, setAllOrderList] = useState([]);
   const [loading, setloading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   const [UserToken, setUserToken] = useState("");
   const [Page, setPage] = useState(1);
@@ -113,6 +115,7 @@ const DriverOrdersPastList = (props) => {
 
   const GetAllOrdersList = async (UserToken, Page) => {
     isFetching.current = true;
+    setLoadFailed(false);
     generation.current += 1;
     // a newer request (such as pull to refresh) makes this one stale
     const requestId = generation.current;
@@ -133,7 +136,8 @@ const DriverOrdersPastList = (props) => {
       OrderObject,
       ifCurrent(OrderListCallback),
       ifCurrent(trackLoading),
-      "past"
+      "past",
+      ifCurrent(() => setLoadFailed(true))
     );
   };
 
@@ -230,6 +234,9 @@ const DriverOrdersPastList = (props) => {
   };
 
   const RenderOrderListEmpty = ({ item, index }) => {
+    if (loadFailed && InternetStatus) {
+      return <LoadError onRetry={reloadFirstPage} />;
+    }
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
         <Text>No Data Found!</Text>
