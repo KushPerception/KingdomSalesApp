@@ -14,6 +14,7 @@ import {
   whiteColor,
 } from "../../../utility/colors";
 import Strings from "../../../utility/strings";
+import { validateEmail } from "../../../utility/helpers";
 import Header from "../../CommonComponents/Header";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import LoginButton from "../../CommonComponents/LoginButton";
@@ -26,7 +27,9 @@ const ResendView = (props) => {
 
   //States
   const [UserToken, setUserToken] = useState("");
-  const [Email, setEmail] = useState(primaryEmail);
+  // a saved address is locked. Without a usable one the user types it in
+  const canEditEmail = !validateEmail(primaryEmail || "");
+  const [Email, setEmail] = useState(primaryEmail || "");
   const [Email2, setEmail2] = useState("");
   const [Email3, setEmail3] = useState("");
   const [EmailError, setEmailError] = useState("");
@@ -42,12 +45,6 @@ const ResendView = (props) => {
   }, []);
 
   //Function
-
-  const validateEmail = (email) => {
-    var re =
-      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-    return re.test(email);
-  };
 
   const getData = async () => {
     try {
@@ -124,7 +121,7 @@ const ResendView = (props) => {
   };
 
   const OnChangeEmail = (email) => {
-    setEmail(email);
+    setEmail(email.trim());
     setEmailError("");
   };
 
@@ -169,7 +166,10 @@ const ResendView = (props) => {
                     borderWidth: Input1Focus ? 2 : 0.5,
                   },
                 ]}
-                editable={false}
+                editable={canEditEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
                 placeholder="Email"
                 value={Email}
                 onFocus={() => OnFocusInput1()}

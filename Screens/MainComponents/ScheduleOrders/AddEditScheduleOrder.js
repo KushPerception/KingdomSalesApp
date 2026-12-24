@@ -283,8 +283,19 @@ const AddEditScheduleOrder = (props) => {
     );
   };
 
-  const SetCustomerDetails = (CustomerCode, CustomerName, PhoneNo, Email) => {
-    setCustomerCode(CustomerCode);
+  // a site belongs to one customer, so it cannot carry over to another
+  const resetSite = () => {
+    setSite("Site");
+    setOtherSite(false);
+    setShowAllSites(false);
+    setSiteError("");
+  };
+
+  const SetCustomerDetails = (NewCode, CustomerName, PhoneNo, Email) => {
+    if (NewCode !== CustomerCode) {
+      resetSite();
+    }
+    setCustomerCode(NewCode);
     setCustomerName(CustomerName);
     setPhoneNo(PhoneNo === null ? "" : PhoneNo);
     setOtherCustomer(false);
@@ -394,6 +405,7 @@ const AddEditScheduleOrder = (props) => {
   };
 
   const OnClickOtherCustomers = () => {
+    resetSite();
     setPhoneNo("");
     setEmail("");
     setCustomerCode("");

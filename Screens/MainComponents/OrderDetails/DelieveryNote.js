@@ -26,7 +26,7 @@ import {
   lightGreyTextColor,
   primaryColor,
 } from "../../../utility/colors";
-import { validatePhone } from "../../../utility/helpers";
+import { validateEmail, validatePhone } from "../../../utility/helpers";
 import Strings from "../../../utility/strings";
 import Header from "../../CommonComponents/Header";
 import SaveButton from "../../CommonComponents/SaveButton";
@@ -45,9 +45,10 @@ const OrderDetails = (props) => {
   //States
   const sign = createRef();
   const [UserToken, setUserToken] = useState("");
-  const [Email, setEmail] = useState(
-    primaryEmail || OrderListItem?.primaryEmail
-  );
+  const savedEmail = primaryEmail || OrderListItem?.primaryEmail || "";
+  // a saved address is locked. Without a usable one the driver types it in
+  const canEditEmail = !validateEmail(savedEmail);
+  const [Email, setEmail] = useState(savedEmail);
   const [Email2, setEmail2] = useState(
     OrderListItem ? OrderListItem?.CUSTEMAIL : ""
   );
@@ -121,6 +122,7 @@ const OrderDetails = (props) => {
         TRUCKNO: OrderListItem?.TRUCKNO,
         TABLENAME: OrderListItem?.TABLENAME,
         AUTHPERSON: UserInfo,
+        primaryEmail: Email,
       };
       setSignaturePresent(false);
       setEmptySignatureError("");
@@ -155,6 +157,7 @@ const OrderDetails = (props) => {
         orderPdf: OrderListItem?.orderPdf,
         receiptData: OrderListItem?.receiptData,
         AUTHPERSON: UserInfo,
+        primaryEmail: Email,
       };
       setSignaturePresent(false);
       setEmptySignatureError("");
@@ -167,11 +170,6 @@ const OrderDetails = (props) => {
   };
 
   //Function
-  const validateEmail = (email) => {
-    var re =
-      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-    return re.test(email);
-  };
 
   const saveSign = (UserToken, Email, WatsappNumber, SendType) => {
     var isValidate = 0;
@@ -371,7 +369,7 @@ const OrderDetails = (props) => {
   };
 
   const OnChangeEmail = (email) => {
-    setEmail(email);
+    setEmail(email.trim());
     setEmailError("");
   };
 
@@ -411,7 +409,10 @@ const OrderDetails = (props) => {
               </Text>
               <View style={{ marginTop: -25 }}>
                 <AppTextInput variant="underline"
-                  editable={false}
+                  editable={canEditEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
                   placeholder="Email"
                   value={Email}
                   baseColor={BlackColor}
