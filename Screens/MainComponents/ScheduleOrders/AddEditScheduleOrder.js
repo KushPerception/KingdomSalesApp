@@ -921,7 +921,7 @@ const AddEditScheduleOrder = (props) => {
         </KeyboardAvoidingView>
       ) : (
         <ProductList
-          GobackHome={() => props.navigation.navigate("Home")}
+          GobackHome={() => props.navigation.popTo("Home")}
           CustomerDetailsObject={SentCustomerObject}
           CustomerType={CreditOrder}
           CustomerName={SentCustomerObject?.CUSTNAME}
