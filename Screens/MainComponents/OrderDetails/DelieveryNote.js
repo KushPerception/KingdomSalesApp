@@ -102,6 +102,8 @@ const OrderDetails = (props) => {
 
   //Callback
 
+  // popTo goes back to the invoice underneath and removes this form, so Back
+  // cannot return to it and sign the same delivery again
   const SignatureCallback = (
     setSignaturePresent,
     setEmptySignatureError,
@@ -128,12 +130,12 @@ const OrderDetails = (props) => {
       setEmptySignatureError("");
 
       if (ShareTypeVia === "Email") {
-        props.navigation.navigate("OrderHtmlInvoice", {
+        props.navigation.popTo("OrderHtmlInvoice", {
           OrderListItem: NewOrderItem,
           AvoidGetData: false,
         });
       } else {
-        props.navigation.navigate("OrderHtmlInvoice", {
+        props.navigation.popTo("OrderHtmlInvoice", {
           OrderListItem: NewOrderItem,
           NavigateWatsapp: true,
           AvoidGetData: false,
@@ -162,7 +164,7 @@ const OrderDetails = (props) => {
       setSignaturePresent(false);
       setEmptySignatureError("");
 
-      props.navigation.navigate("OrderHtmlInvoice", {
+      props.navigation.popTo("OrderHtmlInvoice", {
         OrderListItem: NewOrderItem,
         AvoidGetData: false,
       });

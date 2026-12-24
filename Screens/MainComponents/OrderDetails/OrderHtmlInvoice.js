@@ -60,8 +60,8 @@ const OrderHtmlInvoice = (props) => {
   const [InternetStatus] = useInternetStatus();
   //Effect
 
-  // one load per delivery, and again if the connection returns. Coming back to
-  // this screen does not reload it or reopen WhatsApp
+  // one load per delivery, again once it is signed, and again if the connection
+  // returns. Just coming back to this screen does not reload it or reopen WhatsApp
   const whatsappOpened = useRef(null);
 
   useEffect(() => {
@@ -70,7 +70,12 @@ const OrderHtmlInvoice = (props) => {
     } else {
       setloading(false);
     }
-  }, [InternetStatus, OrderListItem?.DELIVERYNO, NavigateWatsapp]);
+  }, [
+    InternetStatus,
+    OrderListItem?.DELIVERYNO,
+    OrderListItem?.SIGNED,
+    NavigateWatsapp,
+  ]);
 
   //Callback function
   const OrderPdfCallback = (response) => {
@@ -84,10 +89,11 @@ const OrderHtmlInvoice = (props) => {
 
       await AsyncStorage.multiGet(["access_token", "userinfo"]).then(
         (response) => {
+          // the number may have been changed while signing
+          setWatsappNumber(OrderListItem?.CUSTPHONE || "");
           if (NavigateWatsapp === true) {
             setUserToken(response[0][1]);
             GetOrderPdf(response[0][1]);
-            setWatsappNumber(OrderListItem?.CUSTPHONE);
             if (whatsappOpened.current !== OrderListItem?.DELIVERYNO) {
               whatsappOpened.current = OrderListItem?.DELIVERYNO;
               NavigatWatsapp();
