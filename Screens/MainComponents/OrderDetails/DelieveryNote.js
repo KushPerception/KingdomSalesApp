@@ -9,7 +9,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
   Alert,
   ToastAndroid,
@@ -31,12 +30,12 @@ import { validatePhone } from "../../../utility/helpers";
 import Strings from "../../../utility/strings";
 import Header from "../../CommonComponents/Header";
 import SaveButton from "../../CommonComponents/SaveButton";
-import SimpleTextfield from "../../CommonComponents/SimpleTextfield";
 import {
   deleteSyncedSettledDriverOrder,
   markOrderSigned,
   queueSignature,
 } from "../../db/driverOrders/crud";
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const OrderDetails = (props) => {
   //Props
@@ -411,7 +410,7 @@ const OrderDetails = (props) => {
                 Primary Email Address
               </Text>
               <View style={{ marginTop: -25 }}>
-                <SimpleTextfield
+                <AppTextInput variant="underline"
                   editable={false}
                   placeholder="Email"
                   value={Email}
@@ -430,7 +429,7 @@ const OrderDetails = (props) => {
                 Email Address 2 (optional)
               </Text>
               <View style={{ marginTop: -25 }}>
-                <SimpleTextfield
+                <AppTextInput variant="underline"
                   placeholder="Email"
                   value={Email2}
                   baseColor={BlackColor}
@@ -443,7 +442,7 @@ const OrderDetails = (props) => {
                 Email Address 3 (optional)
               </Text>
               <View style={{ marginTop: -25 }}>
-                <SimpleTextfield
+                <AppTextInput variant="underline"
                   placeholder="Email"
                   value={Email3}
                   baseColor={BlackColor}
@@ -455,7 +454,7 @@ const OrderDetails = (props) => {
 
               <Text style={styles.EmailAddressTitle}>Mobile Number</Text>
               <View style={{ marginTop: -25 }}>
-                <SimpleTextfield
+                <AppTextInput variant="underline"
                   placeholder="Mobile Number"
                   value={WatsappNumber}
                   baseColor={BlackColor}
@@ -509,7 +508,7 @@ const OrderDetails = (props) => {
 
               <View style={{ alignItems: "center", marginTop: 10 }}>
                 <View style={styles.RemarkInputWidth}>
-                  <TextInput
+                  <AppTextInput
                     style={{ color: darkGreyTextColor, padding: 10 }}
                     placeholder={"Remark (Optional)"}
                     value={Remark}

@@ -4,7 +4,6 @@ import {
   Image,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -30,6 +29,7 @@ import { PrintIcon } from "../../../Images";
 import AddEditProductModal from "../../CommonComponents/AddEditProductModal";
 import SaveButton from "../../CommonComponents/SaveButton";
 import SimpleCenterAlignModal from "../../CommonComponents/SimpleCenterAlignModal";
+import AppTextInput from '../../CommonComponents/AppTextInput';
 const ProductListCard = (props) => {
   let {
     ProductListItem,
@@ -161,6 +161,7 @@ const ProductListCard = (props) => {
                 >
                   {ProductListItem?.invoiceList?.map((item, index) => (
                     <View
+                      key={item?.CMID ?? index}
                       style={{
                         flexDirection: "column",
                       }}
@@ -303,7 +304,7 @@ const ProductListCard = (props) => {
             </Text>
 
             <View style={styles.TextInputWidth}>
-              <TextInput
+              <AppTextInput
                 style={{ color: BlackColor, height: 200, width: "100%" }}
                 placeholder="Remark"
                 placeholderTextColor={lightGreyTextColor}

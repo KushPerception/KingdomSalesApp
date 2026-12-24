@@ -2,12 +2,12 @@ import React from 'react';
 import {
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { BlackColor, primaryColor } from '../../../../utility/colors';
 import AttachmentImageViewer from '../../../CommonComponents/AttachmentImageViewer';
+import AppTextInput from '../../../CommonComponents/AppTextInput';
 
 const MaterialRequestFileCard = ({
   file,
@@ -18,7 +18,7 @@ const MaterialRequestFileCard = ({
   <View style={styles.fileCard}>
     <View style={{ flex: 1 }}>
       <AttachmentImageViewer attachment={file} />
-      <TextInput
+      <AppTextInput
         style={styles.descriptionInput}
         placeholder="Description (required)"
         placeholderTextColor="#aaa"

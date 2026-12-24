@@ -14,7 +14,6 @@ import {
   lightGreyTextColor,
   lightGreyTextInputColor,
 } from '../../../utility/colors';
-import OutlinedTextInput from '../../CommonComponents/OutlinedTextInput';
 import DatePicker from 'react-native-date-picker';
 import {
   GreyArrowUp,
@@ -23,6 +22,7 @@ import {
 } from '../../../Images/index';
 import ListSeparator from '../../CommonComponents/ListSeparator';
 import { AddGradientIcon } from '../../../Images/index';
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const moment = require('moment');
 
@@ -271,8 +271,8 @@ const ProductData = props => {
       )}
 
       <View style={{ marginTop: 10 }}>
-        <OutlinedTextInput
-          label="Quantity"
+        <AppTextInput variant="outlined"
+          placeholder="Quantity"
           value={Quantity}
           onChangeText={() => setQuantity(Quantity)}
         />
@@ -298,10 +298,10 @@ const ProductData = props => {
         </TouchableOpacity>
       </View>
 
-      <OutlinedTextInput
-        label="Remark"
+      <AppTextInput variant="outlined"
+        placeholder="Remark"
         value={Remark}
-        MultilineLarge
+        multiline
         onChangeText={() => setRemark(Remark)}
       />
 

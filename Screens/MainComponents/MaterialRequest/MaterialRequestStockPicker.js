@@ -9,11 +9,11 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { TextInput } from 'react-native-gesture-handler';
 import { searchIcon } from '../../../Images';
 import { getMaterialRequestStocks } from '../../../utility/ApiHelpers/MaterialRequestApi';
 import { BlackColor, primaryColor } from '../../../utility/colors';
 import HeaderComponent from '../../CommonComponents/Header';
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const MaterialRequestStockPicker = props => {
   const [stockCode, setStockCode] = useState('');
@@ -63,14 +63,14 @@ const MaterialRequestStockPicker = props => {
       />
 
       <View style={styles.searchRow}>
-        <TextInput
+        <AppTextInput
           style={styles.searchInput}
           placeholder="Stock Code"
           placeholderTextColor="#aaa"
           value={stockCode}
           onChangeText={setStockCode}
         />
-        <TextInput
+        <AppTextInput
           style={styles.searchInput}
           placeholder="Stock Name"
           placeholderTextColor="#aaa"

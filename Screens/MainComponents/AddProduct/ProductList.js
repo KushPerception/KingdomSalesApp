@@ -11,11 +11,9 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
-// TextField replaced with TextInput (react-native-material-textfield removed)
 import ModalShade from "react-native-modal";
 import DatePicker from 'react-native-date-picker';
 import {
@@ -52,6 +50,7 @@ import LoginButton from "../../CommonComponents/LoginButton";
 import SaveButton from "../../CommonComponents/SaveButton";
 import StockListModal from "../../CommonComponents/StockListModal";
 import ProductListCard from "./ProductListCard";
+import AppTextInput from '../../CommonComponents/AppTextInput';
 const moment = require("moment");
 
 export class ProductList extends Component {
@@ -850,7 +849,7 @@ export class ProductList extends Component {
                   onRefresh={() => this.getOrderDetails(this.state.UserToken)}
                 />
               }
-              keyExtractor={(item) => item.id}
+              keyExtractor={(item, index) => String(item.SLNO ?? index)}
             />
           </View>
         )}
@@ -962,7 +961,7 @@ export class ProductList extends Component {
                     renderItem={({ item, index }) =>
                       this.RenderDivisionData(item, index)
                     }
-                    keyExtractor={(item) => item.id}
+                    keyExtractor={(item) => String(item.label)}
                   />
                 ) : (
                   false
@@ -1104,7 +1103,7 @@ export class ProductList extends Component {
                 )}
                 <View style={{ alignItems: "center" }}>
                   <View style={{ width: W(320) }}>
-                    <TextInput
+                    <AppTextInput
                       ref={this.QuantityInput}
                       style={{paddingLeft: 10, fontSize: 16, borderBottomWidth: 1, borderBottomColor: PurpleColor}}
                       placeholder={Strings.Quantity}
@@ -1133,7 +1132,7 @@ export class ProductList extends Component {
 
                 <View style={{ alignItems: "center" }}>
                   <View style={{ width: W(320) }}>
-                    <TextInput
+                    <AppTextInput
                       ref={this.DiscountInput}
                       style={{paddingLeft: 10, fontSize: 16, borderBottomWidth: 1, borderBottomColor: PurpleColor}}
                       placeholder={Strings.Discount}
@@ -1233,7 +1232,7 @@ export class ProductList extends Component {
 
                 <View style={{ alignItems: "center", marginTop: 10 }}>
                   <View style={{ width: W(320) }}>
-                    <TextInput
+                    <AppTextInput
                       ref={this.RemarkInput}
                       placeholder={Strings.Remark}
                       style={{paddingLeft: 10, fontSize: 16, borderBottomWidth: 1, borderBottomColor: PurpleColor}}

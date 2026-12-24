@@ -11,7 +11,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { TextInput } from "react-native-gesture-handler";
 import {
   AddPurpleIcon,
   CalenderIcon,
@@ -37,6 +36,7 @@ import moment from "moment";
 import { W } from "../../../utility/GlobalStyles";
 import DatePicker from 'react-native-date-picker';
 import CompanyDropdownComponent from "../../CommonComponents/CompanyDropdownComponent";
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const CashReceipt = (props) => {
   //Effect
@@ -380,7 +380,7 @@ const CashReceipt = (props) => {
       </View>
       <View style={styles.filterContainer}>
         {/* Keyword Search Input */}
-        <TextInput
+        <AppTextInput
           style={styles.keywordInput}
           placeholder="Search"
           value={keyword}

@@ -6,7 +6,6 @@ import {
   Image,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -16,6 +15,7 @@ import {fetchSupplierList} from '../../../utility/ApiHelpers/LandingCostApi';
 import {BlackColor, darkGreyTextColor, lightGreyTextColor, primaryColor, whiteColor} from '../../../utility/colors';
 import {fonts} from '../../../utility/GlobalStyles';
 import HeaderComponent from '../../CommonComponents/Header';
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const SupplierPickerScreen = props => {
   const {onSelect} = props.route?.params ?? {};
@@ -52,7 +52,7 @@ const SupplierPickerScreen = props => {
 
       {/* Search Row — same pattern as MaterialRequestList */}
       <View style={styles.searchRow}>
-        <TextInput
+        <AppTextInput
           style={styles.searchInput}
           placeholder="Search supplier..."
           placeholderTextColor={lightGreyTextColor}

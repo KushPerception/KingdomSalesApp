@@ -8,7 +8,6 @@ import {
   Linking,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -36,6 +35,7 @@ import BottomSwipebleModal from "../../CommonComponents/BottomSwipebleModal/Bott
 import HeaderComponent from "../../CommonComponents/Header";
 import SaveButton from "../../CommonComponents/SaveButton";
 import SimpleCenterAlignModal from "../../CommonComponents/SimpleCenterAlignModal";
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 /* order pdf */
 const OrderHtmlInvoice = (props) => {
@@ -325,7 +325,7 @@ const OrderHtmlInvoice = (props) => {
           </Text>
           <View style={styles.CenterTopMargin}>
             <View style={styles.TextInputWidth}>
-              <TextInput
+              <AppTextInput
                 style={{ color: BlackColor }}
                 placeholder="Mobile Number"
                 value={WatsappNumber}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { TextInput } from 'react-native-gesture-handler';
 import { BlackColor, primaryColor } from '../../../../utility/colors';
+import AppTextInput from '../../../CommonComponents/AppTextInput';
 
 const MaterialRequestItemCard = ({
   item,
@@ -24,7 +24,7 @@ const MaterialRequestItemCard = ({
     </View>
 
     <Text style={styles.fieldLabel}>Quantity *</Text>
-    <TextInput
+    <AppTextInput
       style={styles.input}
       placeholder="Enter Quantity"
       placeholderTextColor="#aaa"
@@ -35,7 +35,7 @@ const MaterialRequestItemCard = ({
     />
 
     <Text style={styles.fieldLabel}>Remark{item.isNewStock ? ' *' : ''}</Text>
-    <TextInput
+    <AppTextInput
       style={[styles.input, styles.remarkInput]}
       placeholder="Enter Remark"
       placeholderTextColor="#aaa"

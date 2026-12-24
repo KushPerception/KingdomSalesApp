@@ -4,12 +4,12 @@ import {
   Modal,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import {BlackColor, darkGreyTextColor, primaryColor, whiteColor} from '../../utility/colors';
 import {fonts} from '../../utility/GlobalStyles';
+import AppTextInput from './AppTextInput';
 
 const ApproveModal = ({visible, eqNo, remarks, onChangeRemarks, onCancel, onConfirm, loading, mode = 'approve'}) => {
   const isReject = mode === 'reject';
@@ -23,7 +23,7 @@ const ApproveModal = ({visible, eqNo, remarks, onChangeRemarks, onCancel, onConf
       <View style={styles.approveBox}>
         <Text style={styles.approveTitle}>{isReject ? 'Reject' : 'Approve'}</Text>
         <Text style={styles.approveEqNo}>{eqNo}</Text>
-        <TextInput
+        <AppTextInput
           style={styles.approveInput}
           placeholder={isReject ? 'Rejection remarks (optional)' : 'Approval remarks (optional)'}
           placeholderTextColor="#aaa"

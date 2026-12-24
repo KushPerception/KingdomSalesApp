@@ -6,7 +6,6 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -23,6 +22,7 @@ import {
 } from '../../../utility/colors';
 import { W, fonts } from '../../../utility/GlobalStyles';
 import Strings from '../../../utility/strings';
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const PIN_LENGTH = 4;
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -124,7 +124,7 @@ const MPinOtp = props => {
           style={styles.TextInPutContainer}
           onPress={() => inputRef.current?.focus()}
         >
-          <TextInput
+          <AppTextInput
             ref={inputRef}
             value={pin}
             onChangeText={onChangePin}

@@ -9,10 +9,10 @@ import {
   View,
 } from 'react-native';
 import DatePicker from 'react-native-date-picker';
-import { TextInput } from 'react-native-gesture-handler';
 import { searchIcon } from '../../Images';
 import { BlackColor, primaryColor } from '../../utility/colors';
 import { fonts } from '../../utility/GlobalStyles';
+import AppTextInput from './AppTextInput';
 
 const FilterBar = ({
   searchByOptions,
@@ -65,7 +65,7 @@ const FilterBar = ({
           <Text style={styles.dropdownButtonText}>{searchBy}</Text>
           <Text style={styles.dropdownArrow}>▾</Text>
         </TouchableOpacity>
-        <TextInput
+        <AppTextInput
           style={styles.searchInput}
           placeholder={`Search by ${searchBy}`}
           value={keyword}

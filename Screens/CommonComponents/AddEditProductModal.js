@@ -27,7 +27,6 @@ import {
   CalenderIcon,
   CheckedTickIcon,
 } from "../../Images/index";
-import SimpleTextfield from "../CommonComponents/SimpleTextfield";
 import DatePicker from "react-native-date-picker";
 import ListSeparator from "../CommonComponents/ListSeparator";
 import { fonts, W } from "../../utility/GlobalStyles";
@@ -42,6 +41,7 @@ import StockListModal from "./StockListModal";
 import LoginButton from "../CommonComponents/LoginButton";
 import { formatPrice } from "../../utility/helpers";
 import LoaderComponent from "./LoaderComponent";
+import AppTextInput from './AppTextInput';
 
 const AddEditProductModal = (props) => {
   let {
@@ -434,7 +434,7 @@ const AddEditProductModal = (props) => {
               ListEmptyComponent={RenderDivisionListEmpty}
               ItemSeparatorComponent={renderDivisionSeparator}
               renderItem={RenderDivisionData}
-              keyExtractor={(item) => item.id}
+              keyExtractor={(item) => String(item.label)}
             />
           ) : (
             false
@@ -559,7 +559,7 @@ const AddEditProductModal = (props) => {
             false
           )}
 
-          <SimpleTextfield
+          <AppTextInput variant="underline"
             placeholder={Strings.Quantity}
             fontSize={16}
             placeholderTextColor={lightGreyTextColor}
@@ -576,7 +576,7 @@ const AddEditProductModal = (props) => {
             </Text>
           )}
 
-          <SimpleTextfield
+          <AppTextInput variant="underline"
             placeholder={Strings.Discount}
             fontSize={16}
             ref={discountInput}
@@ -658,7 +658,7 @@ const AddEditProductModal = (props) => {
           />
 
           <View style={{ marginTop: 10 }}>
-            <SimpleTextfield
+            <AppTextInput variant="underline"
               placeholder={Strings.Remark}
               fontSize={16}
               placeholderTextColor={lightGreyTextColor}

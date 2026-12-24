@@ -7,7 +7,6 @@ import {
   Image,
   TouchableOpacity,
   Alert,
-  TextInput,
 } from "react-native";
 import { W, H, fonts } from "../../../utility/GlobalStyles";
 import Card from "../../CommonComponents/Card";
@@ -26,6 +25,7 @@ const moment = require("moment");
 import { formatPrice } from "../../../utility/helpers";
 import SimpleCenterAlignModal from "../../CommonComponents/SimpleCenterAlignModal";
 import SaveButton from "../../CommonComponents/SaveButton";
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const { width, height } = Dimensions.get("window");
 
@@ -234,7 +234,7 @@ const HomeListCard = (props) => {
             </Text>
 
             <View style={styles.TextInputWidth}>
-              <TextInput
+              <AppTextInput
                 style={{ color: BlackColor }}
                 placeholder="Remark"
                 placeholderTextColor={lightGreyTextColor}

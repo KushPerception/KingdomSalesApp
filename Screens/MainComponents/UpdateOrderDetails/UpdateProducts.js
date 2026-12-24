@@ -11,6 +11,7 @@ import {
   FlatList,
   Keyboard,
   Alert,
+  Platform,
 } from 'react-native';
 import {
   darkGreyTextColor,
@@ -26,7 +27,6 @@ import {
   CalenderIcon,
   CheckedTickIcon,
 } from '../../../Images/index';
-import SimpleTextfield from '../../CommonComponents/SimpleTextfield';
 import DatePicker from 'react-native-date-picker';
 import ListSeparator from '../../CommonComponents/ListSeparator';
 import { fonts, W } from '../../../utility/GlobalStyles';
@@ -44,6 +44,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import StockListModal from '../../CommonComponents/StockListModal';
 import { useNavigation } from '@react-navigation/native';
 import { formatPrice } from '../../../utility/helpers';
+import AppTextInput from '../../CommonComponents/AppTextInput';
 const UpdateProducts = props => {
   let { UpdateProductData, UpdateProduct, OrderType, CustomerName, SiteName } =
     props;
@@ -387,7 +388,7 @@ const UpdateProducts = props => {
                 ListEmptyComponent={RenderDivisionListEmpty}
                 ItemSeparatorComponent={renderDivisionSeparator}
                 renderItem={RenderDivisionData}
-                keyExtractor={item => item.id}
+                keyExtractor={item => String(item.label)}
               />
             ) : (
               false
@@ -502,7 +503,7 @@ const UpdateProducts = props => {
               false
             )}
 
-            <SimpleTextfield
+            <AppTextInput variant="underline"
               placeholder={Strings.Quantity}
               fontSize={16}
               placeholderTextColor={lightGreyTextColor}
@@ -588,7 +589,7 @@ const UpdateProducts = props => {
             />
 
             <View style={{ marginTop: 10 }}>
-              <SimpleTextfield
+              <AppTextInput variant="underline"
                 placeholder={Strings.Remark}
                 fontSize={16}
                 placeholderTextColor={lightGreyTextColor}
@@ -640,7 +641,7 @@ const UpdateProducts = props => {
                 ListEmptyComponent={RenderDivisionListEmpty}
                 ItemSeparatorComponent={renderDivisionSeparator}
                 renderItem={RenderDivisionData}
-                keyExtractor={item => item.id}
+                keyExtractor={item => String(item.label)}
               />
             ) : (
               false

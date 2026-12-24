@@ -10,7 +10,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -20,6 +19,7 @@ import {mainUrl} from '../../../utility/ApiHelpers/StagingApis';
 import {BlackColor, primaryColor} from '../../../utility/colors';
 import HeaderComponent from '../../CommonComponents/Header';
 import LoaderComponent from '../../CommonComponents/LoaderComponent';
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 // ─── Calendar Icon ───────────────────────────────────────────────────────────
 const CalendarIcon = () => (
@@ -442,7 +442,7 @@ const CreateLandingCost = props => {
           <View style={styles.row}>
             <View style={styles.halfField}>
               <Text style={styles.label}>Transaction No</Text>
-              <TextInput style={[styles.input, styles.readOnly]} value={lcno} editable={false} />
+              <AppTextInput style={[styles.input, styles.readOnly]} value={lcno} editable={false} />
             </View>
             <View style={styles.halfField}>
               <Text style={styles.label}>Date *</Text>
@@ -464,7 +464,7 @@ const CreateLandingCost = props => {
 
           {/* Supplier Ref No */}
           <Text style={styles.label}>Supplier Reference Number</Text>
-          <TextInput
+          <AppTextInput
             style={[styles.input, isReadOnly && styles.readOnly]}
             value={supRefNo}
             onChangeText={v => {
@@ -518,7 +518,7 @@ const CreateLandingCost = props => {
           <View style={styles.row}>
             <View style={styles.halfField}>
               <Text style={styles.label}>Cost *</Text>
-              <TextInput
+              <AppTextInput
                 style={[styles.input, isReadOnly && styles.readOnly]}
                 value={cost}
                 onChangeText={v => {
@@ -532,7 +532,7 @@ const CreateLandingCost = props => {
             </View>
             <View style={styles.halfField}>
               <Text style={styles.label}>VAT %</Text>
-              <TextInput
+              <AppTextInput
                 style={[styles.input, isReadOnly && styles.readOnly]}
                 value={vatPct}
                 onChangeText={v => {
@@ -548,7 +548,7 @@ const CreateLandingCost = props => {
 
           {/* VAT Amount (read-only computed) */}
           <Text style={styles.label}>VAT Amount</Text>
-          <TextInput
+          <AppTextInput
             style={[styles.input, styles.readOnly]}
             value={vatAmount}
             editable={false}
@@ -556,7 +556,7 @@ const CreateLandingCost = props => {
 
           {/* Remarks */}
           <Text style={styles.label}>Remarks</Text>
-          <TextInput
+          <AppTextInput
             style={[styles.textarea, isReadOnly && styles.readOnly]}
             value={remarks}
             onChangeText={v => {

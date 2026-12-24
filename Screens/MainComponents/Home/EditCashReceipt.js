@@ -11,7 +11,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { TextInput } from "react-native-gesture-handler";
 import { CalenderIcon, CancelIcon, CheckedIcon } from "../../../Images";
 import {
   getCompaniesList,
@@ -31,6 +30,7 @@ import ModalShade from "react-native-modal";
 import Strings from "../../../utility/strings";
 import LoginButton from "../../CommonComponents/LoginButton";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const EditCashReceipt = (props) => {
   const cashReceipt = props.route?.params?.cashReceipt;
@@ -448,7 +448,7 @@ const EditCashReceipt = (props) => {
       </View>
       <View style={styles.filterContainer}>
         {/* Customer Name Input */}
-        <TextInput
+        <AppTextInput
           style={styles.keywordInput}
           placeholder={Strings.CustomerName}
           value={customerName}
@@ -465,7 +465,7 @@ const EditCashReceipt = (props) => {
       )}
       <View style={styles.filterContainer}>
         {/* Customer Code Input */}
-        <TextInput
+        <AppTextInput
           style={styles.keywordInput}
           placeholder={Strings.CustomerCode}
           value={customerCode}
@@ -528,16 +528,16 @@ const EditCashReceipt = (props) => {
       </View>
       <View style={styles.filterContainer}>
         {/* Reference Number Input */}
-        <TextInput
+        <AppTextInput
           style={styles.keywordInput}
           placeholder="Reference Number"
-          value={referenceNo}
+          value={String(referenceNo)}
           onChangeText={setReferenceNo}
         />
       </View>
       <View style={styles.filterContainer}>
         {/* Reference Bank Input */}
-        <TextInput
+        <AppTextInput
           style={styles.keywordInput}
           placeholder="Reference Bank"
           value={referenceBank}
@@ -546,10 +546,10 @@ const EditCashReceipt = (props) => {
       </View>
       <View style={styles.filterContainer}>
         {/* Amount Input */}
-        <TextInput
+        <AppTextInput
           style={styles.keywordInput}
           placeholder="Amount"
-          value={amount}
+          value={String(amount)}
           onChangeText={(text) => {
             setAmount(text);
             setAmountError("");
@@ -566,7 +566,7 @@ const EditCashReceipt = (props) => {
       </View>
       <View style={styles.filterContainer}>
         {/* Remarks Input */}
-        <TextInput
+        <AppTextInput
           style={styles.keywordInput}
           placeholder="Remarks"
           value={remark}

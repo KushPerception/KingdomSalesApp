@@ -6,7 +6,6 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { BottomLogoIcon, LoginGradientIcon } from '../../../Images/index';
@@ -22,6 +21,7 @@ import {
 import { W, fonts } from '../../../utility/GlobalStyles';
 import Strings from '../../../utility/strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const PIN_LENGTH = 4;
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -108,7 +108,7 @@ const ResetMPIN = props => {
           style={styles.TextInPutContainer}
           onPress={() => inputRef.current?.focus()}
         >
-          <TextInput
+          <AppTextInput
             ref={inputRef}
             value={pin}
             onChangeText={onChangePin}

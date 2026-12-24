@@ -9,7 +9,6 @@ import {
 } from "react-native";
 import { BlackColor, whiteColor } from "../../../utility/colors";
 import Header from "../../CommonComponents/Header";
-import SimpleTextfield from "../../CommonComponents/SimpleTextfield";
 import { fonts, W } from "../../../utility/GlobalStyles";
 import { lightGreyTextColor } from "../../../utility/colors";
 import { CheckedIcon } from "../../../Images/index";
@@ -17,6 +16,7 @@ import LoginButton from "../../CommonComponents/LoginButton";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
 import Strings from "../../../utility/strings";
 import useInternetStatus from "../../../hooks/useInternetStatus";
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const AddNewCustomer = (props) => {
   const [CustomerName, setCustomerName] = useState("");
@@ -226,7 +226,7 @@ const AddNewCustomer = (props) => {
         ) : (
           <Text style={styles.InputErrorText}>{CustomerTypeError}</Text>
         )}
-        <SimpleTextfield
+        <AppTextInput variant="underline"
           placeholder={Strings.CustomerName}
           value={CustomerName}
           //error = {CustomerNameError}
@@ -240,7 +240,7 @@ const AddNewCustomer = (props) => {
           <Text style={styles.InputErrorText}>{CustomerNameError}</Text>
         )}
 
-        <SimpleTextfield
+        <AppTextInput variant="underline"
           placeholder={Strings.CustomerCode}
           value={CustomerCode}
           // error = {CustomerCodeError}
@@ -253,7 +253,7 @@ const AddNewCustomer = (props) => {
         ) : (
           <Text style={styles.InputErrorText}>{CustomerCodeError}</Text>
         )}
-        <SimpleTextfield
+        <AppTextInput variant="underline"
           placeholder={Strings.EmailAddress}
           value={Email}
           baseColor={BlackColor}
@@ -266,7 +266,7 @@ const AddNewCustomer = (props) => {
         ) : (
           <Text style={styles.InputErrorText}>{CustomerEmailError}</Text>
         )}
-        <SimpleTextfield
+        <AppTextInput variant="underline"
           placeholder={Strings.PhoneNo}
           value={PhoneNo}
           keyboardType="number-pad"

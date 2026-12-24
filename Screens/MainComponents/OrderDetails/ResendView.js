@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useEffect, useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import {
   GetResendEmails,
   ResendDeliveryNote,
@@ -17,6 +17,7 @@ import Strings from "../../../utility/strings";
 import Header from "../../CommonComponents/Header";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import LoginButton from "../../CommonComponents/LoginButton";
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const ResendView = (props) => {
   //Props
@@ -158,7 +159,7 @@ const ResendView = (props) => {
           <Text style={styles.EmailAddressTitle}>Primary Email Address</Text>
           <View style={{ marginTop: -20, alignItems: "center" }}>
             <View style={{ width: W(320) }}>
-              <TextInput
+              <AppTextInput
                 style={[
                   styles.TextInputWidth,
                   {
@@ -192,7 +193,7 @@ const ResendView = (props) => {
           </Text>
           <View style={{ marginTop: -20, alignItems: "center" }}>
             <View style={{ width: W(320) }}>
-              <TextInput
+              <AppTextInput
                 style={[
                   styles.TextInputWidth,
                   {
@@ -218,7 +219,7 @@ const ResendView = (props) => {
           </Text>
           <View style={{ marginTop: -20, alignItems: "center" }}>
             <View style={{ width: W(320) }}>
-              <TextInput
+              <AppTextInput
                 style={[
                   styles.TextInputWidth,
                   {

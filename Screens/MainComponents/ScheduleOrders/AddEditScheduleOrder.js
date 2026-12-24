@@ -33,8 +33,6 @@ import Card from "../../CommonComponents/Card";
 import ProductList from "../AddProduct/ProductList";
 import CustomerListModal from "../../CommonComponents/CustomerListModal";
 import ModalShade from "react-native-modal";
-import SimpleTextfield from "../../CommonComponents/SimpleTextfield";
-import SimpleTextInput from "../../CommonComponents/SimpleTextInput";
 
 import Strings from "../../../utility/strings";
 import CustomerSiteModall from "../../CommonComponents/CustomerSiteModal";
@@ -50,6 +48,7 @@ import CheckBox from "@react-native-community/checkbox";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import useInternetStatus from "../../../hooks/useInternetStatus";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const { width, height } = Dimensions.get("window");
 
@@ -586,7 +585,7 @@ const AddEditScheduleOrder = (props) => {
               <View>
                 {OtherCustomer ? (
                   <View>
-                    <SimpleTextfield
+                    <AppTextInput variant="underline"
                       placeholder="Customer Name"
                       value={CustomerName}
                       baseColor={BlackColor}
@@ -604,7 +603,7 @@ const AddEditScheduleOrder = (props) => {
                       </Text>
                     )}
 
-                    <SimpleTextfield
+                    <AppTextInput variant="underline"
                       placeholder="Customer Code"
                       value={CustomerCode}
                       baseColor={BlackColor}
@@ -621,7 +620,7 @@ const AddEditScheduleOrder = (props) => {
                         {CustomerCodeError}
                       </Text>
                     )}
-                    <SimpleTextfield
+                    <AppTextInput variant="underline"
                       placeholder="Email"
                       value={Email}
                       baseColor={BlackColor}
@@ -638,7 +637,7 @@ const AddEditScheduleOrder = (props) => {
                       </Text>
                     )}
 
-                    <SimpleTextfield
+                    <AppTextInput variant="underline"
                       placeholder="Phone No"
                       value={PhoneNo}
                       placeholderTextColor={lightGreyTextColor}
@@ -687,7 +686,7 @@ const AddEditScheduleOrder = (props) => {
                       </Text>
                     )}
 
-                    <SimpleTextInput
+                    <AppTextInput variant="simple"
                       placeholder="Email"
                       value={Email}
                       baseColor={BlackColor}
@@ -708,7 +707,7 @@ const AddEditScheduleOrder = (props) => {
                     <Text style = {styles.InputTextColor}>{Email}</Text>
                   </View> */}
 
-                    <SimpleTextInput
+                    <AppTextInput variant="simple"
                       placeholder="Phone No"
                       value={PhoneNo}
                       placeholderTextColor={lightGreyTextColor}
@@ -736,7 +735,7 @@ const AddEditScheduleOrder = (props) => {
 
                 {OtherSite ? (
                   <View>
-                    <SimpleTextfield
+                    <AppTextInput variant="underline"
                       placeholder="Site"
                       value={Site}
                       placeholderTextColor={lightGreyTextColor}

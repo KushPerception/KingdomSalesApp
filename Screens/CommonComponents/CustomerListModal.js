@@ -6,7 +6,6 @@ import {
   Image,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -24,6 +23,7 @@ import ListSeparator from '../CommonComponents/ListSeparator';
 import LoaderComponent from '../CommonComponents/LoaderComponent';
 import ButtonWithLoader from './ButtonLoader';
 import useDebouncedCallback from "../../hooks/useDebouncedCallback";
+import AppTextInput from './AppTextInput';
 
 const CustomerListModal = props => {
   let {
@@ -212,7 +212,7 @@ const CustomerListModal = props => {
           </View>
 
           <View style={styles.CenterTopMargin}>
-            <TextInput
+            <AppTextInput
               ref={inputRef}
               style={styles.TextInputWidth}
               placeholder={'Search Customers'}

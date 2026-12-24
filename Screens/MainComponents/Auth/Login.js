@@ -4,7 +4,6 @@ import {
   Image,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -26,6 +25,7 @@ import {
 import Strings from '../../../utility/strings';
 import LoaderComponent from '../../CommonComponents/LoaderComponent';
 import LoginButton from '../../CommonComponents/LoginButton';
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const Login = props => {
   const ResetPin = props.route.params?.ResetPin;
@@ -103,7 +103,7 @@ const Login = props => {
             <View style={styles.TextInputWidth}>
               <View style={styles.inputRow}>
                 <Image source={MailIcon} style={styles.ImageIcon} />
-                <TextInput
+                <AppTextInput
                   ref={input1Ref}
                   style={styles.textInput}
                   placeholder={Strings.UserName}
@@ -126,7 +126,7 @@ const Login = props => {
             <View style={styles.TextInputWidth}>
               <View style={styles.inputRow}>
                 <Image source={PasswordIcon} style={styles.PasswordImageIcon} />
-                <TextInput
+                <AppTextInput
                   ref={input2Ref}
                   style={styles.textInput}
                   placeholder={Strings.Password}

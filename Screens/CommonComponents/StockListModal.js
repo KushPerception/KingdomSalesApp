@@ -6,7 +6,6 @@ import {
   Image,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -26,6 +25,7 @@ import ListEmptyComponent from "../CommonComponents/ListEmptyComponent";
 import ListSeparator from "../CommonComponents/ListSeparator";
 import LoaderComponent from "../CommonComponents/LoaderComponent";
 import useDebouncedCallback from "../../hooks/useDebouncedCallback";
+import AppTextInput from './AppTextInput';
 
 const StockListModal = (props) => {
   // Props
@@ -245,7 +245,7 @@ const StockListModal = (props) => {
           </View>
           {/* <ListSeparator/> */}
           <View style={styles.CenterTopMargin}>
-            <TextInput
+            <AppTextInput
               ref={inputRef}
               style={styles.TextInputWidth}
               placeholder={"Search Stock Items"}

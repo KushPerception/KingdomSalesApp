@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, TextInput, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { AppLogo } from '../../../Images/index';
 import LoginButton from '../../CommonComponents/LoginButton';
 import { primaryColor } from '../../../utility/colors';
 import { W } from '../../../utility/GlobalStyles';
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const ForgotPassword = props => {
   const [Email, setEmail] = useState('');
@@ -19,7 +20,7 @@ const ForgotPassword = props => {
       </View>
       <View style={styles.TextInPutContainer}>
         <View style={styles.TextInputWidth}>
-          <TextInput
+          <AppTextInput
             style={styles.textInputStyle}
             placeholder="Email Address"
             placeholderTextColor="#c0c0c0"

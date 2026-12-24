@@ -13,7 +13,6 @@ import {
   View,
 } from 'react-native';
 import DatePicker from 'react-native-date-picker';
-import { TextInput } from 'react-native-gesture-handler';
 import usePaginatedList from '../../../hooks/usePaginatedList';
 import { fetchMaterialRequestList } from '../../../utility/ApiHelpers/MaterialRequestApi';
 import { BlackColor, primaryColor } from '../../../utility/colors';
@@ -23,6 +22,7 @@ import LoaderComponent from '../../CommonComponents/LoaderComponent';
 import OfflineNotice from '../../CommonComponents/OfflineNotice';
 import ButtonWithLoader from '../../CommonComponents/ButtonLoader';
 import MaterialRequestTab from './Components/MaterialRequestTab';
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const SEARCH_BY_OPTIONS = ['MRNO', 'Division', 'Dept'];
 
@@ -179,7 +179,7 @@ const MaterialRequestList = props => {
           <Text style={styles.dropdownArrow}>▾</Text>
         </TouchableOpacity>
         {/* Search input in the MIDDLE */}
-        <TextInput
+        <AppTextInput
           style={styles.searchInput}
           placeholder={`Search by ${searchBy}`}
           value={keyword}

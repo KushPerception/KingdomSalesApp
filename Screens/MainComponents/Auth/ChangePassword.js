@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Image } from 'react-native';
-import OutlinedTextInput from '../../CommonComponents/OutlinedTextInput';
 import { AppLogo } from '../../../Images/index';
 import LoginButton from '../../CommonComponents/LoginButton';
 import { primaryColor } from '../../../utility/colors';
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const ChangePassword = props => {
   const [TemporaryPassword, setTemporaryPassword] = useState('');
   const [NewPassword, setNewPassword] = useState('');
   const [ConfirmPassword, setConfirmPassword] = useState('');
-  const [HideTempPassword, setHideTempPassword] = useState(true);
-  const [HideNewPassword, setHideNewPassword] = useState(true);
-  const [HideConfirmPassword, setHideConfirmPassword] = useState(true);
+  const [HideTempPassword] = useState(true);
+  const [HideNewPassword] = useState(true);
+  const [HideConfirmPassword] = useState(true);
 
   return (
     <View style={styles.container}>
@@ -19,24 +19,24 @@ const ChangePassword = props => {
         <View style={{ alignItems: 'center', marginTop: '30%' }}>
           <Image source={AppLogo} style={styles.AppLogoImage} />
         </View>
-        <OutlinedTextInput
-          label="Temporary Password"
+        <AppTextInput variant="outlined"
+          placeholder="Temporary Password"
           secureTextEntry={HideTempPassword}
           value={TemporaryPassword}
-          onChangeText={() => setHideTempPassword(TemporaryPassword)}
+          onChangeText={setTemporaryPassword}
         />
 
-        <OutlinedTextInput
-          label="New Password"
+        <AppTextInput variant="outlined"
+          placeholder="New Password"
           secureTextEntry={HideNewPassword}
           value={NewPassword}
-          onChangeText={() => setNewPassword(NewPassword)}
+          onChangeText={setNewPassword}
         />
-        <OutlinedTextInput
-          label="Confirm Password"
+        <AppTextInput variant="outlined"
+          placeholder="Confirm Password"
           secureTextEntry={HideConfirmPassword}
           value={ConfirmPassword}
-          onChangeText={() => setConfirmPassword(ConfirmPassword)}
+          onChangeText={setConfirmPassword}
         />
       </View>
       <LoginButton

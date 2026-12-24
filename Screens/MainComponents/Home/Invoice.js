@@ -11,7 +11,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { TextInput } from "react-native-gesture-handler";
 import { PrintIcon, searchIcon } from "../../../Images";
 import {
   getDivisionList,
@@ -23,6 +22,7 @@ import DropDownComponent from "../../CommonComponents/DropDownComponent";
 import HeaderComponent from "../../CommonComponents/Header";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const Invoice = (props) => {
   //Effect
@@ -237,7 +237,7 @@ const Invoice = (props) => {
       </View>
       <View style={styles.filterContainer}>
         {/* Keyword Search Input */}
-        <TextInput
+        <AppTextInput
           style={styles.keywordInput}
           placeholder="Search"
           value={keyword}

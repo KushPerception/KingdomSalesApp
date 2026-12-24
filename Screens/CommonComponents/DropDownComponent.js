@@ -6,10 +6,10 @@ import {
   Modal,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import AppTextInput from './AppTextInput';
 
 const DropDownComponent = (props) => {
   const {
@@ -46,7 +46,7 @@ const DropDownComponent = (props) => {
 
           {/* Search Input */}
           {SalesMan === true && (
-            <TextInput
+            <AppTextInput
               style={styles.searchInput}
               placeholder="Search..."
               value={searchText}

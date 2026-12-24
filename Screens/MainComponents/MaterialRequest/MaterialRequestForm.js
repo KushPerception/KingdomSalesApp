@@ -10,7 +10,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { TextInput } from 'react-native-gesture-handler';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   cancelMaterialRequestDraft,
@@ -28,6 +27,7 @@ import { loadCachedLookup } from '../../../utility/lookupCache';
 import HeaderComponent from '../../CommonComponents/Header';
 import LoaderComponent from '../../CommonComponents/LoaderComponent';
 import MaterialRequestSelectModal from './Components/MaterialRequestSelectModal';
+import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const LOOKUP_TTL_MS = 60 * 60 * 1000; // 1 hour
 
@@ -380,7 +380,7 @@ const MaterialRequestForm = props => {
           <View style={styles.row}>
             <View style={styles.halfField}>
               <Text style={styles.label}>MR No</Text>
-              <TextInput
+              <AppTextInput
                 style={[styles.input, styles.readOnly]}
                 value={mrNo}
                 editable={false}
@@ -388,7 +388,7 @@ const MaterialRequestForm = props => {
             </View>
             <View style={styles.halfField}>
               <Text style={styles.label}>Date</Text>
-              <TextInput
+              <AppTextInput
                 style={[styles.input, styles.readOnly]}
                 value={mrDate}
                 editable={false}
@@ -428,7 +428,7 @@ const MaterialRequestForm = props => {
           />
 
           <Text style={styles.label}>Vehicle Desc</Text>
-          <TextInput
+          <AppTextInput
             style={[styles.input, readOnly && styles.readOnly]}
             editable={!readOnly}
             value={vehDesc}
