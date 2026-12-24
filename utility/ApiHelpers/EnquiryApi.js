@@ -5,7 +5,7 @@ const StagApiUrl = `${mainUrl}api`;
 const buildQuery = params =>
   Object.entries(params)
     .filter(([, value]) => value !== '' && value != null)
-    .map(([key, value]) => `${key}=${value}`)
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
     .join('&');
 
 const parseJsonResponse = async response => {

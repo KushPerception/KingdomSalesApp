@@ -4,7 +4,7 @@ const StagApiUrl = `${mainUrl}api`;
 
 const buildQuery = params =>
   Object.entries(params)
-    .map(([key, value]) => `${key}=${value ?? ''}`)
+    .map(([key, value]) => `${key}=${encodeURIComponent(value ?? '')}`)
     .join('&');
 
 export const fetchLandingCostList = async (userToken, filters = {}, page = 1) => {
@@ -34,7 +34,7 @@ export const fetchLandingCostList = async (userToken, filters = {}, page = 1) =>
 
 export const fetchSupplierList = async (userToken, keyword = '', page = 1) => {
   const query = buildQuery({
-    search: encodeURIComponent(keyword ?? ''),
+    search: keyword,
     per_page: 20,
     page,
   });

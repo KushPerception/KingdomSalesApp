@@ -279,7 +279,7 @@ export const DeleteItemFromOrder = (
   UserToken,
   SuccessCallback,
 ) => {
-  fetch(`${StagApiUrl}/v2/order/${orderNo}/item/${itemNo}?remark=${remark}`, {
+  fetch(`${StagApiUrl}/v2/order/${orderNo}/item/${itemNo}?remark=${encodeURIComponent(remark)}`, {
     method: 'DELETE',
     headers: {
       Accept: 'application/json',
@@ -641,8 +641,11 @@ export const DeleteOrder = (
   UserToken,
   GetDataCallFunc,
 ) => {
-  console.log(`${StagApiUrl}/order/` + OrderId + '?remark=' + DeleteRemark);
-  fetch(`${StagApiUrl}/order/` + OrderId + '?remark=' + DeleteRemark, {
+  const url = `${StagApiUrl}/order/${OrderId}?remark=${encodeURIComponent(
+    DeleteRemark,
+  )}`;
+  console.log(url);
+  fetch(url, {
     method: 'DELETE',
     headers: {
       Accept: 'application/json',
@@ -755,7 +758,7 @@ export const getSiteList = async (
 ) => {
   setFooterLoading && setFooterLoading(true);
   setLoading && setLoading(true);
-  const url = `${StagApiUrl}/site/list?keyword=${keyword}&page=${page}${
+  const url = `${StagApiUrl}/site/list?keyword=${encodeURIComponent(keyword)}&page=${page}${
     searchList ? `&searchList=true` : ''
   }${customerCode ? `&custCode=${customerCode}` : ''}${
     division ? `&division=${division}` : ''
@@ -830,7 +833,7 @@ export const getCustomerList = async (
   setLoading && setLoading(true);
   const url = `${StagApiUrl}/customer/list?${
     orderType !== '' ? `customer_type=${orderType}` : ''
-  }&page=${page}&keyword=${keyword}${searchList ? `&searchList=true` : ''}`;
+  }&page=${page}&keyword=${encodeURIComponent(keyword)}${searchList ? `&searchList=true` : ''}`;
   console.log({ url });
   try {
     const response = await fetch(url, {
@@ -991,7 +994,9 @@ export const GetStocksByDivision = (StockObject, CallBack, setloading) => {
 export const ValidateCustomers = (CustomerObject, CallBack, FailureCallback) => {
   let CustCodeWithoutComma = (CustomerObject?.CustomerCode).replace(',', '');
   fetch(
-    `${StagApiUrl}/customer/validate?customer_code=${CustCodeWithoutComma}`,
+    `${StagApiUrl}/customer/validate?customer_code=${encodeURIComponent(
+      CustCodeWithoutComma,
+    )}`,
     {
       method: 'GET',
       headers: {
@@ -1378,7 +1383,7 @@ export const getInvoiceList = async (
   setFooterLoading && setFooterLoading(true);
   setLoading && setLoading(true);
   const url = `${StagApiUrl}/v2/invoices?division=${division}&page=${Page}${
-    keyword ? `&keyword=${keyword}` : ''
+    keyword ? `&keyword=${encodeURIComponent(keyword)}` : ''
   }`;
   console.log({ url });
   try {
@@ -1530,8 +1535,10 @@ export const getCashReceiptList = async (
 ) => {
   setFooterLoading && setFooterLoading(true);
   setLoading && setLoading(true);
-  const url = `${StagApiUrl}/cash-receipt/list?company=${company}&page=${Page}${
-    keyword ? `&search=${keyword}` : ''
+  const url = `${StagApiUrl}/cash-receipt/list?company=${encodeURIComponent(
+    company,
+  )}&page=${Page}${
+    keyword ? `&search=${encodeURIComponent(keyword)}` : ''
   }${filterDate ? `&date=${moment(filterDate).format('YYYY-MM-DD')}` : ''}`;
   console.log({ url });
   try {

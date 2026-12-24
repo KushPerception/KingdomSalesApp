@@ -122,9 +122,11 @@ export const fetchMaterialRequestList = async (
 ) => {
   const url = `${StagApiUrl}/material-request/list?from_date=${
     filters.from_date ?? ''
-  }&to_date=${filters.to_date ?? ''}&division=${filters.division ?? ''}&dept=${
-    filters.dept ?? ''
-  }&mrno=${filters.mrno ?? ''}&per_page=20&page=${page}`;
+  }&to_date=${filters.to_date ?? ''}&division=${encodeURIComponent(
+    filters.division ?? '',
+  )}&dept=${encodeURIComponent(filters.dept ?? '')}&mrno=${encodeURIComponent(
+    filters.mrno ?? '',
+  )}&per_page=20&page=${page}`;
   const response = await fetch(url, {
     method: 'GET',
     headers: {
