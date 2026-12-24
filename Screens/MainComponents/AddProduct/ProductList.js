@@ -310,6 +310,7 @@ export class ProductList extends Component {
     this.setState({ ScheduleDate: new Date() });
     this.setState({ OrderTime: moment().add(5, "minutes").format() });
     this.setState({ Quantity: "" });
+    this.setState({ Remark: "" });
     this.setState({ Discount: "" });
     this.setState({ StockList: [] });
     this.setState({ IceSpec: false });
