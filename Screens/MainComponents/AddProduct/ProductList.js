@@ -270,6 +270,10 @@ export class ProductList extends Component {
     this.setState({ ShowDivisionList: false });
     this.setState({ ShowStockList: false });
     this.setState({ StockName: "Select Stock Item" });
+    // these belong to the division they were ticked for
+    if (divisionname !== this.state.DivisionName) {
+      this.setState({ IceSpec: false, PumpSpecs: false, PipeFixing: false });
+    }
     this.setState({ DivisionName: divisionname });
     this.setState({ Discount: "" });
     this.setState({ DiscountEmptyError: "" });
@@ -308,7 +312,7 @@ export class ProductList extends Component {
     this.setState({ Quantity: "" });
     this.setState({ Discount: "" });
     this.setState({ StockList: [] });
-    this.setState({ IceSpecs: false });
+    this.setState({ IceSpec: false });
     this.setState({ PumpSpecs: false });
     this.setState({ PipeFixing: false });
     this.setState({ Transport: false });

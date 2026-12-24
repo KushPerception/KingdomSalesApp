@@ -15,6 +15,12 @@ const PurchaseOrderTab = ({ item, onPressMenu, onPress }) => {
   const netAmt = parseFloat(item.NETAMT) || 0;
   const needsCeoReview = netAmt > 1000;
   const firstLevelDone = needsCeoReview && item.approved && item.ApprovedBy;
+  // only the levels that have actually signed off
+  const approvedBy = [
+    { flag: item.approved, label: 'Approved By', name: item.ApprovedBy },
+    { flag: item.approved_gm, label: 'Approved By GM', name: item.APPROVEDBYGM },
+    { flag: item.approved_ceo, label: 'Approved By CEO', name: item.APPROVEDBYCEO },
+  ].filter(a => a.flag && a.name);
 
   return (
     <TouchableOpacity
@@ -61,23 +67,13 @@ const PurchaseOrderTab = ({ item, onPressMenu, onPress }) => {
         </Text>
       </View>
       {!!item.REMARKS && <Text style={styles.poRemarks}>{item.REMARKS}</Text>}
-      {[
-        { flag: item.approved, label: 'Approved By', name: item.ApprovedBy },
-        { flag: item.approved_gm, label: 'Approved By GM', name: item.APPROVEDBYGM },
-        { flag: item.approved_ceo, label: 'Approved By CEO', name: item.APPROVEDBYCEO },
-      ] && (
+      {approvedBy.length > 0 && (
         <View style={styles.approvedBox}>
-          {[
-            { flag: item.approved, label: 'Approved By', name: item.ApprovedBy },
-            { flag: item.approved_gm, label: 'Approved By GM', name: item.APPROVEDBYGM },
-            { flag: item.approved_ceo, label: 'Approved By CEO', name: item.APPROVEDBYCEO },
-          ]
-            
-            .map(a => (
-              <Text key={a.label} style={styles.approvedText}>
-                {a.label}: <Text style={styles.approvedName}>{a.name}</Text>
-              </Text>
-            ))}
+          {approvedBy.map(a => (
+            <Text key={a.label} style={styles.approvedText}>
+              {a.label}: <Text style={styles.approvedName}>{a.name}</Text>
+            </Text>
+          ))}
         </View>
       )}
     </TouchableOpacity>
