@@ -222,10 +222,12 @@ const Home = props => {
   };
 
   const OnReachEnd = async () => {
-    if (isFetching.current) {
+    // a first page that failed is retried by pull to refresh, not by scrolling
+    if (isFetching.current || !pagesShown.current) {
       return;
     }
     loadingMore.current = true;
+    setloading(true);
     GetAllOrdersList(UserToken, Page);
   };
 
@@ -269,7 +271,11 @@ const Home = props => {
         {NextPageUrl === null ? (
           false
         ) : (
-          <ActivityIndicator size={25} color={PurpleColor} />
+          <ActivityIndicator
+            animating={loading}
+            size={25}
+            color={PurpleColor}
+          />
         )}
       </View>
     );

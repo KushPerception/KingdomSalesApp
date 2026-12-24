@@ -106,6 +106,9 @@ const StockListModal = (props) => {
     const onResponse = (response, searched) => {
       if (id === latest.current) {
         StockListCallback(response, searched);
+        if (searched !== true) {
+          setPage(Page + 1);
+        }
       }
     };
     const onLoading = value => {
@@ -133,8 +136,6 @@ const StockListModal = (props) => {
       console.log("StockObject ==== ", StockObject);
       GetStocksByDivision(StockObject, onResponse, onLoading);
     } else {
-      setPage(Page + 1);
-
       let StockObject = {
         Division: Division,
         UserToken: UserToken,
@@ -183,9 +184,11 @@ const StockListModal = (props) => {
 
   const OnReachEnd = async (Division, SearchList) => {
     // search results come in one page
-    if (SearchList === true || isFetching.current) {
+    // nothing to add to until a first page has arrived
+    if (SearchList === true || isFetching.current || !NextPageUrl) {
       return;
     }
+    setloading(true);
     GetStockListing(UserToken, Division, StockName, Page, false);
   };
 
@@ -200,7 +203,11 @@ const StockListModal = (props) => {
         {NextPageUrl === null || SearchList === true ? (
           false
         ) : (
-          <ActivityIndicator size={25} color={PurpleColor} />
+          <ActivityIndicator
+            animating={loading}
+            size={25}
+            color={PurpleColor}
+          />
         )}
       </View>
     );

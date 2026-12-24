@@ -202,7 +202,9 @@ const DriverOrderList = (props) => {
   };
 
   const OnReachEnd = async () => {
-    if (isFetching.current) {
+    // a first page that failed is retried by pull to refresh, not by scrolling.
+    // Without this a weak connection keeps requesting it, spinner and all
+    if (isFetching.current || !pagesShown.current) {
       return;
     }
     loadingMore.current = true;
@@ -240,7 +242,11 @@ const DriverOrderList = (props) => {
         {!InternetStatus || NextPageUrl === null ? (
           false
         ) : (
-          <ActivityIndicator size={25} color={PurpleColor} />
+          <ActivityIndicator
+            animating={loading}
+            size={25}
+            color={PurpleColor}
+          />
         )}
       </View>
     );

@@ -811,6 +811,7 @@ export const getSiteList = async (
   } catch (error) {
     console.error(error);
     setLoading && setLoading(false);
+    setFooterLoading && setFooterLoading(false);
     throw error;
   }
 };
@@ -882,6 +883,7 @@ export const getCustomerList = async (
   } catch (error) {
     console.error(error);
     setLoading && setLoading(false);
+    setFooterLoading && setFooterLoading(false);
     throw error;
   }
 };
