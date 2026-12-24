@@ -19,6 +19,7 @@ import {mainUrl} from '../../../utility/ApiHelpers/StagingApis';
 import {BlackColor, primaryColor} from '../../../utility/colors';
 import HeaderComponent from '../../CommonComponents/Header';
 import LoaderComponent from '../../CommonComponents/LoaderComponent';
+import LoadError from '../../CommonComponents/LoadError';
 import AppTextInput from '../../CommonComponents/AppTextInput';
 
 // ─── Calendar Icon ───────────────────────────────────────────────────────────
@@ -92,6 +93,7 @@ const CreateLandingCost = props => {
 
   // ── UI state ──
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [poLoading, setPoLoading] = useState(false);
   const [activeModal, setActiveModal] = useState(null); // 'category' | 'po'
@@ -114,27 +116,31 @@ const CreateLandingCost = props => {
 
   const loadInitialData = async () => {
     console.log('[CreateLandingCost] loadInitialData — mode:', isEdit ? `EDIT (${editItem?.lcno ?? editItem?.LCNO})` : 'NEW');
+    setLoading(true);
+    setLoadFailed(false);
+    // the saved values came with the screen, so they are filled in before
+    // anything that can fail
+    if (isEdit) prefillForm(editItem);
     try {
       const t = await AsyncStorage.getItem('access_token');
       setToken(t);
 
+      // load POs for existing supplier
+      const supCode = isEdit ? editItem.supcode ?? editItem.SUPCODE : null;
+      if (supCode) fetchPOs(t, supCode);
+
       // fetch categories always; generate only for new
-      const [catRes, genRes] = await Promise.all([
-        fetchCategories(t),
+      await Promise.all([
+        fetchCategories(t).catch(() =>
+          Alert.alert('Warning', 'Could not load the cost categories.'),
+        ),
         isEdit ? null : generateLandingCost(t),
       ]);
-
-      if (isEdit) {
-        prefillForm(editItem);
-        // load POs for existing supplier
-        const supCode = editItem.supcode ?? editItem.SUPCODE;
-        if (supCode) fetchPOs(t, supCode);
-      }
 
       console.log('[CreateLandingCost] loadInitialData complete');
     } catch (e) {
       console.error('[CreateLandingCost] loadInitialData ERROR:', e?.message);
-      Alert.alert('Error', 'Failed to load form data.');
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -165,6 +171,7 @@ const CreateLandingCost = props => {
       headers: {Accept: 'application/json', Authorization: `Bearer ${t}`},
     });
     console.log('[CreateLandingCost] fetchCategories: status =', res.status);
+    if (!res.ok) throw new Error('categories failed: ' + res.status);
     const json = await res.json();
     console.log('[CreateLandingCost] fetchCategories: response =', JSON.stringify(json, null, 2));
     const cats = json.data ?? json ?? [];
@@ -231,8 +238,8 @@ const CreateLandingCost = props => {
   }, [token]);
 
   const handleBack = () => {
-    if (isEdit) {
-      // edit mode — just go back, no cancel-draft needed
+    if (isEdit || !lcno) {
+      // edit mode, or no draft was generated — no cancel-draft needed
       console.log('[CreateLandingCost] handleBack: edit mode, going back directly');
       props.navigation.goBack();
       return;
@@ -428,6 +435,8 @@ const CreateLandingCost = props => {
 
       {loading ? (
         <LoaderComponent />
+      ) : loadFailed ? (
+        <LoadError onRetry={loadInitialData} />
       ) : (
         <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
 

@@ -26,6 +26,7 @@ import { BlackColor, primaryColor } from '../../../utility/colors';
 import { loadCachedLookup } from '../../../utility/lookupCache';
 import HeaderComponent from '../../CommonComponents/Header';
 import LoaderComponent from '../../CommonComponents/LoaderComponent';
+import LoadError from '../../CommonComponents/LoadError';
 import MaterialRequestSelectModal from './Components/MaterialRequestSelectModal';
 import AppTextInput from '../../CommonComponents/AppTextInput';
 
@@ -55,6 +56,7 @@ const MaterialRequestForm = props => {
   const readOnly = !!props.route?.params?.readOnly;
 
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [mrNo, setMrNo] = useState('');
   const [mrDate, setMrDate] = useState('');
 
@@ -84,15 +86,17 @@ const MaterialRequestForm = props => {
     return () => clearTimeout(warnTimer.current);
   }, []);
 
-  // In edit mode the vehicle description comes from the (possibly later-loaded)
-  // vehicles list.
+  // In edit mode, a description that was not saved with the request comes from
+  // the (possibly later-loaded) vehicles list.
   useEffect(() => {
     if (!vehNo) return;
     const found = vehicles.find(v => v?.REGNO === vehNo);
-    if (found) setVehDesc(found.CC ?? '');
+    if (found) setVehDesc(current => current || (found.CC ?? ''));
   }, [vehicles, vehNo]);
 
   const loadInitialData = async () => {
+    setLoading(true);
+    setLoadFailed(false);
     try {
       const t = await AsyncStorage.getItem('access_token');
       setToken(t);
@@ -136,52 +140,52 @@ const MaterialRequestForm = props => {
         : getMaterialRequestGenerate(t));
 
       if (isEditMode) {
-        const d = genRes?.data ?? {};
+        if (!genRes?.data) throw new Error('detail missing');
+        const d = genRes.data;
 
         setMrNo(d.MRNO ?? editMrNo);
         setMrDate(d.MRDATE ?? '');
         setPriority(d.PRIORITY ?? '');
         setJobRefNo(d.JOBREFNO ?? '');
         setVehNo(d.VEHNO ?? '');
-        // vehDesc is filled by an effect once the vehicles list is available.
+        setVehDesc(d.USERREMARKS ?? d.userremarks ?? '');
 
-        // Dependent dropdown lists only need values from the detail response,
-        // so fetch them in parallel.
-        const [deptRes, plantRes, eqpRes] = await Promise.all([
-          d.DIVISION
-            ? getMaterialRequestDepartments(t, d.DIVISION)
-            : Promise.resolve(null),
-          d.DIVISION && d.DEPT
-            ? getMaterialRequestPlants(t, d.DEPT)
-            : Promise.resolve(null),
-          d.DIVISION && d.DEPT && d.PLANT
-            ? getMaterialRequestEquipments(t, d.PLANT)
-            : Promise.resolve(null),
-        ]);
-        if (d.DIVISION) {
-          setDivision(d.DIVISION);
-          setDepartments(unwrap(deptRes));
-          if (d.DEPT) {
-            setDept(d.DEPT);
-            setPlants(unwrap(plantRes));
-            if (d.PLANT) {
-              setPlant(d.PLANT);
-              setEquipments(unwrap(eqpRes));
-              setEqp(d.EQPART ?? '');
-            }
-          }
-        }
+        // every saved value is set before the dropdown lists load, so a list
+        // that fails to load cannot blank what gets saved
+        const savedDivision = d.DIVISION ?? '';
+        const savedDept = savedDivision ? d.DEPT ?? '' : '';
+        const savedPlant = savedDept ? d.PLANT ?? '' : '';
+        setDivision(savedDivision);
+        setDept(savedDept);
+        setPlant(savedPlant);
+        setEqp(savedPlant ? d.EQPART ?? '' : '');
+
+        const lists = [
+          [savedDivision, getMaterialRequestDepartments, setDepartments, 'Departments'],
+          [savedDept, getMaterialRequestPlants, setPlants, 'Plants'],
+          [savedPlant, getMaterialRequestEquipments, setEquipments, 'Equipment'],
+        ];
+        await Promise.all(
+          lists.map(([parent, fetchList, setList, name]) =>
+            parent
+              ? fetchList(t, parent)
+                  .then(res => setList(unwrap(res)))
+                  .catch(warnIfFailed(name))
+              : null,
+          ),
+        );
       } else {
         const mrNoVal = genRes?.data?.MRNO ?? genRes?.MRNO ?? '';
         const mrDateVal =
           genRes?.data?.MRDATE ??
           genRes?.MRDATE ??
           moment().format('DD/MM/YYYY');
+        if (!mrNoVal) throw new Error('MR number missing');
         setMrNo(mrNoVal);
         setMrDate(mrDateVal);
       }
     } catch (e) {
-      Alert.alert('Error', 'Failed to load form data.');
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -227,7 +231,8 @@ const MaterialRequestForm = props => {
   };
 
   const handleBack = () => {
-    if (isEditMode || readOnly) {
+    // without a number there is no draft to discard
+    if (isEditMode || readOnly || !mrNo) {
       props.navigation.goBack();
       return;
     }
@@ -375,6 +380,8 @@ const MaterialRequestForm = props => {
 
       {loading ? (
         <LoaderComponent />
+      ) : loadFailed ? (
+        <LoadError onRetry={loadInitialData} />
       ) : (
         <ScrollView contentContainerStyle={styles.form}>
           <View style={styles.row}>

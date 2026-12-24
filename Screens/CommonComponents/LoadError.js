@@ -1,0 +1,35 @@
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { primaryColor, whiteColor } from '../../utility/colors';
+
+// Shown in place of a form whose data did not load, so that nothing blank or
+// half filled can be saved over the record
+const LoadError = ({ onRetry }) => (
+  <View style={styles.container}>
+    <Text style={styles.message}>
+      Could not load this form. Please check your connection and try again.
+    </Text>
+    <TouchableOpacity style={styles.button} onPress={onRetry}>
+      <Text style={styles.buttonText}>RETRY</Text>
+    </TouchableOpacity>
+  </View>
+);
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  message: { color: '#555', textAlign: 'center', marginBottom: 16 },
+  button: {
+    backgroundColor: primaryColor,
+    borderRadius: 6,
+    paddingHorizontal: 32,
+    paddingVertical: 12,
+  },
+  buttonText: { color: whiteColor, fontWeight: '700' },
+});
+
+export default LoadError;
