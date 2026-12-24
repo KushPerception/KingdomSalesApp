@@ -149,7 +149,12 @@ export class ProductList extends Component {
 
   getOrderDetails(UserToken) {
     this.setState({ setloading: true });
-    GetOrderDetailFromServer(UserToken, this.props.Slno, this.getOrderDetail);
+    GetOrderDetailFromServer(
+      UserToken,
+      this.props.Slno,
+      this.getOrderDetail,
+      () => this.setState({ setloading: false })
+    );
   }
 
   getOrderDetail(response) {
@@ -329,7 +334,7 @@ export class ProductList extends Component {
     this.setState({ Remark: text });
   }
 
-  HandleEditProductItem = (UpdatedItemObject, callback) => {
+  HandleEditProductItem = (UpdatedItemObject, callback, onError) => {
     console.log("UpdatedItemObject", UpdatedItemObject);
     let MomentDate = moment(UpdatedItemObject?.SCHEDULEDATE).format(
       "YYYY-MM-DD"
@@ -365,7 +370,8 @@ export class ProductList extends Component {
       () => {
         this.getOrderDetails(this.state.UserToken);
         callback();
-      }
+      },
+      onError
     );
     // this.setState({ ProductData: this.state.ProductData });
   };

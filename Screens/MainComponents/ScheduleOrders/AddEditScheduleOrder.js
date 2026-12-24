@@ -248,12 +248,20 @@ const AddEditScheduleOrder = (props) => {
     if (isValidate === 4) {
       console.log("Save");
       if (editForm) {
-        if (ZEROVAT !== toggleCheckBox) {
-          UpdateZeroVat(toggleCheckBox, SLNO, UserToken, () => {
-            setIndex1(false);
-            setIndex2(true);
-            setZEROVAT(!ZEROVAT);
-          });
+        // the server may send ZEROVAT as 0 or 1
+        if (Number(ZEROVAT) !== Number(toggleCheckBox)) {
+          UpdateZeroVat(
+            toggleTransactionFee,
+            toggleCheckBox,
+            SLNO,
+            UserToken,
+            () => {
+              setIndex1(false);
+              setIndex2(true);
+              setZEROVAT(toggleCheckBox);
+              setNOTRANSPORT(toggleTransactionFee);
+            }
+          );
         } else {
           setIndex1(false);
           setIndex2(true);

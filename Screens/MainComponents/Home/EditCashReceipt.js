@@ -196,7 +196,7 @@ const EditCashReceipt = (props) => {
       setCustomerCodeError("");
     }
 
-    if (!amount.match(/^\d+(\.\d{1,3})?$/)) {
+    if (!String(amount).match(/^\d+(\.\d{1,3})?$/)) {
       setAmountError("Invalid amount");
       setLoading(false);
       isValid = false;

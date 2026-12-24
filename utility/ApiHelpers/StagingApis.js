@@ -14,6 +14,11 @@ const StagApiUrl = `${mainUrl}api`;
 export const SignatureUrl = `${mainUrl}delivery-notes/`;
 const countryCode = '+973';
 const version = '/v2';
+
+const showRequestError = error => {
+  console.error(error);
+  Alert.alert('Something went wrong. Please check your connection.');
+};
 export const whatsappURL = `https://api.whatsapp.com/send?phone=${countryCode}`;
 
 //Order V2
@@ -47,15 +52,13 @@ export const UpdateZeroVat = (
         Alert.alert('Something went wrong.');
       }
     })
-    .catch(error => {
-      console.error(error);
-    });
+    .catch(showRequestError);
 };
 
 // Submit
 
 export const SubmitOrder = (SLNO, UserToken, CallBack) => {
-  fetch(`${StagApiUrl}/v2/order/${SLNO}/complete`, {
+  return fetch(`${StagApiUrl}/v2/order/${SLNO}/complete`, {
     method: 'PATCH',
     headers: {
       Accept: 'application/json',
@@ -65,7 +68,7 @@ export const SubmitOrder = (SLNO, UserToken, CallBack) => {
   })
     .then(response => {
       if (response.status === 200 || response.status === 422) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           CallBack({ ...responseJson, status: response.status });
           // CallBack(responseJson)
         });
@@ -73,9 +76,7 @@ export const SubmitOrder = (SLNO, UserToken, CallBack) => {
         Alert.alert('Something went wrong.');
       }
     })
-    .catch(error => {
-      console.error(error);
-    });
+    .catch(showRequestError);
 };
 
 // Delete Order
@@ -220,7 +221,7 @@ export const GetAllOrdersFromServer = (OrderObject, CallBack, setloading) => {
   })
     .then(response => {
       if (response?.status === 200) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           CallBack(responseJson);
         });
       } else {
@@ -242,6 +243,7 @@ export const UpdateItemToOrder = (
   UserToken,
   UpdateObject,
   SuccessCallback,
+  FailureCallback,
 ) => {
   fetch(`${StagApiUrl}/v2/order/${orderNo}/item/${itemNo}`, {
     method: 'PUT',
@@ -258,11 +260,13 @@ export const UpdateItemToOrder = (
           SuccessCallback();
         });
       } else {
+        FailureCallback?.();
         Alert.alert('Something went wrong.');
       }
     })
     .catch(error => {
-      console.error(error);
+      FailureCallback?.();
+      showRequestError(error);
     });
 };
 
@@ -326,13 +330,19 @@ export const AddNewItemToOrder = (
       }
     })
     .catch(error => {
-      console.error(error);
+      setLoaderFalse();
+      showRequestError(error);
     });
 };
 
 // Get Order Detail - {Step-2 Part-1}
 
-export const GetOrderDetailFromServer = (UserToken, orderNo, CallBack) => {
+export const GetOrderDetailFromServer = (
+  UserToken,
+  orderNo,
+  CallBack,
+  FailureCallback,
+) => {
   fetch(`${StagApiUrl}/v2/order/${orderNo}`, {
     method: 'GET',
     headers: {
@@ -347,11 +357,13 @@ export const GetOrderDetailFromServer = (UserToken, orderNo, CallBack) => {
           CallBack(responseJson);
         });
       } else {
+        FailureCallback?.();
         Alert.alert('Something went wrong.');
       }
     })
     .catch(error => {
-      console.error(error);
+      FailureCallback?.();
+      showRequestError(error);
     });
 };
 
@@ -387,7 +399,8 @@ export const SendCustomerDetailtToServer = (
       }
     })
     .catch(error => {
-      console.error(error);
+      setLoading(false);
+      showRequestError(error);
     });
 };
 
@@ -430,18 +443,10 @@ export const logoutUser = (UserToken, CallBack) => {
       Authorization: 'Bearer ' + UserToken,
     },
   })
-    .then(response => {
-      if (response?.status === 200) {
-        response.json().then(responseJson => {
-          CallBack(responseJson);
-        });
-      } else {
-        Alert.alert('Something went wrong.');
-      }
-    })
-    .catch(error => {
-      console.error(error);
-    });
+    // any reply ends the session, because an expired token is answered with an
+    // error. With no reply at all the user stays logged in and is told why
+    .then(response => CallBack(response.status))
+    .catch(showRequestError);
 };
 
 //Customers List as per Order Type
@@ -983,7 +988,7 @@ export const GetStocksByDivision = (StockObject, CallBack, setloading) => {
 
 //Validate Customer
 
-export const ValidateCustomers = (CustomerObject, CallBack) => {
+export const ValidateCustomers = (CustomerObject, CallBack, FailureCallback) => {
   let CustCodeWithoutComma = (CustomerObject?.CustomerCode).replace(',', '');
   fetch(
     `${StagApiUrl}/customer/validate?customer_code=${CustCodeWithoutComma}`,
@@ -1002,11 +1007,13 @@ export const ValidateCustomers = (CustomerObject, CallBack) => {
           CallBack(responseJson);
         });
       } else {
+        FailureCallback?.();
         Alert.alert('Something went wrong.');
       }
     })
     .catch(error => {
-      console.error(error);
+      FailureCallback?.();
+      showRequestError(error);
     });
 };
 
@@ -1060,7 +1067,7 @@ export const GetDriverOrdersPagination = (
   )
     .then(response => {
       if (response?.status === 200) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           console.log('GetDriverOrdersPagination', response.status);
           CallBack(responseJson);
         });
@@ -1185,7 +1192,7 @@ export const ResendDeliveryNote = (InvoiceObject, setloading) => {
   formdata.append('customer_email_2', InvoiceObject?.Email2);
   formdata.append('customer_email_3', InvoiceObject?.Email3);
 
-  fetch(
+  return fetch(
     `${StagApiUrl}/delivery/resend/` +
       InvoiceObject?.Division +
       '/' +
@@ -1202,16 +1209,14 @@ export const ResendDeliveryNote = (InvoiceObject, setloading) => {
     .then(response => {
       //stop loader here
       if (response?.status === 200) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           Alert.alert('Email Resent successfully.');
         });
       } else {
         Alert.alert('Something went wrong.');
       }
     })
-    .catch(error => {
-      console.error(error);
-    })
+    .catch(showRequestError)
     .finally(() => setloading(false));
 };
 

@@ -331,10 +331,15 @@ const AddEditProductModal = (props) => {
       NOTRANSPORT: notransport,
     };
 
-    HandleEditProductItem(UpdatedItemObject, () => {
-      setLoading(false);
-      CloseModal();
-    });
+    HandleEditProductItem(
+      UpdatedItemObject,
+      () => {
+        setLoading(false);
+        CloseModal();
+      },
+      // the modal stays open with the entered values, ready to try again
+      () => setLoading(false)
+    );
   };
 
   //Render

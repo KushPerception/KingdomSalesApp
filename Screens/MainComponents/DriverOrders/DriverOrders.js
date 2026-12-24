@@ -66,7 +66,7 @@ const DriverOrders = (props) => {
     await AsyncStorage.getAllKeys().then((keys) =>
       AsyncStorage.multiRemove(keys)
     );
-    props.navigation.navigate("Login");
+    props.navigation.reset({ index: 0, routes: [{ name: "Login" }] });
   };
 
   const OnClickLogout = () => {
