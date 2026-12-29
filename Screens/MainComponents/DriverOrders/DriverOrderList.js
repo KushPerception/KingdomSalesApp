@@ -262,6 +262,10 @@ const DriverOrderList = (props) => {
     );
   };
 
+  // read from the offline database once per draw, and only when it is shown
+  const showSynced = InternetStatus && orderCount !== "";
+  const cachedCount = showSynced ? 0 : getTodayDriverOrdersList()?.length;
+
   return (
     <React.Fragment>
       <View style={styles.container}>
@@ -272,14 +276,12 @@ const DriverOrderList = (props) => {
             <View
               style={[styles.container, { marginBottom: 20, marginTop: 5 }]}
             >
-              {InternetStatus && orderCount !== "" ? (
+              {showSynced ? (
                 <Text
                   style={styles.textContainer}
                 >{`${syncOrderCount} today\'s order(s) are synced out of ${orderCount}`}</Text>
-              ) : getTodayDriverOrdersList()?.length > 0 ? (
-                <Text style={styles.textContainer}>{`${
-                  getTodayDriverOrdersList()?.length
-                } today\'s order(s) are cached offline`}</Text>
+              ) : cachedCount > 0 ? (
+                <Text style={styles.textContainer}>{`${cachedCount} today\'s order(s) are cached offline`}</Text>
               ) : (
                 <></>
               )}

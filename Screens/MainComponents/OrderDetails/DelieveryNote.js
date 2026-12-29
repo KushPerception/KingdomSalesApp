@@ -58,7 +58,7 @@ const OrderDetails = (props) => {
   const [EmailError, setEmailError] = useState("");
   const [loading, setloading] = useState(true);
   const [Remark, setRemark] = useState("");
-  const [keyboardStatus, setKeyboardStatus] = useState(undefined);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [WatsappNumber, setWatsappNumber] = useState(
     OrderListItem?.CUSTPHONE ? OrderListItem?.CUSTPHONE : ""
   );
@@ -72,17 +72,18 @@ const OrderDetails = (props) => {
 
   useEffect(() => {
     getData();
-    const shown = Keyboard.addListener("keyboardDidShow", _keyboardDidShow);
-    const hidden = Keyboard.addListener("keyboardDidHide", _keyboardDidHide);
+    const shown = Keyboard.addListener("keyboardDidShow", () =>
+      setKeyboardOpen(true)
+    );
+    const hidden = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardOpen(false)
+    );
     // cleanup function
     return () => {
       shown.remove();
       hidden.remove();
     };
   }, []);
-
-  const _keyboardDidShow = () => setKeyboardStatus("Keyboard Shown");
-  const _keyboardDidHide = () => setKeyboardStatus("Keyboard Hidden");
 
   const getData = async () => {
     try {
@@ -535,7 +536,7 @@ const OrderDetails = (props) => {
         </View>
       ) : (
         <View>
-          {keyboardStatus === "Keyboard Shown" ? (
+          {keyboardOpen ? (
             false
           ) : InternetStatus ? (
             <View style={styles.SaveResetFlexEnd}>
