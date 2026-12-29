@@ -1,24 +1,25 @@
-# App health report (24 Dec 2026, commit 1aa14d4)
+# App health report (updated 29 Dec 2026, commit 500c066)
+
+First written on 24 Dec 2026 against commit 1aa14d4.
 
 ## Verdict
 
-**Not ready to sign off.** The app builds, but there are real functional bugs in ordering, login/logout, delivery signing and background refresh. Performance is mostly acceptable; the main problems are lists reloading or re-rendering when they don't need to.
+**Ready for device testing, not yet ready to sign off.** The functional bugs found in this report are fixed in the code, and the app builds for iOS and Android. Nothing has been run on a real phone, so the fixes and the app's smoothness are still unconfirmed there. Open points: the login password is stored in plain text and the project has no working automated test.
 
 ## How this was checked
 
 | Check | Result |
 |---|---|
 | Release JS bundle, iOS and Android | Builds |
-| ESLint | 54 errors, 653 warnings (33 hook dependency, 30 components defined during render, 21 duplicate keys; many are style-only) |
-| Jest | The only test does not run: Jest is not configured for `@onekeyfe/react-native-splash-screen` |
-| Screen-by-screen code trace | Done |
-| Run on a device or simulator, profiling | **Not done**. Smoothness below is judged from code |
-
-Items marked ✔ were re-checked against the source a second time. The rest come from a single code-reading pass.
+| ESLint | 54 errors, 632 warnings (33 hook dependency, 28 components defined during render, 21 duplicate keys; many are style-only) |
+| Project's Jest test | Still does not run: Jest is not configured for `@onekeyfe/react-native-splash-screen` |
+| Fixes | Checked in code and, where practical, with temporary automated tests that use a simulated server and database. These tests were not kept in the project |
+| Screen-by-screen code trace | Done on 24 Dec |
+| Run on a device or simulator, profiling | **Not done** |
 
 ## Fix first
 
-Items 1 to 13 were fixed after this report was written (not yet committed or tested on a device). The verdict and screen table describe the code before those fixes.
+All 13 items are fixed and committed. They are not yet tested on a device. The "Where" line numbers refer to the code as first reviewed.
 
 | # | Problem (what the user sees) | Where | Fix |
 |---|---|---|---|
@@ -39,26 +40,30 @@ Items 1 to 13 were fixed after this report was written (not yet committed or tes
 
 ## Screen by screen
 
-| Area | Status | Main issue |
+"Fixed" means fixed in the code, not yet confirmed on a device.
+
+| Area | Status | What is left |
 |---|---|---|
 | Splash, MPIN, Reset MPIN | Good | Minor extra effect |
-| Login | Minor | Network failure shows no message; password stored in plain text |
-| Home order list | Needs fix | #1, #2; each card holds 4 unused states and an effect |
-| Cash receipts, Invoices | Needs fix | Load More uses unsearched filters; old responses can overwrite new ones |
-| Invoice and receipt PDFs | Needs fix | Blank on failure; iOS "download" success but file not reachable |
-| Product list, add/edit item | Needs fix | #4, #5, #13; full reload on every modal close |
-| Schedule order | Needs fix | #3, #5, #7, #9 |
-| Delivery note, Resend | Needs fix | #4, #8, #9 |
-| Driver lists | Needs fix | #1; failures look like "No Data" |
-| Material Request | Needs fix | #10, #11 |
-| Cost Controller | Needs fix | #11 |
-| Purchase Manager | Needs fix | #12; tab switch refetches and loses filters |
+| Login | Minor | Network failure now shows a message. Password is still stored in plain text |
+| Home order list | Fixed | Each card holds unused state and an extra effect |
+| Cash receipts, Invoices | Fixed | None found |
+| Invoice, receipt and delivery note PDFs | Fixed | iPhone Download needs a device check |
+| Product list, add/edit item | Fixed | None found |
+| Schedule order | Fixed | Extra state and effects |
+| Delivery note, Resend | Fixed | None found |
+| Driver lists | Fixed | Offline list and Load More smoothness need a device check |
+| Material Request | Fixed | None found |
+| Cost Controller | Fixed | None found |
+| Purchase Manager | Fixed | Tab switching needs a check on Android |
 
 ## Smoothness, re-renders, extra state
 
-- **Stutter risks:** product list unmounts and reloads after closing the add-item modal, even on Cancel; typing in that modal re-renders every product card; driver "load more" rewrites the whole local database on the UI thread.
-- **Re-renders:** typing in the search boxes of cash receipts, invoices and purchase orders re-renders all visible rows.
-- **Extra `useState` / `useEffect`:** present in Home cards, Schedule order, Update Orders and the edit-item modal. Low user impact; clean up after the bugs.
+Judged from code, not measured.
+
+- **Fixed:** the product list no longer reloads when the add-item popup is closed without sending anything, and driver "load more" no longer rewrites the whole offline cache.
+- **Fixed:** typing in the search boxes of cash receipts, invoices and purchase orders, or in the add-item popup, no longer re-renders the rows or product cards behind it.
+- **Extra `useState` / `useEffect`:** present in Home cards, Schedule order, Update Orders and the edit-item popup. Low user impact.
 - **Recent FlatList to View change:** no meaningful cost.
 - **Leaks:** none of note found.
 
@@ -72,13 +77,17 @@ Items 1 to 13 were fixed after this report was written (not yet committed or tes
 - ✅ Fixed: invoice, receipt and delivery note PDFs show Retry instead of a blank screen; on iOS, Download now opens the file so it can be saved or shared (not yet tried on a device).
 - ✅ Fixed: Purchase Manager tabs keep their filters, rows and scroll position when you switch between them, and update quietly on return.
 - ✅ Fixed: in the driver lists, Load More now saves only the new orders to the offline cache instead of rewriting all of them (smoothness not yet checked on a device).
-- Unused code: `UpdateProducts.js` (the latest two commits edited it), `ScheduleOrders/ProductData.js`, `DriverHome`, `MRDetailScreen.js`.
+- Known limit: a save that times out may still have reached the server, so check the list before sending it again to avoid a duplicate.
+- Unused code: `UpdateProducts.js`, `ScheduleOrders/ProductData.js`, `DriverHome`, `MRDetailScreen.js`.
 - Add New Customer, Settings, Forgot and Change Password are not reachable. Confirm that this is intended.
 
 ## Suggested order
 
-1. Items 1 to 6.
-2. Items 7 to 13.
-3. Error messages, timeouts, URL encoding.
-4. Re-render and unused-code cleanup, fix Jest.
-5. Test on real devices, including offline and weak network.
+1. Test on real devices:
+   - iPhone: PDF Download.
+   - Android: switch Purchase Manager tabs and scroll the lists.
+   - Driver: load several pages, then turn on airplane mode and check that all orders still show.
+   - Weak network and offline: ordering, delivery signing, login and logout.
+2. Decide how to store the login password (a change may affect the MPIN login).
+3. Confirm the unreachable screens are intended.
+4. Unused-code cleanup, lint errors, fix Jest.

@@ -166,4 +166,5 @@ const styles = StyleSheet.create({
   },
 });
 
-export default PurchaseOrderTab;
+// memoised, so typing in the search box does not redraw every order
+export default React.memo(PurchaseOrderTab);

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import moment from 'moment';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import {
   Alert,
   ActivityIndicator,
@@ -126,7 +126,10 @@ const PurchaseOrderList = ({ navigation, active = true }) => {
     search({ ...DEFAULT_FILTERS, pending_only: 1 });
   };
 
-  const openPOSheet = po => setPOBottomSheet({ visible: true, po });
+  const openPOSheet = useCallback(
+    po => setPOBottomSheet({ visible: true, po }),
+    [],
+  );
   const closePOSheet = () => setPOBottomSheet({ visible: false, po: null });
 
   const handlePOAction = async () => {
@@ -153,6 +156,28 @@ const PurchaseOrderList = ({ navigation, active = true }) => {
       setPOActioning(false);
     }
   };
+
+  const openDetails = useCallback(
+    order => {
+      navigation.navigate('PMCommonScreen', {
+        title: 'Purchase Order Details',
+        apiUrl: `${mainUrl}api/purchase-order/${order.PONO}/detail`,
+        isPODetail: true,
+      });
+    },
+    [navigation],
+  );
+
+  const renderOrder = useCallback(
+    ({ item }) => (
+      <PurchaseOrderTab
+        item={item}
+        onPressMenu={openPOSheet}
+        onPress={openDetails}
+      />
+    ),
+    [openPOSheet, openDetails],
+  );
 
   const po = poBottomSheet.po;
   const isActioned = !!(po?.approved || po?.rejected);
@@ -275,19 +300,7 @@ const PurchaseOrderList = ({ navigation, active = true }) => {
         <FlatList
           data={list}
           keyExtractor={(_, i) => i.toString()}
-          renderItem={({ item }) => (
-            <PurchaseOrderTab
-              item={item}
-              onPressMenu={openPOSheet}
-              onPress={po => {
-                navigation.navigate('PMCommonScreen', {
-                  title: 'Purchase Order Details',
-                  apiUrl: `${mainUrl}api/purchase-order/${po.PONO}/detail`,
-                  isPODetail: true,
-                });
-              }}
-            />
-          )}
+          renderItem={renderOrder}
           contentContainerStyle={styles.listContent}
           // a hidden tab has no height, which must not count as reaching the end
           onEndReached={active ? loadMore : undefined}

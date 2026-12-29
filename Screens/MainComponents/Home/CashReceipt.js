@@ -1,7 +1,7 @@
 // CashReceipt.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import useInternetStatus from "../../../hooks/useInternetStatus";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -38,6 +38,91 @@ import DatePicker from 'react-native-date-picker';
 import CompanyDropdownComponent from "../../CommonComponents/CompanyDropdownComponent";
 import AppTextInput from '../../CommonComponents/AppTextInput';
 import LoadError from '../../CommonComponents/LoadError';
+
+// outside the screen and memoised, so typing in the search box does not redraw
+// every row
+const CashReceiptRow = React.memo(({ item, navigation }) => {
+  return (
+    <View
+      style={{
+        flexDirection: "column",
+        borderBottomWidth: 0.5,
+        borderBottomColor: modalBackgroundColor,
+      }}
+    >
+      <View
+        style={{
+          flexDirection: "column",
+        }}
+      >
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "flex-start",
+            justifyContent: "space-between",
+            padding: 25,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "column",
+              alignItems: "flex-start",
+              justifyContent: "space-between",
+              padding: 25,
+            }}
+          >
+            <Text
+              style={{ paddingTop: 5, fontSize: 16 }}
+            >{`No: ${item?.RCPNO}`}</Text>
+            <Text style={{ paddingTop: 2, fontSize: 16 }}>{`Date: ${moment(
+              item?.ReceiptDate
+            ).format("YYYY-MM-DD")}`}</Text>
+            <Text
+              style={{ paddingTop: 2, fontSize: 16 }}
+            >{`Customer: ${item.CustName}`}</Text>
+            <Text
+              style={{ paddingTop: 2, fontSize: 16 }}
+            >{`Amount: ${item.Amount}`}</Text>
+          </View>
+          <View>
+            <TouchableOpacity
+              onPress={() => {
+                navigation.navigate("DriverCashReceipt", {
+                  SLNO: item?.SLNO,
+                });
+              }}
+              style={{ padding: 5 }}
+            >
+              <Image
+                resizeMode={"contain"}
+                source={PrintIcon}
+                style={{ width: 24, height: 24 }}
+              />
+            </TouchableOpacity>
+            {item.Printed == null || item.Printed == false ? (
+              <TouchableOpacity
+                onPress={() => {
+                  navigation.navigate("EditCashReceipt", {
+                    cashReceipt: item,
+                  });
+                }}
+                style={{ padding: 5, paddingTop: 20 }}
+              >
+                <Image
+                  resizeMode={"contain"}
+                  source={EditIcon}
+                  style={{ width: 24, height: 24 }}
+                />
+              </TouchableOpacity>
+            ) : (
+              <></>
+            )}
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+});
 
 const CashReceipt = (props) => {
   //Effect
@@ -243,90 +328,10 @@ const CashReceipt = (props) => {
     );
   };
 
-  const RenderOrderData = ({ item, index }) => {
-    console.log("cash receipts", { item, index });
-    return (
-      <View
-        style={{
-          flexDirection: "column",
-          borderBottomWidth: 0.5,
-          borderBottomColor: modalBackgroundColor,
-        }}
-      >
-        <View
-          key={index}
-          style={{
-            flexDirection: "column",
-          }}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "flex-start",
-              justifyContent: "space-between",
-              padding: 25,
-            }}
-          >
-            <View
-              style={{
-                flexDirection: "column",
-                alignItems: "flex-start",
-                justifyContent: "space-between",
-                padding: 25,
-              }}
-            >
-              <Text
-                style={{ paddingTop: 5, fontSize: 16 }}
-              >{`No: ${item?.RCPNO}`}</Text>
-              <Text style={{ paddingTop: 2, fontSize: 16 }}>{`Date: ${moment(
-                item?.ReceiptDate
-              ).format("YYYY-MM-DD")}`}</Text>
-              <Text
-                style={{ paddingTop: 2, fontSize: 16 }}
-              >{`Customer: ${item.CustName}`}</Text>
-              <Text
-                style={{ paddingTop: 2, fontSize: 16 }}
-              >{`Amount: ${item.Amount}`}</Text>
-            </View>
-            <View>
-              <TouchableOpacity
-                onPress={() => {
-                  props.navigation.navigate("DriverCashReceipt", {
-                    SLNO: item?.SLNO,
-                  });
-                }}
-                style={{ padding: 5 }}
-              >
-                <Image
-                  resizeMode={"contain"}
-                  source={PrintIcon}
-                  style={{ width: 24, height: 24 }}
-                />
-              </TouchableOpacity>
-              {item.Printed == null || item.Printed == false ? (
-                <TouchableOpacity
-                  onPress={() => {
-                    props.navigation.navigate("EditCashReceipt", {
-                      cashReceipt: item,
-                    });
-                  }}
-                  style={{ padding: 5, paddingTop: 20 }}
-                >
-                  <Image
-                    resizeMode={"contain"}
-                    source={EditIcon}
-                    style={{ width: 24, height: 24 }}
-                  />
-                </TouchableOpacity>
-              ) : (
-                <></>
-              )}
-            </View>
-          </View>
-        </View>
-      </View>
-    );
-  };
+  const renderRow = useCallback(
+    ({ item }) => <CashReceiptRow item={item} navigation={props.navigation} />,
+    [props.navigation]
+  );
 
   const toggleDivisionModal = () => {
     setIsCompanyModalVisible(!isCompanyModalVisible);
@@ -451,7 +456,7 @@ const CashReceipt = (props) => {
             onEndReachedThreshold={1}
             removeClippedSubviews={true}
             extraData={cashReceiptList}
-            renderItem={RenderOrderData}
+            renderItem={renderRow}
             refreshing={refreshing}
             onRefresh={async () => {
               setRefreshing(true);

@@ -1,7 +1,7 @@
 // Invoice.js
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import useInternetStatus from "../../../hooks/useInternetStatus";
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -24,6 +24,54 @@ import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
 import AppTextInput from '../../CommonComponents/AppTextInput';
 import LoadError from '../../CommonComponents/LoadError';
+
+// outside the screen and memoised, so typing in the search box does not redraw
+// every row
+const InvoiceRow = React.memo(({ item, navigation }) => {
+  return (
+    <View
+      style={{
+        flexDirection: "column",
+        borderBottomWidth: 0.5,
+        borderBottomColor: modalBackgroundColor,
+      }}
+    >
+      <View
+        style={{
+          flexDirection: "column",
+        }}
+      >
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "flex-start",
+            justifyContent: "space-between",
+            padding: 25,
+          }}
+        >
+          <Text
+            style={{ paddingTop: 5, fontSize: 16 }}
+          >{`Invoice No: ${item?.CMID}`}</Text>
+          <TouchableOpacity
+            onPress={() => {
+              navigation.navigate("DriverInvoice", {
+                Division: item?.division,
+                InvoiceNo: item?.CMID,
+              });
+            }}
+            style={{ padding: 5 }}
+          >
+            <Image
+              resizeMode={"contain"}
+              source={PrintIcon}
+              style={{ width: 24, height: 24 }}
+            />
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
+});
 
 const Invoice = (props) => {
   //Effect
@@ -160,52 +208,10 @@ const Invoice = (props) => {
     );
   };
 
-  const RenderOrderData = ({ item, index }) => {
-    return (
-      <View
-        style={{
-          flexDirection: "column",
-          borderBottomWidth: 0.5,
-          borderBottomColor: modalBackgroundColor,
-        }}
-      >
-        <View
-          key={index}
-          style={{
-            flexDirection: "column",
-          }}
-        >
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "flex-start",
-              justifyContent: "space-between",
-              padding: 25,
-            }}
-          >
-            <Text
-              style={{ paddingTop: 5, fontSize: 16 }}
-            >{`Invoice No: ${item?.CMID}`}</Text>
-            <TouchableOpacity
-              onPress={() => {
-                props.navigation.navigate("DriverInvoice", {
-                  Division: item?.division,
-                  InvoiceNo: item?.CMID,
-                });
-              }}
-              style={{ padding: 5 }}
-            >
-              <Image
-                resizeMode={"contain"}
-                source={PrintIcon}
-                style={{ width: 24, height: 24 }}
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    );
-  };
+  const renderRow = useCallback(
+    ({ item }) => <InvoiceRow item={item} navigation={props.navigation} />,
+    [props.navigation]
+  );
 
   const toggleDivisionModal = () => {
     setIsDivisionModalVisible(!isDivisionModalVisible);
@@ -310,7 +316,7 @@ const Invoice = (props) => {
             onEndReachedThreshold={1}
             removeClippedSubviews={true}
             extraData={invoiceList}
-            renderItem={RenderOrderData}
+            renderItem={renderRow}
           />
         </View>
       ) : loadFailed && loading === false ? (

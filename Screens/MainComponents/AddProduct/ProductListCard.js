@@ -508,4 +508,5 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
 });
-export default ProductListCard;
+// memoised, so typing in the add-item popup does not redraw every card
+export default React.memo(ProductListCard);
