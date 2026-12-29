@@ -3,7 +3,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import useInternetStatus from "../../../hooks/useInternetStatus";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   Image,
   StyleSheet,
@@ -27,16 +26,17 @@ import {
   modalBackgroundColor,
   primaryColor,
 } from "../../../utility/colors";
-import ButtonWithLoader from "../../CommonComponents/ButtonLoader";
 import HeaderComponent from "../../CommonComponents/Header";
-import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
 import moment from "moment";
 import { W } from "../../../utility/GlobalStyles";
 import DatePicker from 'react-native-date-picker';
 import CompanyDropdownComponent from "../../CommonComponents/CompanyDropdownComponent";
 import AppTextInput from '../../CommonComponents/AppTextInput';
-import LoadError from '../../CommonComponents/LoadError';
+import ListStateView from "../../CommonComponents/ListStateView";
+import ListFooter from "../../CommonComponents/ListFooter";
+import useRetryOnReconnect from "../../../hooks/useRetryOnReconnect";
+import { appendNew, showRefreshFailed } from "../../../utility/listHelpers";
 
 // outside the screen and memoised, so typing in the search box does not redraw
 // every row
@@ -132,7 +132,9 @@ const CashReceipt = (props) => {
   const [keyword, setKeyword] = useState("");
   const [Page, setPage] = useState(1);
   const [footerLoading, setFooterLoading] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
+  const busy = useRef(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const listRequest = useRef(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -248,10 +250,16 @@ const CashReceipt = (props) => {
     filterDate,
     cashReceiptList,
     Page,
-    setLoading
+    setLoading,
+    pulled
   ) => {
     const id = ++listRequest.current;
+    busy.current = true;
     setLoadFailed(false);
+    setLoadMoreFailed(false);
+    if (Page === 1) {
+      setLoading && setLoading(true);
+    }
     generation.current += 1;
     applied.current = { company, keyword, filterDate };
     // a newer request replaces this one, so a late reply must not touch the screen
@@ -270,7 +278,12 @@ const CashReceipt = (props) => {
         keyword,
         filterDate,
         cashReceiptList,
-        latest(setCashReceiptList),
+        // rows already listed are not added again
+        latest(all =>
+          setCashReceiptList(
+            appendNew(cashReceiptList, all.slice(cashReceiptList.length))
+          )
+        ),
         Page,
         latest(setPage),
         latest(setFooterLoading),
@@ -280,15 +293,27 @@ const CashReceipt = (props) => {
     } catch (e) {
       // shown only while the list is empty, so rows already there stay
       console.log(e);
+      if (id !== listRequest.current) {
+        return;
+      }
+      if (Page > 1) {
+        setLoadMoreFailed(true);
+        return;
+      }
+      setLoadFailed(true);
+      if (pulled) {
+        showRefreshFailed();
+      }
+    } finally {
       if (id === listRequest.current) {
-        setLoadFailed(true);
+        busy.current = false;
       }
     }
   };
 
   // Load More, refresh and Retry stay on what was last searched, not on what
   // has since been typed or picked without searching
-  const searchAgain = (rows, page) => {
+  const searchAgain = (rows, page, showLoader = setLoading, pulled) => {
     const last = applied.current;
     return getCashReceipts(
       last.company,
@@ -296,34 +321,36 @@ const CashReceipt = (props) => {
       last.filterDate,
       rows,
       page,
-      setLoading
+      showLoader,
+      pulled
     );
   };
 
-  const RenderFootorComponent = () => {
-    return cashReceiptList?.length > 0 ? (
-      //Footer View with Load More button
-      noMorePage === false ? (
-        <View style={styles.footer}>
-          <ButtonWithLoader
-            onPress={async () => {
-              // the pull to refresh in progress will replace these rows
-              if (refreshing) {
-                return;
-              }
-              await searchAgain(cashReceiptList, Page);
-            }}
-            title={"Load More"}
-            loading={footerLoading}
-          />
-        </View>
-      ) : null
-    ) : (
-      <View style={{ marginVertical: 20 }}>
-        <ActivityIndicator color="black" size="large" />
-      </View>
-    );
+  const retryMore = () => searchAgain(cashReceiptList, Page);
+
+  const loadMore = () => {
+    // after a failure only Retry or the connection coming back asks again
+    if (
+      busy.current ||
+      noMorePage ||
+      loadMoreFailed ||
+      !cashReceiptList.length ||
+      refreshing
+    ) {
+      return;
+    }
+    retryMore();
   };
+
+  // without the dropdown list there is nothing to search in yet
+  const reload = () =>
+    companiesList?.length ? searchAgain([], 1) : getData();
+
+  const failedFirst = loadFailed && !cashReceiptList.length;
+  useRetryOnReconnect(
+    failedFirst || loadMoreFailed,
+    loadMoreFailed ? retryMore : reload
+  );
 
   const renderRow = useCallback(
     ({ item }) => <CashReceiptRow item={item} navigation={props.navigation} />,
@@ -444,13 +471,35 @@ const CashReceipt = (props) => {
           <Image source={searchIcon} style={{ width: 25, height: 25 }} />
         </TouchableOpacity>
       </View>
-      {cashReceiptList.length > 0 ? (
+      {loading && !cashReceiptList.length ? (
+        <ListStateView state="loading" />
+      ) : (
         <View style={[styles.container, { marginBottom: 20, marginTop: 5 }]}>
           <FlatList
             data={cashReceiptList}
             keyExtractor={(item, index) => index + ""}
-            ListFooterComponent={RenderFootorComponent()}
-            onEndReachedThreshold={1}
+            contentContainerStyle={{ flexGrow: 1 }}
+            ListFooterComponent={
+              <ListFooter
+                loading={footerLoading && !refreshing && cashReceiptList.length > 0}
+                failed={loadMoreFailed}
+                onRetry={retryMore}
+              />
+            }
+            ListEmptyComponent={
+              <ListStateView
+                state={loadFailed ? "error" : "empty"}
+                message={
+                  loadFailed
+                    ? "Unable to load cash receipts."
+                    : "No Cash Receipt(s) found.."
+                }
+                onRetry={reload}
+              />
+            }
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.4}
+            windowSize={7}
             removeClippedSubviews={true}
             extraData={cashReceiptList}
             renderItem={renderRow}
@@ -458,7 +507,7 @@ const CashReceipt = (props) => {
             onRefresh={async () => {
               setRefreshing(true);
               try {
-                await searchAgain([], 1);
+                await searchAgain([], 1, setLoading, true);
               } catch (e) {
                 console.log(e);
               } finally {
@@ -466,33 +515,6 @@ const CashReceipt = (props) => {
               }
             }}
           />
-        </View>
-      ) : loadFailed && loading === false ? (
-        <LoadError
-          onRetry={() =>
-            // without the dropdown list there is nothing to search in yet
-            companiesList?.length ? searchAgain([], 1) : getData()
-          }
-        />
-      ) : !cashReceiptList.length > 0 && loading === false ? (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Text>{"No Cash Receipt(s) found.."}</Text>
-        </View>
-      ) : (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <LoaderComponent />
         </View>
       )}
       <View
@@ -522,12 +544,6 @@ export default CashReceipt;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  footer: {
-    padding: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    flexDirection: "row",
   },
   CalenderIconStyle: {
     width: 18,

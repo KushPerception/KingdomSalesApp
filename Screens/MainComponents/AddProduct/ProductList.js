@@ -52,7 +52,8 @@ import SaveButton from "../../CommonComponents/SaveButton";
 import StockListModal from "../../CommonComponents/StockListModal";
 import ProductListCard from "./ProductListCard";
 import AppTextInput from '../../CommonComponents/AppTextInput';
-import LoadError from '../../CommonComponents/LoadError';
+import LoadError from "../../CommonComponents/LoadError";
+import ListStateView from "../../CommonComponents/ListStateView";
 const moment = require("moment");
 
 export class ProductList extends Component {
@@ -815,7 +816,7 @@ export class ProductList extends Component {
             }}
           />
         </View>
-        {setloading ? (
+        {setloading && !ProductData?.length ? (
           <LoaderComponent />
         ) : ProductData.length === 0 ? (
           false
@@ -865,13 +866,7 @@ export class ProductList extends Component {
           </View>
         )}
 
-        {!setloading && this.state.loadFailed && !ProductData?.length ? (
-          <LoadError
-            onRetry={() => this.getOrderDetails(this.state.UserToken)}
-          />
-        ) : null}
-
-        {!setloading && (
+        {(!setloading || ProductData?.length > 0) && (
           <View style={{ flex: 1, paddingBottom: 10, marginTop: 10 }}>
             <FlatList
               keyboardShouldPersistTaps="handled"
@@ -891,9 +886,21 @@ export class ProductList extends Component {
                   notransport={this.props.notransport}
                 />
               )}
+              contentContainerStyle={{ flexGrow: 1 }}
+              ListEmptyComponent={
+                <ListStateView
+                  state={this.state.loadFailed ? "error" : "empty"}
+                  message={
+                    this.state.loadFailed
+                      ? "Unable to load order items."
+                      : "No items added yet."
+                  }
+                  onRetry={() => this.getOrderDetails(this.state.UserToken)}
+                />
+              }
               refreshControl={
                 <RefreshControl
-                  refreshing={this.state.refreshLoading}
+                  refreshing={!!setloading && ProductData?.length > 0}
                   onRefresh={() => this.getOrderDetails(this.state.UserToken)}
                 />
               }

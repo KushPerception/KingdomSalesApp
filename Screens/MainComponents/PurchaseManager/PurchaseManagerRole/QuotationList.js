@@ -3,10 +3,8 @@ import moment from 'moment';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
-  ActivityIndicator,
   FlatList,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import usePaginatedList from '../../../../hooks/usePaginatedList';
@@ -15,13 +13,12 @@ import {
   fetchQuotationList,
 } from '../../../../utility/ApiHelpers/EnquiryApi';
 import { mainUrl } from '../../../../utility/ApiHelpers/StagingApis';
-import { lightGreyTextColor, primaryColor } from '../../../../utility/colors';
-import { fonts } from '../../../../utility/GlobalStyles';
 import ApproveModal from '../../../CommonComponents/ApproveModal';
 import BottomSheetModal from '../../../CommonComponents/BottomSheetModal';
 import FilterBar from '../../../CommonComponents/FilterBar';
 import QuotationTab from './QuotationTab';
-import LoadError from '../../../CommonComponents/LoadError';
+import ListStateView from '../../../CommonComponents/ListStateView';
+import ListFooter from '../../../CommonComponents/ListFooter';
 
 const SEARCH_BY_OPTIONS = ['MRNO', 'Stock Code'];
 const STATUS_OPTIONS = ['Pending', 'Approved', 'Rejected'];
@@ -46,7 +43,7 @@ const QuotationList = ({ navigation, active = true }) => {
   const [approvalRemarks, setApprovalRemarks] = useState('');
   const [approving, setApproving] = useState(false);
 
-  const { list, loading, footerLoading, error, retry, search, loadMore, refresh, sync } = usePaginatedList({
+  const { list, loading, footerLoading, error, retry, loadMoreFailed, retryMore, search, loadMore, refresh, sync } = usePaginatedList({
     fetchPage: (filters, page) =>
       fetchQuotationList(tokenRef.current, filters, page),
   });
@@ -249,17 +246,13 @@ const QuotationList = ({ navigation, active = true }) => {
         onClear={handleClear}
       />
       {loading && list.length === 0 ? (
-        <ActivityIndicator
-          style={styles.loader}
-          size="large"
-          color={primaryColor}
-        />
+        <ListStateView state="loading" />
       ) : (
         <FlatList
           data={list}
           keyExtractor={keyExtractor}
           renderItem={renderItem}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, styles.grow]}
           // a hidden tab has no height, which must not count as reaching the end
           onEndReached={active ? loadMore : undefined}
           onEndReachedThreshold={0.4}
@@ -273,22 +266,18 @@ const QuotationList = ({ navigation, active = true }) => {
             setRefreshing(false);
           }}
           ListFooterComponent={
-            footerLoading ? (
-              <ActivityIndicator
-                style={styles.footerLoader}
-                size="small"
-                color={primaryColor}
-              />
-            ) : null
+            <ListFooter
+              loading={footerLoading}
+              failed={loadMoreFailed}
+              onRetry={retryMore}
+            />
           }
           ListEmptyComponent={
-            error ? (
-              <LoadError onRetry={retry} />
-            ) : (
-              <View style={styles.empty}>
-                <Text style={styles.emptyText}>No data found.</Text>
-              </View>
-            )
+            <ListStateView
+              state={error ? 'error' : 'empty'}
+              message={error ? 'Unable to load quotations.' : 'No data found.'}
+              onRetry={retry}
+            />
           }
         />
       )}
@@ -297,12 +286,9 @@ const QuotationList = ({ navigation, active = true }) => {
 };
 
 const styles = StyleSheet.create({
+  grow: { flexGrow: 1 },
   container: { flex: 1, backgroundColor: '#f5f5f5' },
-  loader: { flex: 1, justifyContent: 'center' },
   listContent: { padding: 12 },
-  footerLoader: { paddingVertical: 16 },
-  empty: { flex: 1, alignItems: 'center', marginTop: 40 },
-  emptyText: { color: lightGreyTextColor, fontFamily: fonts.Lato_Regular },
 });
 
 export default QuotationList;

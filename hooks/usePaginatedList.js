@@ -1,14 +1,19 @@
 import { useRef, useState } from 'react';
 import sameData from '../utility/sameData';
+import { appendNew, showRefreshFailed } from '../utility/listHelpers';
+import useRetryOnReconnect from './useRetryOnReconnect';
 
 // fetchPage: (filters, page) => Promise<{items: any[], lastPage: number}>
 const usePaginatedList = ({ fetchPage }) => {
   const [list, setList] = useState([]);
-  const [loading, setLoading] = useState(false);
+  // every screen starts loading as it opens
+  const [loading, setLoading] = useState(true);
   const [footerLoading, setFooterLoading] = useState(false);
   const [noMorePages, setNoMorePages] = useState(false);
   const [error, setError] = useState(null);
-  const [page, setPage] = useState(1);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
+  // after a failed "load more" scrolling does not ask again
+  const failedRef = useRef(false);
   const filtersRef = useRef({});
   // Ref-based in-flight guard: React state (loading/footerLoading) updates
   // asynchronously, so FlatList's onEndReached can fire again before a
@@ -28,7 +33,13 @@ const usePaginatedList = ({ fetchPage }) => {
   // whatever token happens to be available yet, which can 401.
   const hasSearchedRef = useRef(false);
 
-  const runFetch = async (filters, pageNo, reset, keepList = false) => {
+  const runFetch = async (
+    filters,
+    pageNo,
+    reset,
+    keepList = false,
+    tellUser = false,
+  ) => {
     // only "load more" waits its turn; a new search must never be dropped
     if (!reset && fetchingRef.current) {
       console.log(
@@ -45,6 +56,8 @@ const usePaginatedList = ({ fetchPage }) => {
       return;
     }
     fetchingRef.current = true;
+    failedRef.current = false;
+    setLoadMoreFailed(false);
     const requestId = ++requestRef.current;
 
     if (reset) {
@@ -53,7 +66,6 @@ const usePaginatedList = ({ fetchPage }) => {
       // a refresh keeps the current rows and paging until new data arrives
       if (!keepList) {
         pagesRef.current = 0;
-        setPage(1);
         setList([]);
         setNoMorePages(false);
       }
@@ -77,9 +89,8 @@ const usePaginatedList = ({ fetchPage }) => {
           2,
         ),
       );
-      setList(prev => (reset ? items : [...prev, ...items]));
+      setList(prev => (reset ? items : appendNew(prev, items)));
       pagesRef.current = pageNo;
-      setPage(pageNo);
       setNoMorePages(pageNo >= lastPage);
     } catch (e) {
       if (requestId !== requestRef.current) return;
@@ -87,7 +98,15 @@ const usePaginatedList = ({ fetchPage }) => {
         '[usePaginatedList] runFetch error',
         JSON.stringify({ pageNo, reset, message: e.message }),
       );
+      if (!reset) {
+        failedRef.current = true;
+        setLoadMoreFailed(true);
+        return;
+      }
       setError(e);
+      if (tellUser) {
+        showRefreshFailed();
+      }
     } finally {
       if (requestId === requestRef.current) {
         setLoading(false);
@@ -109,8 +128,11 @@ const usePaginatedList = ({ fetchPage }) => {
   const refresh = filters => {
     hasSearchedRef.current = true;
     filtersRef.current = filters ?? {};
-    return runFetch(filtersRef.current, 1, true, true);
+    return runFetch(filtersRef.current, 1, true, true, true);
   };
+
+  // pull to refresh for the search that is on screen, not what was typed since
+  const refreshApplied = () => refresh(filtersRef.current);
 
   // asks the server again for every page on screen, without any spinner, and
   // updates the list only if something is different. Safe to call from an old
@@ -118,7 +140,8 @@ const usePaginatedList = ({ fetchPage }) => {
   const sync = async () => {
     if (fetchingRef.current) return;
     if (!pagesRef.current) {
-      await refresh(filtersRef.current);
+      hasSearchedRef.current = true;
+      await runFetch(filtersRef.current, 1, true, true);
       return;
     }
     const startedAt = requestRef.current;
@@ -135,7 +158,6 @@ const usePaginatedList = ({ fetchPage }) => {
       // dropped if a search, refresh or "load more" has started since
       if (startedAt !== requestRef.current) return;
       pagesRef.current = pageNo;
-      setPage(pageNo);
       setNoMorePages(pageNo >= lastPage);
       setList(prev =>
         sameData(prev, items) ? prev : items,
@@ -149,23 +171,36 @@ const usePaginatedList = ({ fetchPage }) => {
   // runs the last search again, for the retry message
   const retry = () => search(filtersRef.current);
 
-  const loadMore = () => {
+  const nextPage = () => {
     if (!hasSearchedRef.current) return;
     // there is nothing to add to until a first page has arrived. Without this,
     // an empty list after a failure would ask for page 2 and hide the error
     if (!pagesRef.current) return;
     if (loading || footerLoading || noMorePages || fetchingRef.current) return;
-    runFetch(filtersRef.current, page + 1, false);
+    runFetch(filtersRef.current, pagesRef.current + 1, false);
   };
+
+  // for onEndReached
+  const loadMore = () => {
+    if (!failedRef.current) nextPage();
+  };
+
+  useRetryOnReconnect(
+    (!!error && !list.length) || loadMoreFailed,
+    error ? retry : nextPage,
+  );
 
   return {
     list,
     loading,
     footerLoading,
+    loadMoreFailed,
+    retryMore: nextPage,
     noMorePages,
     error,
     retry,
     refresh,
+    refreshApplied,
     sync,
     search,
     clear,

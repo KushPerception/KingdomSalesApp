@@ -18,12 +18,11 @@ import { fetchMaterialRequestList } from '../../../utility/ApiHelpers/MaterialRe
 import { BlackColor, primaryColor } from '../../../utility/colors';
 import FabButton from '../../CommonComponents/FabButton';
 import HeaderComponent from '../../CommonComponents/Header';
-import LoaderComponent from '../../CommonComponents/LoaderComponent';
 import OfflineNotice from '../../CommonComponents/OfflineNotice';
-import ButtonWithLoader from '../../CommonComponents/ButtonLoader';
 import MaterialRequestTab from './Components/MaterialRequestTab';
 import AppTextInput from '../../CommonComponents/AppTextInput';
-import LoadError from '../../CommonComponents/LoadError';
+import ListStateView from '../../CommonComponents/ListStateView';
+import ListFooter from '../../CommonComponents/ListFooter';
 
 const SEARCH_BY_OPTIONS = ['MRNO', 'Division', 'Dept'];
 
@@ -45,7 +44,7 @@ const MaterialRequestList = props => {
 
   const [refreshing, setRefreshing] = useState(false);
 
-  const { list, loading, footerLoading, noMorePages, error, retry, search, loadMore, refresh, sync } =
+  const { list, loading, footerLoading, loadMoreFailed, retryMore, error, retry, search, loadMore, refresh, sync } =
     usePaginatedList({
       fetchPage: (filters, page) =>
         fetchMaterialRequestList(tokenRef.current, filters, page),
@@ -120,17 +119,6 @@ const MaterialRequestList = props => {
       readOnly: !item?.is_editable,
     });
   };
-
-  const RenderFooter = () =>
-    list?.length > 0 && !noMorePages ? (
-      <View style={styles.footer}>
-        <ButtonWithLoader
-          onPress={loadMore}
-          title="Load More"
-          loading={footerLoading}
-        />
-      </View>
-    ) : null;
 
   return (
     <View style={styles.container}>
@@ -254,15 +242,36 @@ const MaterialRequestList = props => {
       />
 
       {loading && list.length === 0 ? (
-        <LoaderComponent />
-      ) : list?.length > 0 ? (
+        <ListStateView state="loading" />
+      ) : (
         <FlatList
           data={list}
           keyExtractor={(_, index) => index + ''}
           renderItem={({ item }) => (
             <MaterialRequestTab item={item} onPress={openItem} />
           )}
-          ListFooterComponent={RenderFooter}
+          contentContainerStyle={styles.grow}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.4}
+          windowSize={7}
+          ListFooterComponent={
+            <ListFooter
+              loading={footerLoading}
+              failed={loadMoreFailed}
+              onRetry={retryMore}
+            />
+          }
+          ListEmptyComponent={
+            <ListStateView
+              state={error ? 'error' : 'empty'}
+              message={
+                error
+                  ? 'Unable to load Material Requests.'
+                  : 'No Material Requests found.'
+              }
+              onRetry={retry}
+            />
+          }
           removeClippedSubviews={true}
           extraData={list}
           refreshing={refreshing}
@@ -272,18 +281,13 @@ const MaterialRequestList = props => {
             setRefreshing(false);
           }}
         />
-      ) : error ? (
-        <LoadError onRetry={retry} />
-      ) : (
-        <View style={styles.emptyContainer}>
-          <Text>No Material Requests found.</Text>
-        </View>
       )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  grow: { flexGrow: 1 },
   container: { flex: 1 },
   dateRow: {
     flexDirection: 'row',
@@ -363,8 +367,6 @@ const styles = StyleSheet.create({
   },
   dropdownItemText: { fontSize: 14, color: BlackColor },
   dropdownItemTextActive: { color: 'white' },
-  footer: { padding: 10, alignItems: 'center' },
-  emptyContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
 });
 
 export default MaterialRequestList;

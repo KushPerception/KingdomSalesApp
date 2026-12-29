@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import useInternetStatus from '../../../hooks/useInternetStatus';
 import React, { useEffect, useState, useRef } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   Image,
@@ -20,20 +19,21 @@ import {
 } from '../../../utility/ApiHelpers/StagingApis';
 import { W, fonts } from '../../../utility/GlobalStyles';
 import {
-  PurpleColor,
   lightGreyTextColor,
   primaryColor,
   whiteColor,
 } from '../../../utility/colors';
 import Strings from '../../../utility/strings';
 import HeaderComponent from '../../CommonComponents/Header';
-import LoaderComponent from '../../CommonComponents/LoaderComponent';
 import OfflineNotice from '../../CommonComponents/OfflineNotice';
 import HomeListCard from './HomeListCard';
 import DeviceInfo from 'react-native-device-info';
 import fetchPages from '../../../utility/fetchPages';
 import sameData from '../../../utility/sameData';
-import LoadError from '../../CommonComponents/LoadError';
+import ListStateView from '../../CommonComponents/ListStateView';
+import ListFooter from '../../CommonComponents/ListFooter';
+import useRetryOnReconnect from '../../../hooks/useRetryOnReconnect';
+import { appendNew, showRefreshFailed } from '../../../utility/listHelpers';
 
 const Home = props => {
   //Props
@@ -42,6 +42,7 @@ const Home = props => {
   const [AllOrderList, setAllOrderList] = useState([]);
   const [loading, setloading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
   const [UserToken, setUserToken] = useState('');
   const [AccessInvoices, setAccessInvoices] = useState('');
   const [VersionBuild, setVersionBuild] = useState(0.0);
@@ -139,7 +140,7 @@ const Home = props => {
       setAllOrderList(response?.data);
     } else {
       setNextPageUrl(response?.pagination?.next_page_url);
-      const NewOrderListList = [...AllOrderList, ...response.data];
+      const NewOrderListList = appendNew(AllOrderList, response.data);
       setAllOrderList(NewOrderListList);
     }
   };
@@ -152,6 +153,7 @@ const Home = props => {
   const GetAllOrdersList = async (UserToken, Page) => {
     isFetching.current = true;
     setLoadFailed(false);
+    setLoadMoreFailed(false);
     generation.current += 1;
     // a newer request (such as pull to refresh) makes this one stale
     const requestId = generation.current;
@@ -172,9 +174,26 @@ const Home = props => {
       OrderObject,
       ifCurrent(OrderListCallback),
       ifCurrent(trackLoading),
-      ifCurrent(() => setLoadFailed(true)),
+      ifCurrent(() => onListFailed(Page)),
     );
   };
+
+  // rows already on screen stay whichever request failed
+  const onListFailed = requested => {
+    if (requested > 1) {
+      setLoadMoreFailed(true);
+      return;
+    }
+    setLoadFailed(true);
+    if (pagesShown.current) {
+      showRefreshFailed();
+      // carry on from the pages still shown
+      setPage(pagesShown.current + 1);
+    }
+  };
+
+  const retryMore = () => GetAllOrdersList(UserToken, Page);
+  useRetryOnReconnect(loadMoreFailed, retryMore);
 
   // a failed first load leaves Page at 1, where setPage(1) would do nothing
   const reloadFirstPage = () => (Page === 1 ? getData() : setPage(1));
@@ -231,7 +250,7 @@ const Home = props => {
 
   const OnReachEnd = async () => {
     // a first page that failed is retried by pull to refresh, not by scrolling
-    if (isFetching.current || !pagesShown.current) {
+    if (isFetching.current || !pagesShown.current || loadMoreFailed) {
       return;
     }
     loadingMore.current = true;
@@ -255,36 +274,21 @@ const Home = props => {
     );
   };
 
-  const RenderOrderListEmpty = ({ item, index }) => {
-    if (loadFailed) {
-      return <LoadError onRetry={reloadFirstPage} />;
-    }
-    return (
-      <View
-        style={{
-          marginTop: '40%',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}
-      >
-        <Text>No Data Found!</Text>
-      </View>
-    );
-  };
+  const RenderOrderListEmpty = () => (
+    <ListStateView
+      state={loadFailed ? 'error' : 'empty'}
+      message={loadFailed ? 'Unable to load orders.' : 'No Data Found!'}
+      onRetry={reloadFirstPage}
+    />
+  );
 
   const RenderFootorComponent = () => {
     return (
-      <View style={styles.footer}>
-        {NextPageUrl === null ? (
-          false
-        ) : (
-          <ActivityIndicator
-            animating={loading}
-            size={25}
-            color={PurpleColor}
-          />
-        )}
-      </View>
+      <ListFooter
+        loading={loading && loadingMore.current}
+        failed={loadMoreFailed}
+        onRetry={retryMore}
+      />
     );
   };
 
@@ -300,7 +304,7 @@ const Home = props => {
         setIsConnected={setInternetStatus}
       />
       {loading && !AllOrderList?.length ? (
-        <LoaderComponent />
+        <ListStateView state="loading" />
       ) : (
         <View style={styles.container}>
           <View style={[styles.container, { marginBottom: 20, marginTop: 5 }]}>
@@ -315,7 +319,9 @@ const Home = props => {
               }
               ListFooterComponent={RenderFootorComponent}
               onEndReached={() => (NextPageUrl === null ? false : OnReachEnd())}
-              onEndReachedThreshold={1}
+              onEndReachedThreshold={0.4}
+              contentContainerStyle={{ flexGrow: 1 }}
+              windowSize={7}
               removeClippedSubviews={true}
               extraData={AllOrderList}
               ListEmptyComponent={RenderOrderListEmpty}
@@ -418,12 +424,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
     fontSize: 12,
     fontFamily: fonts.Lato_Regular,
-  },
-  footer: {
-    padding: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
   },
 });
 export default Home;

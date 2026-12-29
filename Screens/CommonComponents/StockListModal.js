@@ -1,7 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   Image,
   StyleSheet,
@@ -14,19 +13,19 @@ import { GetStocksByDivision } from "../../utility/ApiHelpers/StagingApis";
 import { W, fonts } from "../../utility/GlobalStyles";
 import {
   BlackColor,
-  PurpleColor,
   darkGreyTextColor,
   lightGreyColor,
   lightGreyTextInputColor,
   whiteColor,
 } from "../../utility/colors";
 import { formatPrice } from "../../utility/helpers";
-import ListEmptyComponent from "../CommonComponents/ListEmptyComponent";
 import ListSeparator from "../CommonComponents/ListSeparator";
-import LoaderComponent from "../CommonComponents/LoaderComponent";
 import useDebouncedCallback from "../../hooks/useDebouncedCallback";
 import AppTextInput from './AppTextInput';
-import LoadError from './LoadError';
+import ListStateView from './ListStateView';
+import ListFooter from './ListFooter';
+import useRetryOnReconnect from '../../hooks/useRetryOnReconnect';
+import { appendNew, showRefreshFailed } from '../../utility/listHelpers';
 
 const StockListModal = (props) => {
   // Props
@@ -47,6 +46,8 @@ const StockListModal = (props) => {
   const [Page, setPage] = useState(1);
   const [NextPageUrl, setNextPageUrl] = useState("");
   const [loadFailed, setLoadFailed] = useState(false);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [SearchList, setSearchList] = useState(false);
   const inputRef = useRef();
   // only the latest request may update the screen
@@ -80,17 +81,17 @@ const StockListModal = (props) => {
     }
   };
 
-  const StockListCallback = (response, SearchList) => {
+  const StockListCallback = (response, SearchList, requested) => {
     console.log("SearchList=========", SearchList);
     if (SearchList === true) {
       setNextPageUrl(response?.pagination?.next_page_url);
       setStockList(response?.data);
-    } else if (Page === 1) {
+    } else if (requested === 1) {
       setNextPageUrl(response?.pagination?.next_page_url);
       setStockList(response?.data);
     } else {
       setNextPageUrl(response?.pagination?.next_page_url);
-      const NewStockList = [...StockList, ...response.data];
+      const NewStockList = appendNew(StockList, response.data);
       setStockList(NewStockList);
     }
   };
@@ -100,23 +101,35 @@ const StockListModal = (props) => {
     Division,
     StockName,
     Page,
-    SearchList
+    SearchList,
+    pulled
   ) => {
     const id = ++latest.current;
+    setRefreshing(!!pulled);
     isFetching.current = true;
     setLoadFailed(false);
+    setLoadMoreFailed(false);
     const onFailure = () => {
       if (id === latest.current) {
+        // a failed pull to refresh keeps the rows
+        if (pulled) {
+          showRefreshFailed();
+          setLoadFailed(!StockList.length);
+          return;
+        }
         // old results must not pass for the answer to a failed search
         if (SearchList === true) {
           setStockList([]);
+        } else if (Page > 1) {
+          setLoadMoreFailed(true);
+          return;
         }
         setLoadFailed(true);
       }
     };
     const onResponse = (response, searched) => {
       if (id === latest.current) {
-        StockListCallback(response, searched);
+        StockListCallback(response, searched, Page);
         if (searched !== true) {
           setPage(Page + 1);
         }
@@ -129,6 +142,7 @@ const StockListModal = (props) => {
       if (!value) {
         isFetching.current = false;
         hasLoaded.current = true;
+        setRefreshing(false);
       }
       setloading(value);
     };
@@ -202,7 +216,12 @@ const StockListModal = (props) => {
   const OnReachEnd = async (Division, SearchList) => {
     // search results come in one page
     // nothing to add to until a first page has arrived
-    if (SearchList === true || isFetching.current || !NextPageUrl) {
+    if (
+      SearchList === true ||
+      isFetching.current ||
+      loadMoreFailed ||
+      !NextPageUrl
+    ) {
       return;
     }
     setloading(true);
@@ -214,19 +233,24 @@ const StockListModal = (props) => {
     return <ListSeparator />;
   };
 
+  // page 1 of what is on screen: the search, or the whole list
+  const onRefresh = () =>
+    GetStockListing(UserToken, Division, StockName, 1, SearchList, true);
+
+  useRetryOnReconnect(
+    (loadFailed && !StockList.length) || loadMoreFailed,
+    retryStocks
+  );
+
   const RenderFootorComponent = () => {
     return (
-      <View style={styles.footer}>
-        {NextPageUrl === null || SearchList === true ? (
-          false
-        ) : (
-          <ActivityIndicator
-            animating={loading}
-            size={25}
-            color={PurpleColor}
-          />
-        )}
-      </View>
+      <ListFooter
+        loading={
+          loading && !refreshing && StockList.length > 0 && SearchList !== true
+        }
+        failed={loadMoreFailed}
+        onRetry={retryStocks}
+      />
     );
   };
 
@@ -255,7 +279,7 @@ const StockListModal = (props) => {
   return (
     <View style={styles.ModalContainer}>
       {loading && !hasLoaded.current ? (
-        <LoaderComponent />
+        <ListStateView state="loading" />
       ) : (
         <View style={{ flex: 1 }}>
           <View style={styles.HeaderRowTitleClose}>
@@ -304,16 +328,24 @@ const StockListModal = (props) => {
               onEndReached={() =>
                 NextPageUrl === null ? false : OnReachEnd(Division, SearchList)
               }
-              onEndReachedThreshold={0}
+              onEndReachedThreshold={0.4}
               removeClippedSubviews={true}
               ItemSeparatorComponent={renderSeparator}
               ListEmptyComponent={
-                loadFailed ? (
-                  <LoadError onRetry={retryStocks} />
-                ) : (
-                  <ListEmptyComponent EmptyTitle="No Stock Found" />
-                )
+                <ListStateView
+                  state={
+                    loadFailed ? "error" : loading ? "loading" : "empty"
+                  }
+                  message={
+                    loadFailed ? "Unable to load stock items." : "No Stock Found"
+                  }
+                  onRetry={retryStocks}
+                />
               }
+              contentContainerStyle={{ flexGrow: 1 }}
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              windowSize={7}
               renderItem={RenderCustomerData}
             />
           </View>
@@ -392,12 +424,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 10,
     marginBottom: 10,
-  },
-  footer: {
-    padding: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    flexDirection: "row",
   },
 });
 

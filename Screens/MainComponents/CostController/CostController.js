@@ -1,28 +1,25 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useCallback, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import usePaginatedList from '../../../hooks/usePaginatedList';
 import { fetchLandingCostList } from '../../../utility/ApiHelpers/LandingCostApi';
-import { lightGreyTextColor, primaryColor } from '../../../utility/colors';
-import { fonts } from '../../../utility/GlobalStyles';
 import FabButton from '../../CommonComponents/FabButton';
 import HeaderComponent from '../../CommonComponents/Header';
 import LandingCostCard from './LandingCostCard';
-import LoadError from '../../CommonComponents/LoadError';
+import ListStateView from '../../CommonComponents/ListStateView';
+import ListFooter from '../../CommonComponents/ListFooter';
 
 const CostController = props => {
   const tokenRef = useRef(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  const { list, loading, footerLoading, error, retry, loadMore, refresh, sync } = usePaginatedList({
+  const { list, loading, footerLoading, error, retry, loadMoreFailed, retryMore, loadMore, refresh, sync } = usePaginatedList({
     fetchPage: (filters, page) =>
       fetchLandingCostList(tokenRef.current, filters, page),
   });
@@ -58,11 +55,7 @@ const CostController = props => {
         onPressRight2={handleLogout}
       />
       {loading && list.length === 0 ? (
-        <ActivityIndicator
-          style={styles.loader}
-          size="large"
-          color={primaryColor}
-        />
+        <ListStateView state="loading" />
       ) : (
         <FlatList
           data={list}
@@ -77,7 +70,7 @@ const CostController = props => {
               }
             />
           )}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, styles.grow]}
           onEndReached={loadMore}
           onEndReachedThreshold={0.4}
           refreshing={refreshing}
@@ -87,24 +80,18 @@ const CostController = props => {
             setRefreshing(false);
           }}
           ListFooterComponent={
-            footerLoading ? (
-              <ActivityIndicator
-                size="small"
-                color={primaryColor}
-                style={styles.footer}
-              />
-            ) : null
+            <ListFooter
+              loading={footerLoading}
+              failed={loadMoreFailed}
+              onRetry={retryMore}
+            />
           }
           ListEmptyComponent={
-            error ? (
-              <LoadError onRetry={retry} />
-            ) : (
-              <View style={styles.empty}>
-                <Text style={styles.emptyText}>
-                  No landing cost records found.
-                </Text>
-              </View>
-            )
+            <ListStateView
+              state={error ? 'error' : 'empty'}
+              message={error ? 'Unable to load landing cost records.' : 'No landing cost records found.'}
+              onRetry={retry}
+            />
           }
         />
       )}
@@ -117,12 +104,9 @@ const CostController = props => {
 };
 
 const styles = StyleSheet.create({
+  grow: { flexGrow: 1 },
   container: { flex: 1, backgroundColor: '#f5f5f5', position: 'relative' },
-  loader: { flex: 1, justifyContent: 'center' },
   listContent: { padding: 12 },
-  footer: { marginVertical: 12 },
-  empty: { flex: 1, alignItems: 'center', marginTop: 40 },
-  emptyText: { color: lightGreyTextColor, fontFamily: fonts.Lato_Regular },
 });
 
 export default CostController;

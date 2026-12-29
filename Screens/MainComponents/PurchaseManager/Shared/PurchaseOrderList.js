@@ -3,10 +3,8 @@ import moment from 'moment';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import {
   Alert,
-  ActivityIndicator,
   FlatList,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import usePaginatedList from '../../../../hooks/usePaginatedList';
@@ -16,13 +14,12 @@ import {
   rejectPurchaseOrder,
 } from '../../../../utility/ApiHelpers/PurchaseOrderApi';
 import { mainUrl } from '../../../../utility/ApiHelpers/StagingApis';
-import { lightGreyTextColor, primaryColor } from '../../../../utility/colors';
-import { fonts } from '../../../../utility/GlobalStyles';
 import ApproveModal from '../../../CommonComponents/ApproveModal';
 import BottomSheetModal from '../../../CommonComponents/BottomSheetModal';
 import FilterBar from '../../../CommonComponents/FilterBar';
 import PurchaseOrderTab from './PurchaseOrderTab';
-import LoadError from '../../../CommonComponents/LoadError';
+import ListStateView from '../../../CommonComponents/ListStateView';
+import ListFooter from '../../../CommonComponents/ListFooter';
 
 const SEARCH_BY_OPTIONS = ['PONO', 'Department', 'Supplier'];
 const STATUS_OPTIONS = ['Pending', 'Approved', 'Rejected'];
@@ -59,7 +56,7 @@ const PurchaseOrderList = ({ navigation, active = true }) => {
   const [poActionRemarks, setPOActionRemarks] = useState('');
   const [poActioning, setPOActioning] = useState(false);
 
-  const { list, loading, footerLoading, error, retry, search, loadMore, refresh, sync } = usePaginatedList({
+  const { list, loading, footerLoading, error, retry, loadMoreFailed, retryMore, search, loadMore, refresh, sync } = usePaginatedList({
     fetchPage: (filters, page) =>
       fetchPurchaseOrderList(tokenRef.current, filters, page),
   });
@@ -291,17 +288,13 @@ const PurchaseOrderList = ({ navigation, active = true }) => {
         onClear={handleClear}
       />
       {loading && list.length === 0 ? (
-        <ActivityIndicator
-          style={styles.loader}
-          size="large"
-          color={primaryColor}
-        />
+        <ListStateView state="loading" />
       ) : (
         <FlatList
           data={list}
           keyExtractor={(_, i) => i.toString()}
           renderItem={renderOrder}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={[styles.listContent, styles.grow]}
           // a hidden tab has no height, which must not count as reaching the end
           onEndReached={active ? loadMore : undefined}
           onEndReachedThreshold={0.4}
@@ -312,22 +305,18 @@ const PurchaseOrderList = ({ navigation, active = true }) => {
             setRefreshing(false);
           }}
           ListFooterComponent={
-            footerLoading ? (
-              <ActivityIndicator
-                style={styles.footerLoader}
-                size="small"
-                color={primaryColor}
-              />
-            ) : null
+            <ListFooter
+              loading={footerLoading}
+              failed={loadMoreFailed}
+              onRetry={retryMore}
+            />
           }
           ListEmptyComponent={
-            error ? (
-              <LoadError onRetry={retry} />
-            ) : (
-              <View style={styles.empty}>
-                <Text style={styles.emptyText}>No data found.</Text>
-              </View>
-            )
+            <ListStateView
+              state={error ? 'error' : 'empty'}
+              message={error ? 'Unable to load purchase orders.' : 'No data found.'}
+              onRetry={retry}
+            />
           }
         />
       )}
@@ -336,12 +325,9 @@ const PurchaseOrderList = ({ navigation, active = true }) => {
 };
 
 const styles = StyleSheet.create({
+  grow: { flexGrow: 1 },
   container: { flex: 1, backgroundColor: '#f5f5f5' },
-  loader: { flex: 1, justifyContent: 'center' },
   listContent: { padding: 12 },
-  footerLoader: { paddingVertical: 16 },
-  empty: { flex: 1, alignItems: 'center', marginTop: 40 },
-  emptyText: { color: lightGreyTextColor, fontFamily: fonts.Lato_Regular },
 });
 
 export default PurchaseOrderList;

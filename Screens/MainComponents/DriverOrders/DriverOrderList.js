@@ -5,10 +5,9 @@ import {
   StyleSheet,
   FlatList,
   RefreshControl,
-  ActivityIndicator, DeviceEventEmitter
+  DeviceEventEmitter
 } from "react-native";
-import { PurpleColor, primaryColor, whiteColor } from "../../../utility/colors";
-import LoaderComponent from "../../CommonComponents/LoaderComponent";
+import { primaryColor, whiteColor } from "../../../utility/colors";
 import DriverOrderListCard from "./DriverOrderListCard";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { GetDriverOrdersPagination } from "../../../utility/ApiHelpers/StagingApis";
@@ -22,7 +21,9 @@ import moment from "moment";
 import { useFocusEffect } from "@react-navigation/native";
 import fetchPages from '../../../utility/fetchPages';
 import sameData from '../../../utility/sameData';
-import LoadError from '../../CommonComponents/LoadError';
+import ListStateView from '../../CommonComponents/ListStateView';
+import ListFooter from '../../CommonComponents/ListFooter';
+import { appendNew, showRefreshFailed } from '../../../utility/listHelpers';
 
 /* driver order list */
 const DriverOrderList = (props) => {
@@ -30,6 +31,7 @@ const DriverOrderList = (props) => {
   const [AllOrderList, setAllOrderList] = useState([]);
   const [loading, setloading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
 
   const [UserToken, setUserToken] = useState("");
   const [Page, setPage] = useState(1);
@@ -71,6 +73,9 @@ const DriverOrderList = (props) => {
         wasOffline.current = false;
       } else {
         wasOffline.current = true;
+        // the rows are now the cache, so there is no server page to add to
+        pagesShown.current = 0;
+        setLoadMoreFailed(false);
         // plain copies: the cache is rewritten while these are still on screen
         var orderList = Array.from(getTodayDriverOrdersList(), (order) => order.toJSON());
         setAllOrderList(orderList);
@@ -106,9 +111,12 @@ const DriverOrderList = (props) => {
       console.log("if end time", moment().format("HH:mm:ss"));
     } else {
       setNextPageUrl(response?.pagination?.next_page_url);
-      const NewOrderListList = [...AllOrderList, ...response.data];
+      const NewOrderListList = appendNew(AllOrderList, response.data);
       setAllOrderList(NewOrderListList);
-      appendTodayDriverOrders(response.data, AllOrderList.length);
+      appendTodayDriverOrders(
+        NewOrderListList.slice(AllOrderList.length),
+        AllOrderList.length,
+      );
       setOrderCount(response?.pagination?.total);
       setSyncOrderCount(getTodayDriverOrdersList()?.length);
       console.log("else start time", moment().format("HH:mm:ss"));
@@ -118,6 +126,7 @@ const DriverOrderList = (props) => {
   const GetAllOrdersList = async (UserToken, Page) => {
     isFetching.current = true;
     setLoadFailed(false);
+    setLoadMoreFailed(false);
     generation.current += 1;
     // a newer request (such as pull to refresh) makes this one stale
     const requestId = generation.current;
@@ -139,9 +148,25 @@ const DriverOrderList = (props) => {
       ifCurrent(OrderListCallback),
       ifCurrent(trackLoading),
       "today",
-      ifCurrent(() => setLoadFailed(true))
+      ifCurrent(() => onListFailed(Page))
     );
   };
+
+  // rows already on screen stay whichever request failed
+  const onListFailed = requested => {
+    if (requested > 1) {
+      setLoadMoreFailed(true);
+      return;
+    }
+    setLoadFailed(true);
+    if (pagesShown.current) {
+      showRefreshFailed();
+      // carry on from the pages still shown
+      setPage(pagesShown.current + 1);
+    }
+  };
+
+  const retryMore = () => GetAllOrdersList(UserToken, Page);
 
   // a failed first load leaves Page at 1, where setPage(1) would do nothing
   const reloadFirstPage = () => (Page === 1 ? getData() : setPage(1));
@@ -211,7 +236,7 @@ const DriverOrderList = (props) => {
   const OnReachEnd = async () => {
     // a first page that failed is retried by pull to refresh, not by scrolling.
     // Without this a weak connection keeps requesting it, spinner and all
-    if (isFetching.current || !pagesShown.current) {
+    if (isFetching.current || !pagesShown.current || loadMoreFailed) {
       return;
     }
     loadingMore.current = true;
@@ -235,33 +260,27 @@ const DriverOrderList = (props) => {
     }
   };
 
-  const RenderOrderListEmpty = ({ item, index }) => {
-    if (loadFailed && InternetStatus) {
-      return <LoadError onRetry={reloadFirstPage} />;
-    }
+  const RenderOrderListEmpty = () => {
+    // offline with nothing cached counts as a failed load
+    const failed = loadFailed || !InternetStatus;
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <Text>No Data Found!</Text>
-      </View>
+      <ListStateView
+        state={failed ? 'error' : 'empty'}
+        message={failed ? 'Unable to load orders.' : 'No Data Found!'}
+        onRetry={reloadFirstPage}
+      />
     );
   };
 
   const RenderFootorComponent = () => {
     return (
-      <View style={styles.footer}>
-        {!InternetStatus || NextPageUrl === null ? (
-          false
-        ) : (
-          <ActivityIndicator
-            animating={loading}
-            size={25}
-            color={PurpleColor}
-          />
-        )}
-      </View>
+      <ListFooter
+        loading={loading && loadingMore.current}
+        failed={loadMoreFailed}
+        onRetry={retryMore}
+      />
     );
   };
-
   // read from the offline database once per draw, and only when it is shown
   const showSynced = InternetStatus && orderCount !== "";
   const cachedCount = showSynced ? 0 : getTodayDriverOrdersList()?.length;
@@ -270,7 +289,7 @@ const DriverOrderList = (props) => {
     <React.Fragment>
       <View style={styles.container}>
         {loading && !AllOrderList?.length ? (
-          <LoaderComponent />
+          <ListStateView state="loading" />
         ) : (
           <View style={styles.container}>
             <View
@@ -299,7 +318,9 @@ const DriverOrderList = (props) => {
                 onEndReached={() =>
                   NextPageUrl === null ? false : OnReachEnd()
                 }
-                onEndReachedThreshold={1}
+                onEndReachedThreshold={0.4}
+                contentContainerStyle={{ flexGrow: 1 }}
+                windowSize={7}
                 removeClippedSubviews={true}
                 ListEmptyComponent={RenderOrderListEmpty}
                 renderItem={RenderOrderData}
@@ -315,12 +336,6 @@ const DriverOrderList = (props) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  footer: {
-    padding: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    flexDirection: "row",
   },
   textContainer: {
     paddingHorizontal: 12,

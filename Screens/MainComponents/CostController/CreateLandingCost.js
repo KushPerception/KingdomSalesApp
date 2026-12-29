@@ -20,6 +20,8 @@ import {BlackColor, primaryColor} from '../../../utility/colors';
 import HeaderComponent from '../../CommonComponents/Header';
 import LoaderComponent from '../../CommonComponents/LoaderComponent';
 import LoadError from '../../CommonComponents/LoadError';
+import ListStateView from '../../CommonComponents/ListStateView';
+import { showRefreshFailed } from '../../../utility/listHelpers';
 import AppTextInput from '../../CommonComponents/AppTextInput';
 
 // ─── Calendar Icon ───────────────────────────────────────────────────────────
@@ -194,11 +196,14 @@ const CreateLandingCost = props => {
     console.log('[CreateLandingCost] fetchCategories: count =', list.length);
   };
 
-  const fetchPOs = async (t, supCode) => {
+  // pulled: a pull to refresh, where the options stay on screen
+  const fetchPOs = async (t, supCode, pulled) => {
     console.log('[CreateLandingCost] fetchPOs: supCode =', supCode);
-    setPoLoading(true);
+    if (!pulled) {
+      setPoLoading(true);
+      setPoList([]);
+    }
     setPoFailed(false);
-    setPoList([]);
     try {
       const url = `${mainUrl}api/landing-cost/purchase-orders?supcode=${encodeURIComponent(supCode)}`;
       console.log('[CreateLandingCost] fetchPOs: url =', url);
@@ -216,6 +221,9 @@ const CreateLandingCost = props => {
     } catch (e) {
       console.error('[CreateLandingCost] fetchPOs ERROR:', e?.message);
       setPoFailed(true);
+      if (pulled) {
+        showRefreshFailed();
+      }
     } finally {
       setPoLoading(false);
     }
@@ -381,6 +389,19 @@ const CreateLandingCost = props => {
     }
   };
 
+  const [refreshing, setRefreshing] = useState(false);
+
+  const refreshOptions = async () => {
+    setRefreshing(true);
+    if (activeModal === 'po') {
+      await fetchPOs(token, supplierCode, true);
+    } else {
+      // the options already listed stay if this fails
+      await fetchCategories(token).catch(showRefreshFailed);
+    }
+    setRefreshing(false);
+  };
+
   // ── modal renderer (same pattern as MR1) ──
   const renderModal = (items, selectedVal, onSelect, keyExtractor) => (
     <Modal
@@ -393,22 +414,29 @@ const CreateLandingCost = props => {
           <FlatList
             data={items}
             keyExtractor={(item, idx) => String(keyExtractor(item)) + idx}
+            refreshing={refreshing}
+            onRefresh={refreshOptions}
             ListEmptyComponent={
-              (activeModal === 'po' ? poLoading : categoriesLoading) ? (
-                <ActivityIndicator color={primaryColor} />
-              ) : (activeModal === 'po' ? poFailed : categoriesFailed) ? (
-                <LoadError
-                  inline
-                  onRetry={() =>
-                    activeModal === 'po'
-                      ? fetchPOs(token, supplierCode)
-                      : // the dropdown shows the failure, so no alert here
-                        fetchCategories(token).catch(() => {})
-                  }
-                />
-              ) : (
-                <Text style={styles.emptyModal}>No options available.</Text>
-              )
+              <ListStateView
+                state={
+                  (activeModal === 'po' ? poLoading : categoriesLoading)
+                    ? 'loading'
+                    : (activeModal === 'po' ? poFailed : categoriesFailed)
+                    ? 'error'
+                    : 'empty'
+                }
+                message={
+                  (activeModal === 'po' ? poFailed : categoriesFailed)
+                    ? 'Unable to load options.'
+                    : 'No options available.'
+                }
+                onRetry={() =>
+                  activeModal === 'po'
+                    ? fetchPOs(token, supplierCode)
+                    : // the dropdown shows the failure, so no alert here
+                      fetchCategories(token).catch(() => {})
+                }
+              />
             }
             renderItem={({item}) => {
               const label = keyExtractor(item);
@@ -728,7 +756,6 @@ const styles = StyleSheet.create({
   menuItemActive: {backgroundColor: primaryColor},
   menuItemText: {fontSize: 14, color: BlackColor},
   menuItemTextActive: {color: 'white'},
-  emptyModal: {padding: 16, textAlign: 'center', color: 'gray'},
 });
 
 export default CreateLandingCost;

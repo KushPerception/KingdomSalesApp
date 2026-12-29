@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, {useEffect, useRef, useState} from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Image,
   StyleSheet,
@@ -16,15 +15,17 @@ import {BlackColor, darkGreyTextColor, lightGreyTextColor, primaryColor, whiteCo
 import {fonts} from '../../../utility/GlobalStyles';
 import HeaderComponent from '../../CommonComponents/Header';
 import AppTextInput from '../../CommonComponents/AppTextInput';
-import LoadError from '../../CommonComponents/LoadError';
+import ListStateView from '../../CommonComponents/ListStateView';
+import ListFooter from '../../CommonComponents/ListFooter';
 
 const SupplierPickerScreen = props => {
   const {onSelect} = props.route?.params ?? {};
   const tokenRef = useRef(null);
 
   const [search, setSearch] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
 
-  const {list, loading, footerLoading, error, retry, search: runSearch, loadMore} = usePaginatedList({
+  const {list, loading, footerLoading, error, retry, loadMoreFailed, retryMore, search: runSearch, loadMore, refreshApplied} = usePaginatedList({
     fetchPage: (keyword, page) => fetchSupplierList(tokenRef.current, keyword, page),
   });
 
@@ -67,12 +68,13 @@ const SupplierPickerScreen = props => {
         </TouchableOpacity>
       </View>
 
-      {loading ? (
-        <ActivityIndicator style={styles.loader} size="large" color={primaryColor} />
+      {loading && !list.length ? (
+        <ListStateView state="loading" />
       ) : (
         <FlatList
           keyboardShouldPersistTaps="handled"
           data={list}
+          contentContainerStyle={styles.grow}
           keyExtractor={(_, i) => i.toString()}
           renderItem={({item}) => (
             <TouchableOpacity style={styles.item} onPress={() => handleSelect(item)}>
@@ -80,21 +82,27 @@ const SupplierPickerScreen = props => {
               <Text style={styles.itemName}>{item.Name}</Text>
             </TouchableOpacity>
           )}
+          refreshing={refreshing}
+          onRefresh={async () => {
+            setRefreshing(true);
+            await refreshApplied();
+            setRefreshing(false);
+          }}
           onEndReached={loadMore}
           onEndReachedThreshold={0.4}
           ListFooterComponent={
-            footerLoading
-              ? <ActivityIndicator size="small" color={primaryColor} style={styles.footer} />
-              : null
+            <ListFooter
+              loading={footerLoading}
+              failed={loadMoreFailed}
+              onRetry={retryMore}
+            />
           }
           ListEmptyComponent={
-            error ? (
-              <LoadError onRetry={retry} />
-            ) : (
-              <View style={styles.empty}>
-                <Text style={styles.emptyText}>No suppliers found.</Text>
-              </View>
-            )
+            <ListStateView
+              state={error ? 'error' : 'empty'}
+              message={error ? 'Unable to load suppliers.' : 'No suppliers found.'}
+              onRetry={retry}
+            />
           }
         />
       )}
@@ -103,8 +111,8 @@ const SupplierPickerScreen = props => {
 };
 
 const styles = StyleSheet.create({
+  grow: { flexGrow: 1 },
   container: {flex: 1, backgroundColor: '#f5f5f5'},
-  loader: {flex: 1, justifyContent: 'center'},
 
   // same pattern as MaterialRequestList
   searchRow: {
@@ -144,9 +152,6 @@ const styles = StyleSheet.create({
   },
   itemCode: {fontSize: 12, fontFamily: fonts.Lato_Bold, color: primaryColor},
   itemName: {fontSize: 14, fontFamily: fonts.Lato_Regular, color: darkGreyTextColor, marginTop: 2},
-  footer: {marginVertical: 12},
-  empty: {flex: 1, alignItems: 'center', marginTop: 40},
-  emptyText: {color: lightGreyTextColor, fontFamily: fonts.Lato_Regular},
 });
 
 export default SupplierPickerScreen;

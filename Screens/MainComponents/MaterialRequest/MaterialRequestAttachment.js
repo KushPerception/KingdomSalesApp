@@ -4,6 +4,7 @@ import { usePreventRemove } from '@react-navigation/native';
 import {
   Alert,
   FlatList,
+  RefreshControl,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -32,7 +33,9 @@ import {
   deleteMaterialRequestAttachment,
 } from '../../../utility/ApiHelpers/MaterialRequestApi';
 import MaterialRequestFileCard from './Components/MaterialRequestFileCard';
-import LoadError from '../../CommonComponents/LoadError';
+import ListStateView from '../../CommonComponents/ListStateView';
+import useRetryOnReconnect from '../../../hooks/useRetryOnReconnect';
+import { showRefreshFailed } from '../../../utility/listHelpers';
 
 const ALLOWED_TYPES = ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'xls'];
 const MAX_SIZE = 10 * 1024 * 1024; // 10MB
@@ -56,6 +59,7 @@ const MaterialRequestAttachment = props => {
   const [loading, setLoading] = useState(false);
   const [fetchingExisting, setFetchingExisting] = useState(false);
   const [existingFailed, setExistingFailed] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [mrSubmitted, setMrSubmitted] = useState(false);
 
   useEffect(() => {
@@ -64,8 +68,10 @@ const MaterialRequestAttachment = props => {
     }
   }, []);
 
-  const fetchExistingAttachments = async () => {
-    setFetchingExisting(true);
+  // pulled: a pull to refresh, which has its own spinner
+  const fetchExistingAttachments = async pulled => {
+    setFetchingExisting(!pulled);
+    setRefreshing(!!pulled);
     setExistingFailed(false);
     try {
       const token = await AsyncStorage.getItem('access_token');
@@ -73,11 +79,19 @@ const MaterialRequestAttachment = props => {
       if (!res?.success) throw new Error('attachments missing');
       setExistingAttachments(res.data ?? []);
     } catch (e) {
-      setExistingFailed(true);
+      if (pulled) {
+        showRefreshFailed();
+        setExistingFailed(!existingAttachments.length);
+      } else {
+        setExistingFailed(true);
+      }
     } finally {
       setFetchingExisting(false);
+      setRefreshing(false);
     }
   };
+
+  useRetryOnReconnect(existingFailed, () => fetchExistingAttachments());
 
   // Once saved, going back to the form would let the same request be saved
   // again, so the only way out is to the list. Back is ignored while saving
@@ -414,6 +428,15 @@ const MaterialRequestAttachment = props => {
         initialNumToRender={4}
         maxToRenderPerBatch={4}
         windowSize={5}
+        // only a saved request has attachments on the server
+        refreshControl={
+          (isEdit || readOnly) && mrNo ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={() => fetchExistingAttachments(true)}
+            />
+          ) : undefined
+        }
         removeClippedSubviews
         renderItem={({ item: att }) => (
           <AttachmentRow
@@ -434,7 +457,11 @@ const MaterialRequestAttachment = props => {
               />
             )}
             {existingFailed && (
-              <LoadError onRetry={fetchExistingAttachments} />
+              <ListStateView
+                state="error"
+                message="Unable to load attachments."
+                onRetry={() => fetchExistingAttachments()}
+              />
             )}
             {existingAttachments.length > 0 && (
               <Text style={styles.sectionLabel}>Existing Attachments</Text>

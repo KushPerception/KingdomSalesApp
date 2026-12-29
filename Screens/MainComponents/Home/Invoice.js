@@ -3,7 +3,6 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import useInternetStatus from "../../../hooks/useInternetStatus";
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import {
-  ActivityIndicator,
   FlatList,
   Image,
   StyleSheet,
@@ -17,13 +16,14 @@ import {
   getInvoiceList,
 } from "../../../utility/ApiHelpers/StagingApis";
 import { modalBackgroundColor, primaryColor } from "../../../utility/colors";
-import ButtonWithLoader from "../../CommonComponents/ButtonLoader";
 import DropDownComponent from "../../CommonComponents/DropDownComponent";
 import HeaderComponent from "../../CommonComponents/Header";
-import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
 import AppTextInput from '../../CommonComponents/AppTextInput';
-import LoadError from '../../CommonComponents/LoadError';
+import ListStateView from "../../CommonComponents/ListStateView";
+import ListFooter from "../../CommonComponents/ListFooter";
+import useRetryOnReconnect from "../../../hooks/useRetryOnReconnect";
+import { appendNew, showRefreshFailed } from "../../../utility/listHelpers";
 
 // outside the screen and memoised, so typing in the search box does not redraw
 // every row
@@ -82,11 +82,14 @@ const Invoice = (props) => {
   const [keyword, setKeyword] = useState("");
   const [Page, setPage] = useState(1);
   const [footerLoading, setFooterLoading] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
+  const busy = useRef(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const listRequest = useRef(0);
   const applied = useRef(null);
   const [noMorePage, setNoMorePage] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [isDivisionModalVisible, setIsDivisionModalVisible] = useState(false);
 
 
@@ -139,10 +142,16 @@ const Invoice = (props) => {
     keyword,
     invoiceList,
     Page,
-    setLoading
+    setLoading,
+    pulled
   ) => {
     const id = ++listRequest.current;
+    busy.current = true;
     setLoadFailed(false);
+    setLoadMoreFailed(false);
+    if (Page === 1) {
+      setLoading && setLoading(true);
+    }
     applied.current = { division, keyword };
     // a newer request replaces this one, so a late reply must not touch the screen
     const latest = (set) =>
@@ -159,7 +168,12 @@ const Invoice = (props) => {
         division, // Pass the first division as the parameter
         keyword,
         invoiceList,
-        latest(setInvoiceList),
+        // rows already listed are not added again
+        latest(all =>
+          setInvoiceList(
+            appendNew(invoiceList, all.slice(invoiceList.length))
+          )
+        ),
         Page,
         latest(setPage),
         latest(setFooterLoading),
@@ -169,39 +183,56 @@ const Invoice = (props) => {
     } catch (e) {
       // shown only while the list is empty, so rows already there stay
       console.log(e);
+      if (id !== listRequest.current) {
+        return;
+      }
+      if (Page > 1) {
+        setLoadMoreFailed(true);
+        return;
+      }
+      setLoadFailed(true);
+      if (pulled) {
+        showRefreshFailed();
+      }
+    } finally {
       if (id === listRequest.current) {
-        setLoadFailed(true);
+        busy.current = false;
       }
     }
   };
 
   // Load More and Retry stay on what was last searched, not on what has since
   // been typed or picked without searching
-  const searchAgain = (rows, page, showLoader) => {
+  const searchAgain = (rows, page, showLoader = setLoading, pulled) => {
     const last = applied.current;
-    return getInvoices(last.division, last.keyword, rows, page, showLoader);
+    return getInvoices(last.division, last.keyword, rows, page, showLoader, pulled);
   };
 
-  const RenderFootorComponent = () => {
-    return invoiceList?.length > 0 ? (
-      //Footer View with Load More button
-      noMorePage === false ? (
-        <View style={styles.footer}>
-          <ButtonWithLoader
-            onPress={async () => {
-              await searchAgain(invoiceList, Page);
-            }}
-            title={"Load More"}
-            loading={footerLoading}
-          />
-        </View>
-      ) : null
-    ) : (
-      <View style={{ marginVertical: 20 }}>
-        <ActivityIndicator color="black" size="large" />
-      </View>
-    );
+  const retryMore = () => searchAgain(invoiceList, Page);
+
+  const loadMore = () => {
+    // after a failure only Retry or the connection coming back asks again
+    if (
+      busy.current ||
+      noMorePage ||
+      loadMoreFailed ||
+      !invoiceList.length ||
+      refreshing
+    ) {
+      return;
+    }
+    retryMore();
   };
+
+  // without the dropdown list there is nothing to search in yet
+  const reload = () =>
+    divisionList?.length ? searchAgain([], 1) : getData();
+
+  const failedFirst = loadFailed && !invoiceList.length;
+  useRetryOnReconnect(
+    failedFirst || loadMoreFailed,
+    loadMoreFailed ? retryMore : reload
+  );
 
   const renderRow = useCallback(
     ({ item }) => <InvoiceRow item={item} navigation={props.navigation} />,
@@ -302,44 +333,45 @@ const Invoice = (props) => {
           <Image source={searchIcon} style={{ width: 25, height: 25 }} />
         </TouchableOpacity>
       </View>
-      {invoiceList.length > 0 ? (
+      {loading && !invoiceList.length ? (
+        <ListStateView state="loading" />
+      ) : (
         <View style={[styles.container, { marginBottom: 20, marginTop: 5 }]}>
           <FlatList
             data={invoiceList}
             keyExtractor={(item, index) => index + ""}
-            ListFooterComponent={RenderFootorComponent()}
-            onEndReachedThreshold={1}
+            contentContainerStyle={{ flexGrow: 1 }}
+            ListFooterComponent={
+              <ListFooter
+                loading={footerLoading && !refreshing && invoiceList.length > 0}
+                failed={loadMoreFailed}
+                onRetry={retryMore}
+              />
+            }
+            ListEmptyComponent={
+              <ListStateView
+                state={loadFailed ? "error" : "empty"}
+                message={
+                  loadFailed
+                    ? "Unable to load invoices."
+                    : "No Invoice(s) found.."
+                }
+                onRetry={reload}
+              />
+            }
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.4}
+            windowSize={7}
             removeClippedSubviews={true}
             extraData={invoiceList}
             renderItem={renderRow}
+            refreshing={refreshing}
+            onRefresh={async () => {
+              setRefreshing(true);
+              await searchAgain([], 1, setLoading, true);
+              setRefreshing(false);
+            }}
           />
-        </View>
-      ) : loadFailed && loading === false ? (
-        <LoadError
-          onRetry={() =>
-            // without the dropdown list there is nothing to search in yet
-            divisionList?.length ? searchAgain([], 1, setLoading) : getData()
-          }
-        />
-      ) : !invoiceList.length > 0 && loading === false ? (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <Text>{"No Invoice(s) found.."}</Text>
-        </View>
-      ) : (
-        <View
-          style={{
-            flex: 1,
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
-          <LoaderComponent />
         </View>
       )}
     </View>
@@ -351,12 +383,6 @@ export default Invoice;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  footer: {
-    padding: 10,
-    justifyContent: "center",
-    alignItems: "center",
-    flexDirection: "row",
   },
   filterContainer: {
     flexDirection: "row",

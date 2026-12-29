@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Image,
   StyleSheet,
@@ -20,11 +19,12 @@ import {
   whiteColor,
 } from '../../utility/colors';
 import ListSeparator from '../CommonComponents/ListSeparator';
-import LoaderComponent from '../CommonComponents/LoaderComponent';
-import ButtonWithLoader from './ButtonLoader';
 import useDebouncedCallback from "../../hooks/useDebouncedCallback";
 import AppTextInput from './AppTextInput';
-import LoadError from './LoadError';
+import ListStateView from './ListStateView';
+import ListFooter from './ListFooter';
+import useRetryOnReconnect from '../../hooks/useRetryOnReconnect';
+import { appendNew, showRefreshFailed } from '../../utility/listHelpers';
 
 const CustomerListModal = props => {
   let {
@@ -42,6 +42,9 @@ const CustomerListModal = props => {
   const [footerLoading, setFooterLoading] = useState(false);
   const [noMorePage, setNoMorePage] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
+  const busy = useRef(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   // Ref
   const inputRef = useRef();
@@ -80,6 +83,7 @@ const CustomerListModal = props => {
     Page,
     SearchList,
     setLoading,
+    pulled,
   ) => {
     // page 1 starts a new search; later pages belong to the current one
     const id = Page === 1 ? ++latest.current : latest.current;
@@ -88,6 +92,8 @@ const CustomerListModal = props => {
         setter?.(value);
       }
     };
+    busy.current = true;
+    setLoadMoreFailed(false);
     if (Page === 1) {
       setFooterLoading(false);
       setLoadFailed(false);
@@ -101,7 +107,12 @@ const CustomerListModal = props => {
         Page,
         SearchList,
         customerList,
-        ifLatest(setCustomerList),
+        // rows already listed are not added again
+        ifLatest(all =>
+          setCustomerList(
+            appendNew(customerList, all.slice(customerList.length)),
+          ),
+        ),
         ifLatest(setPage),
         ifLatest(setLoading),
         ifLatest(setFooterLoading),
@@ -109,10 +120,22 @@ const CustomerListModal = props => {
       );
     } catch (error) {
       console.error(error);
-      // a failed "load more" keeps the rows, and its button can be tapped again
-      if (Page === 1 && id === latest.current) {
+      if (id !== latest.current) {
+        return;
+      }
+      // a failed "load more" or pull to refresh keeps the rows
+      if (pulled) {
+        showRefreshFailed();
+        setLoadFailed(!customerList.length);
+      } else if (Page === 1) {
         setCustomerList([]);
         setLoadFailed(true);
+      } else {
+        setLoadMoreFailed(true);
+      }
+    } finally {
+      if (id === latest.current) {
+        busy.current = false;
       }
     }
   };
@@ -150,34 +173,29 @@ const CustomerListModal = props => {
     return <ListSeparator />;
   };
 
-  const RenderFootorComponent = () => {
-    return (
-      <View style={styles.footer}>
-        {customerList?.length > 0 ? ( //Footer View with Load More button
-          noMorePage === false ? (
-            <View style={styles.footer}>
-              <ButtonWithLoader
-                onPress={async () => {
-                  await loadCustomerData(
-                    customername,
-                    customerList,
-                    page,
-                    searchList,
-                  );
-                }}
-                title={'Load More'}
-                loading={footerLoading}
-              />
-            </View>
-          ) : null
-        ) : (
-          <View style={{ marginVertical: 20 }}>
-            <ActivityIndicator color="black" size="large" />
-          </View>
-        )}
-      </View>
-    );
+  const retryMore = () =>
+    loadCustomerData(customername, customerList, page, searchList);
+
+  const loadMore = () => {
+    // after a failure only Retry or the connection coming back asks again
+    if (busy.current || noMorePage || loadMoreFailed || !customerList.length) {
+      return;
+    }
+    retryMore();
   };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadCustomerData(customername, [], 1, searchList, undefined, true);
+    setRefreshing(false);
+  };
+
+  const reload = () => loadCustomerData(customername, [], 1, searchList, setLoading);
+
+  useRetryOnReconnect(
+    loadFailed || loadMoreFailed,
+    loadMoreFailed ? retryMore : reload,
+  );
 
   const RenderCustomerData = ({ item, index }) => {
     let { CUSTCODE, CUSTNAME, CUSTPHONE, EMAIL } = item;
@@ -203,7 +221,7 @@ const CustomerListModal = props => {
   return (
     <View style={styles.ModalContainer}>
       {loading ? (
-        <LoaderComponent />
+        <ListStateView state="loading" />
       ) : (
         <View style={{ flex: 1 }}>
           <View style={styles.HeaderRowTitleClose}>
@@ -240,45 +258,39 @@ const CustomerListModal = props => {
             )}
           </View>
 
-          {customerList.length > 0 && loading === false ? (
-            <View style={styles.FlatlistContainer}>
-              <FlatList
-                keyboardShouldPersistTaps="handled"
-                data={customerList}
-                extraData={customerList}
-                keyExtractor={(item, index) => index.toString()} // Change the keyExtractor
-                ListFooterComponent={RenderFootorComponent()}
-                onEndReachedThreshold={1} // Adjust the threshold as needed
-                removeClippedSubviews={true}
-                ItemSeparatorComponent={renderSeparator}
-                renderItem={RenderCustomerData}
-              />
-            </View>
-          ) : loadFailed && loading === false ? (
-            <LoadError
-              onRetry={() => loadCustomerData(customername, [], 1, searchList, setLoading)}
+          <View style={styles.FlatlistContainer}>
+            <FlatList
+              keyboardShouldPersistTaps="handled"
+              data={customerList}
+              extraData={customerList}
+              keyExtractor={(item, index) => index.toString()}
+              contentContainerStyle={{ flexGrow: 1 }}
+              ListFooterComponent={
+                <ListFooter
+                  loading={footerLoading && !refreshing && customerList.length > 0}
+                  failed={loadMoreFailed}
+                  onRetry={retryMore}
+                />
+              }
+              ListEmptyComponent={
+                <ListStateView
+                  state={loadFailed ? 'error' : 'empty'}
+                  message={
+                    loadFailed ? 'Unable to load customers.' : 'No Customer(s) found..'
+                  }
+                  onRetry={reload}
+                />
+              }
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              onEndReached={loadMore}
+              onEndReachedThreshold={0.4}
+              windowSize={7}
+              removeClippedSubviews={true}
+              ItemSeparatorComponent={renderSeparator}
+              renderItem={RenderCustomerData}
             />
-          ) : !customerList.length > 0 && loading === false ? (
-            <View
-              style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              <Text>{'No Customer(s) found..'}</Text>
-            </View>
-          ) : (
-            <View
-              style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
-            >
-              <LoaderComponent />
-            </View>
-          )}
+          </View>
         </View>
       )}
     </View>
@@ -347,12 +359,6 @@ const styles = StyleSheet.create({
     width: 40,
     justifyContent: 'center',
     borderBottomColor: lightGreyTextInputColor,
-  },
-  footer: {
-    padding: 10,
-    justifyContent: 'center',
-    alignItems: 'center',
-    flexDirection: 'row',
   },
 });
 export default CustomerListModal;

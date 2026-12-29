@@ -1,7 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, { useEffect, useState, useRef } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   Image,
   StyleSheet,
@@ -14,7 +13,9 @@ import { getMaterialRequestStocks } from '../../../utility/ApiHelpers/MaterialRe
 import { BlackColor, primaryColor } from '../../../utility/colors';
 import HeaderComponent from '../../CommonComponents/Header';
 import AppTextInput from '../../CommonComponents/AppTextInput';
-import LoadError from '../../CommonComponents/LoadError';
+import ListStateView from '../../CommonComponents/ListStateView';
+import useRetryOnReconnect from '../../../hooks/useRetryOnReconnect';
+import { showRefreshFailed } from '../../../utility/listHelpers';
 
 const MaterialRequestStockPicker = props => {
   const [stockCode, setStockCode] = useState('');
@@ -22,6 +23,7 @@ const MaterialRequestStockPicker = props => {
   const [stocks, setStocks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   // only the latest search may update the list
   const latest = useRef(0);
 
@@ -32,10 +34,12 @@ const MaterialRequestStockPicker = props => {
     return () => clearTimeout(timer);
   }, [stockCode, stockName]);
 
-  const handleSearch = async () => {
+  // pulled: a pull to refresh, where the rows stay on screen
+  const handleSearch = async pulled => {
     const id = ++latest.current;
     try {
-      setLoading(true);
+      setRefreshing(!!pulled);
+      setLoading(!pulled);
       setLoadFailed(false);
       const token = await AsyncStorage.getItem('access_token');
       const res = await getMaterialRequestStocks(token, stockCode, stockName);
@@ -45,15 +49,23 @@ const MaterialRequestStockPicker = props => {
       }
     } catch (e) {
       if (id === latest.current) {
-        setStocks([]);
-        setLoadFailed(true);
+        if (pulled) {
+          showRefreshFailed();
+          setLoadFailed(!stocks.length);
+        } else {
+          setStocks([]);
+          setLoadFailed(true);
+        }
       }
     } finally {
       if (id === latest.current) {
         setLoading(false);
+        setRefreshing(false);
       }
     }
   };
+
+  useRetryOnReconnect(loadFailed, () => handleSearch());
 
   const handleSelect = item => {
     const onStockSelected = props.route?.params?.onStockSelected;
@@ -84,17 +96,13 @@ const MaterialRequestStockPicker = props => {
           value={stockName}
           onChangeText={setStockName}
         />
-        <TouchableOpacity onPress={handleSearch} style={styles.searchButton}>
+        <TouchableOpacity onPress={() => handleSearch()} style={styles.searchButton}>
           <Image source={searchIcon} style={styles.searchIcon} />
         </TouchableOpacity>
       </View>
 
       {loading ? (
-        <ActivityIndicator
-          style={{ marginTop: 32 }}
-          size="large"
-          color={primaryColor}
-        />
+        <ListStateView state="loading" />
       ) : (
         <FlatList
           keyboardShouldPersistTaps="handled"
@@ -102,13 +110,17 @@ const MaterialRequestStockPicker = props => {
           keyExtractor={(item, idx) =>
             String(item?.STOCKCODE ?? item?.StockCode ?? idx)
           }
-          contentContainerStyle={styles.list}
+          contentContainerStyle={[styles.list, styles.grow]}
+          refreshing={refreshing}
+          onRefresh={() => handleSearch(true)}
           ListEmptyComponent={
-            loadFailed ? (
-              <LoadError onRetry={handleSearch} />
-            ) : (
-              <Text style={styles.empty}>No stocks found</Text>
-            )
+            <ListStateView
+              state={loadFailed ? 'error' : 'empty'}
+              message={
+                loadFailed ? 'Unable to load stocks.' : 'No stocks found'
+              }
+              onRetry={() => handleSearch()}
+            />
           }
           renderItem={({ item }) => (
             <TouchableOpacity
@@ -130,6 +142,7 @@ const MaterialRequestStockPicker = props => {
 };
 
 const styles = StyleSheet.create({
+  grow: { flexGrow: 1 },
   container: { flex: 1, backgroundColor: '#f5f5f5' },
   searchRow: {
     flexDirection: 'row',
@@ -169,7 +182,6 @@ const styles = StyleSheet.create({
   },
   cardCode: { fontSize: 13, fontWeight: '700', color: primaryColor },
   cardName: { fontSize: 13, color: BlackColor, marginTop: 2 },
-  empty: { textAlign: 'center', marginTop: 40, color: '#aaa', fontSize: 14 },
 });
 
 export default MaterialRequestStockPicker;
