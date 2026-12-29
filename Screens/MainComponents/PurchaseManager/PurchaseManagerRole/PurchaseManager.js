@@ -11,11 +11,11 @@ import HeaderComponent from '../../../CommonComponents/Header';
 import QuotationList from './QuotationList';
 import PurchaseOrderList from '../Shared/PurchaseOrderList';
 
-const TABS = ['quotation', 'purchaseOrder'];
+const TABS = ['purchaseOrder', 'quotation'];
 
 const PurchaseManager = props => {
   const [activeTab, setActiveTab] = useState(
-    props.route?.params?.initialTab ?? 'quotation',
+    props.route?.params?.initialTab ?? TABS[0],
   );
   // a tab is built when first opened and then stays, hidden, so its filters,
   // rows and scroll position are still there on return
