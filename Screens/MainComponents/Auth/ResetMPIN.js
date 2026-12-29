@@ -3,6 +3,7 @@ import {
   Alert,
   Dimensions,
   Image,
+  Keyboard,
   Pressable,
   StyleSheet,
   Text,
@@ -80,6 +81,9 @@ const ResetMPIN = props => {
           : UserRoleType === 'COSTCONTROLLER'
           ? 'CostController'
           : 'Home';
+
+      // the MPIN keyboard would otherwise stay open over the next screen
+      Keyboard.dismiss();
 
       props.navigation.reset({
         index: 0,
