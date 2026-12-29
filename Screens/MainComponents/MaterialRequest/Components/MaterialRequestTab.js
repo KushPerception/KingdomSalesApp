@@ -49,8 +49,6 @@ const MaterialRequestTab = ({ item, onPress }) => (
     <Text style={styles.itemText}>Dept: {item?.DEPT ?? '-'}</Text>
     <Text style={styles.itemText}>Plant: {item?.PLANT ?? '-'}</Text>
     <Text style={styles.itemText}>Eq/Part: {item?.EQPART ?? '-'}</Text>
-    <Text style={styles.itemText}>Veh No: {item?.VEHNO ?? '-'}</Text>
-    <Text style={styles.itemText}>Priority: {item?.PRIORITY ?? '-'}</Text>
   </TouchableOpacity>
 );
 
