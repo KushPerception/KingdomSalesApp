@@ -243,10 +243,6 @@ const Home = props => {
     reloadFirstPage();
   };
 
-  const OnClickAddCustomerIcon = () => {
-    props.navigation.navigate('AddNewCustomer');
-  };
-
   //Render
 
   const RenderOrderData = ({ item, index }) => {
@@ -297,7 +293,6 @@ const Home = props => {
       <HeaderComponent
         HomeScreenHeader={true}
         Title={'Recent Orders'}
-        onPressRight={OnClickAddCustomerIcon}
         onPressRight2={OnClickLogout}
       />
       <OfflineNotice

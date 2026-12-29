@@ -2,17 +2,13 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import React, { Fragment, useEffect, useRef } from 'react';
 import { Alert, BackHandler } from 'react-native';
-import AddNewCustomer from '../Screens/MainComponents/AddNewCustomer/AddNewCustomer';
 import ProductInvoice from '../Screens/MainComponents/AddProduct/ProductInvoice';
-import ChangePassword from '../Screens/MainComponents/Auth/ChangePassword';
-import ForgotPassword from '../Screens/MainComponents/Auth/ForgotPassword';
 import Login from '../Screens/MainComponents/Auth/Login';
 import MPinOtp from '../Screens/MainComponents/Auth/MPinOtp';
 import ResetMPIN from '../Screens/MainComponents/Auth/ResetMPIN';
 import DriverOrderList from '../Screens/MainComponents/DriverOrders/DriverOrderList';
 import DriverOrders from '../Screens/MainComponents/DriverOrders/DriverOrders';
 import DriverOrdersPastList from '../Screens/MainComponents/DriverOrders/DriverOrdersPastList';
-import DriverHome from '../Screens/MainComponents/Home/DriverHome';
 import DriverInvoice from '../Screens/MainComponents/Home/DriverInvoice';
 import Home from '../Screens/MainComponents/Home/Home';
 import Invoice from '../Screens/MainComponents/Home/Invoice';
@@ -20,14 +16,10 @@ import OrderHtmlInvoiceSales from '../Screens/MainComponents/Home/OrderHtmlInvoi
 import DelieveryNote from '../Screens/MainComponents/OrderDetails/DelieveryNote';
 import NeedAReciept from '../Screens/MainComponents/OrderDetails/NeedAReciept';
 import OrderHtmlInvoice from '../Screens/MainComponents/OrderDetails/OrderHtmlInvoice';
-import PdfView from '../Screens/MainComponents/OrderDetails/PdfView';
-import PrintRecipt from '../Screens/MainComponents/OrderDetails/PrintRecipt';
 import ResendView from '../Screens/MainComponents/OrderDetails/ResendView';
 import AddEditScheduleOrder from '../Screens/MainComponents/ScheduleOrders/AddEditScheduleOrder';
-import SettingList from '../Screens/MainComponents/Settings/SettingList';
 import UpdateOrders from '../Screens/MainComponents/UpdateOrderDetails/UpdateOrders';
 import Splash from '../Screens/MainComponents/Welcome/Splash';
-import Welcome from '../Screens/MainComponents/Welcome/Welcome';
 import CashReceipt from '../Screens/MainComponents/Home/CashReceipt';
 import DriverCashReceipt from '../Screens/MainComponents/Home/DriverCashReceipt';
 import CreateCashReceipt from '../Screens/MainComponents/Home/CreateCashReceipt';
@@ -110,16 +102,10 @@ const AppNavigator = () => {
           <Stack.Screen name="Home" component={Home} />
           <Stack.Screen name="Login" component={Login} />
           <Stack.Screen name="MPinOtp" component={MPinOtp} />
-          <Stack.Screen name="ForgotPassword" component={ForgotPassword} />
-          <Stack.Screen name="ChangePassword" component={ChangePassword} />
           <Stack.Screen
             name="AddEditScheduleOrder"
             component={AddEditScheduleOrder}
           />
-          <Stack.Screen name="Welcome" component={Welcome} />
-          <Stack.Screen name="DriverHome" component={DriverHome} />
-          <Stack.Screen name="SettingList" component={SettingList} />
-          <Stack.Screen name="AddNewCustomer" component={AddNewCustomer} />
           <Stack.Screen name="DriverOrders" component={DriverOrders} />
           <Stack.Screen name="DriverOrderList" component={DriverOrderList} />
           <Stack.Screen
@@ -130,9 +116,7 @@ const AppNavigator = () => {
           <Stack.Screen name="UpdateOrders" component={UpdateOrders} />
           <Stack.Screen name="OrderHtmlInvoice" component={OrderHtmlInvoice} />
           <Stack.Screen name="NeedAReciept" component={NeedAReciept} />
-          <Stack.Screen name="PdfView" component={PdfView} />
           <Stack.Screen name="ResetMPIN" component={ResetMPIN} />
-          <Stack.Screen name="PrintRecipt" component={PrintRecipt} />
           <Stack.Screen name="ResendView" component={ResendView} />
           <Stack.Screen name="Invoice" component={Invoice} />
           <Stack.Screen name="CashReceipt" component={CashReceipt} />

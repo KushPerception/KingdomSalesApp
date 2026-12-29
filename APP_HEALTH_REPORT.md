@@ -12,7 +12,7 @@ First written on 24 Dec 2026 against commit 1aa14d4.
 |---|---|
 | Release JS bundle, iOS and Android | Builds |
 | ESLint | 32 errors (all hook dependency), 514 warnings (28 components defined during render; most are style-only). Duplicate keys and unused variables are cleared |
-| Project's Jest test | Passes (`npm test`). 70 tests cover opening each recently changed screen, app start, ordering (add item and submit), login, delivery signing and the offline driver cache, with the server, database and native modules replaced by stand-ins |
+| Project's Jest test | Passes (`npm test`). 163 tests cover opening all 33 screens and tapping their buttons (with data, with an empty server, offline and on a server error), app start, ordering (add item and submit), login, delivery signing and the offline driver cache, with the server, database and native modules replaced by stand-ins |
 | Fixes | Checked in code and, where practical, with temporary automated tests that use a simulated server and database. These tests were not kept in the project |
 | Screen-by-screen code trace | Done on 24 Dec |
 | Run on a device or simulator, profiling | **Not done** |
@@ -69,6 +69,7 @@ Judged from code, not measured.
 
 ## Other
 
+- ✅ Fixed: closing the delivery note screen threw an error (keyboard listener cleanup), which could crash the app. Needs a device check.
 - ✅ Fixed: requests now time out (30 s to load, 60 s to save), and list spinners stop when a request fails.
 - ✅ Fixed: search text and remarks are now URL-encoded, so `&` or `#` no longer breaks results or cuts the text.
 - ✅ Fixed: a list or screen that fails to load now says so and offers Retry, instead of looking empty. This includes the division and landing cost PO dropdowns.
@@ -78,8 +79,8 @@ Judged from code, not measured.
 - ✅ Fixed: Purchase Manager tabs keep their filters, rows and scroll position when you switch between them, and update quietly on return.
 - ✅ Fixed: in the driver lists, Load More now saves only the new orders to the offline cache instead of rewriting all of them (smoothness not yet checked on a device).
 - Known limit: a save that times out may still have reached the server, so check the list before sending it again to avoid a duplicate.
-- Unused code: `UpdateProducts.js`, `ScheduleOrders/ProductData.js`, `DriverHome`, `MRDetailScreen.js`.
-- Add New Customer, Settings, Forgot and Change Password are not reachable. Confirm that this is intended.
+- Unused code: `UpdateProducts.js`, `ScheduleOrders/ProductData.js`, `DriverHome`, `PdfView`, `PrintRecipt`, `MRDetailScreen.js`. `DriverHome`, `PdfView` and `PrintRecipt` are no longer registered in the navigator.
+- Welcome, Add New Customer, Settings, Forgot and Change Password were opened by nothing in the app, so they are no longer registered in the navigator. Their files are still in the project.
 
 ## Suggested order
 
@@ -89,5 +90,4 @@ Judged from code, not measured.
    - Driver: load several pages, then turn on airplane mode and check that all orders still show.
    - Weak network and offline: ordering, delivery signing, login and logout.
 2. Decide how to store the login password (a change may affect the MPIN login).
-3. Confirm the unreachable screens are intended.
-4. Unused files, remaining lint errors, more automated tests.
+3. Unused files, remaining lint errors, more automated tests.

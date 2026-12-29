@@ -72,13 +72,12 @@ const OrderDetails = (props) => {
 
   useEffect(() => {
     getData();
-    Keyboard.addListener("keyboardDidShow", _keyboardDidShow);
-    Keyboard.addListener("keyboardDidHide", _keyboardDidHide);
+    const shown = Keyboard.addListener("keyboardDidShow", _keyboardDidShow);
+    const hidden = Keyboard.addListener("keyboardDidHide", _keyboardDidHide);
     // cleanup function
     return () => {
-      Keyboard.removeAllListeners();
-      // Keyboard.removeListener("keyboardDidShow", _keyboardDidShow);
-      // Keyboard.removeListener("keyboardDidHide", _keyboardDidHide);
+      shown.remove();
+      hidden.remove();
     };
   }, []);
 
