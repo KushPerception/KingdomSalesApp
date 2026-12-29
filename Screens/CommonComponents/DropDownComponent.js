@@ -26,7 +26,12 @@ const DropDownComponent = (props) => {
   };
 
   return (
-    <Modal visible={isModalVisible} transparent={true} animationType="slide">
+    <Modal
+      visible={isModalVisible}
+      transparent={true}
+      animationType="slide"
+      onRequestClose={() => setIsModalVisible(false)}
+    >
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
           <View
@@ -55,6 +60,11 @@ const DropDownComponent = (props) => {
           )}
 
           <FlatList
+            ListEmptyComponent={
+              <Text style={{ margin: 10, alignSelf: "center" }}>
+                Nothing to select
+              </Text>
+            }
             data={divisionList.filter((item) =>
               SalesMan
                 ? item?.SalesMan.toLowerCase().includes(

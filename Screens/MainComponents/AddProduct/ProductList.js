@@ -915,6 +915,7 @@ export class ProductList extends Component {
           style={{ margin: 0 }}
           isVisible={modalVisible}
           onBackdropPress={() => this.setModalVisible(false)}
+          onBackButtonPress={() => this.setModalVisible(false)}
         >
           {addLoader && (
             <View
@@ -937,6 +938,7 @@ export class ProductList extends Component {
           <ModalShade
             isVisible={ShowStockList}
             onBackdropPress={() => this.setState({ ShowStockList: false })}
+            onBackButtonPress={() => this.setState({ ShowStockList: false })}
           >
             <StockListModal
               Division={DivisionName}

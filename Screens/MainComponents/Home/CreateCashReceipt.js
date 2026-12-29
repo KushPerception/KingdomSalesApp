@@ -227,6 +227,10 @@ const CreateCashReceipt = (props) => {
     }
   };
 
+  // the name and code fields open the list of the selected customer type
+  const openCustomerList = () =>
+    onClickOrderType(CreditOrder ? "Credit" : "Cash");
+
   const oneYearAgo = new Date();
   oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
 
@@ -290,6 +294,7 @@ const CreateCashReceipt = (props) => {
         isVisible={customerModal}
         style={{ margin: 0 }}
         onBackdropPress={() => setCustomerModal(false)}
+        onBackButtonPress={() => setCustomerModal(false)}
       >
         <CustomerListModal
           CloseCustomerModal={() => setCustomerModal(false)}
@@ -405,13 +410,22 @@ const CreateCashReceipt = (props) => {
       </View>
       <View style={styles.filterContainer}>
         {/* Customer Name Input */}
-        <AppTextInput
-          style={styles.keywordInput}
-          placeholder={Strings.CustomerName}
-          value={customerName}
-          editable={false}
-          onChangeText={handleCustomerNameChange}
-        />
+        <TouchableOpacity
+          testID="pick-customer-name"
+          disabled={editForm}
+          onPress={openCustomerList}
+          style={styles.customerTouch}
+        >
+          <View pointerEvents="none" style={styles.customerRow}>
+            <AppTextInput
+              style={styles.keywordInput}
+              placeholder={Strings.CustomerName}
+              value={customerName}
+              editable={false}
+              onChangeText={handleCustomerNameChange}
+            />
+          </View>
+        </TouchableOpacity>
       </View>
       {customerNameError === "" ? (
         false
@@ -422,13 +436,22 @@ const CreateCashReceipt = (props) => {
       )}
       <View style={styles.filterContainer}>
         {/* Customer Code Input */}
-        <AppTextInput
-          style={styles.keywordInput}
-          placeholder={Strings.CustomerCode}
-          value={customerCode}
-          editable={false}
-          onChangeText={handleCustomerCodeChange}
-        />
+        <TouchableOpacity
+          testID="pick-customer-code"
+          disabled={editForm}
+          onPress={openCustomerList}
+          style={styles.customerTouch}
+        >
+          <View pointerEvents="none" style={styles.customerRow}>
+            <AppTextInput
+              style={styles.keywordInput}
+              placeholder={Strings.CustomerCode}
+              value={customerCode}
+              editable={false}
+              onChangeText={handleCustomerCodeChange}
+            />
+          </View>
+        </TouchableOpacity>
       </View>
       {customerCodeError === "" ? (
         false
@@ -548,6 +571,12 @@ const CreateCashReceipt = (props) => {
 export default CreateCashReceipt;
 
 const styles = StyleSheet.create({
+  customerTouch: {
+    flex: 1,
+  },
+  customerRow: {
+    flexDirection: "row",
+  },
   container: {
     flex: 1,
   },

@@ -23,7 +23,12 @@ const PaymentModeDropdowncomponent = (props) => {
   };
 
   return (
-    <Modal visible={isModalVisible} transparent={true} animationType="slide">
+    <Modal
+      visible={isModalVisible}
+      transparent={true}
+      animationType="slide"
+      onRequestClose={() => setIsModalVisible(false)}
+    >
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
           <View
@@ -40,6 +45,11 @@ const PaymentModeDropdowncomponent = (props) => {
           </View>
 
           <FlatList
+            ListEmptyComponent={
+              <Text style={{ margin: 10, alignSelf: "center" }}>
+                Nothing to select
+              </Text>
+            }
             data={paymentModeList}
             keyExtractor={(item, index) => `${item?.PaymentMode}-${index}`}
             renderItem={({ item }) => (

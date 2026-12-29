@@ -317,6 +317,7 @@ const UpdateOrders = props => {
             isVisible={CustomerModal}
             style={{ margin: 0 }}
             onBackdropPress={() => setCustomerModal(false)}
+            onBackButtonPress={() => setCustomerModal(false)}
           >
             <CustomerListModal
               CloseCustomerModal={() => setCustomerModal(false)}

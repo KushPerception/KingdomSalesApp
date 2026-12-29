@@ -1,7 +1,8 @@
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import React, { Fragment, useEffect, useRef } from 'react';
-import { Alert, BackHandler } from 'react-native';
+import { Alert, BackHandler, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ProductInvoice from '../Screens/MainComponents/AddProduct/ProductInvoice';
 import Login from '../Screens/MainComponents/Auth/Login';
 import MPinOtp from '../Screens/MainComponents/Auth/MPinOtp';
@@ -52,6 +53,10 @@ const EXIT_CONFIRM_SCREENS = [
 const AppNavigator = () => {
   const navigationRef = useRef();
   const routeNameRef = useRef();
+  // newer Android draws the app behind its navigation bar: keep every screen's
+  // bottom buttons above it
+  const { bottom } = useSafeAreaInsets();
+  const cardStyle = { paddingBottom: Platform.OS === 'android' ? bottom : 0 };
 
   useEffect(() => {
     const backAction = () => {
@@ -96,7 +101,7 @@ const AppNavigator = () => {
             Use screenOptions={{ headerShown: false }} instead. */}
         <Stack.Navigator
           initialRouteName="Splash"
-          screenOptions={{ headerShown: false }}
+          screenOptions={{ headerShown: false, cardStyle }}
         >
           <Stack.Screen name="Splash" component={Splash} />
           <Stack.Screen name="Home" component={Home} />

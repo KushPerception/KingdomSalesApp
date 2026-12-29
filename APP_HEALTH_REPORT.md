@@ -69,6 +69,10 @@ Judged from code, not measured.
 
 ## Other
 
+- ✅ Fixed: on newer Android, bottom buttons (Submit, +, Cash Receipt) sat under the phone's navigation bar.
+- ✅ Fixed: the Back button did not close the pickers and popups; empty pickers now say "Nothing to select".
+- Open on the staging server: `getdivision` returns 404 for every account, and `site/list` returns a database error.
+- Open in the app: with no customer picked, the site list is requested with the text "Customer Code" as the code.
 - ✅ Fixed: closing the delivery note screen threw an error (keyboard listener cleanup), which could crash the app. Needs a device check.
 - ✅ Fixed: requests now time out (30 s to load, 60 s to save), and list spinners stop when a request fails.
 - ✅ Fixed: search text and remarks are now URL-encoded, so `&` or `#` no longer breaks results or cuts the text.

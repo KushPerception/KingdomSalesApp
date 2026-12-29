@@ -370,6 +370,10 @@ const AddEditScheduleOrder = (props) => {
     }
   };
 
+  // the name and code fields open the list of the selected customer type
+  const openCustomerList = () =>
+    onClickOrderType(CreditOrder ? "Credit" : "Cash");
+
   const onAddMore = () => {
     setProductData([
       ...ProductData,
@@ -657,11 +661,16 @@ const AddEditScheduleOrder = (props) => {
                 ) : (
                   <View>
                     <View style={{ alignItems: "center" }}>
-                      <View style={styles.CustomerInputStyle}>
+                      <TouchableOpacity
+                        testID="pick-customer-name"
+                        disabled={editForm}
+                        onPress={openCustomerList}
+                        style={styles.CustomerInputStyle}
+                      >
                         <Text style={styles.InputTextColor}>
                           {CustomerName}
                         </Text>
-                      </View>
+                      </TouchableOpacity>
                     </View>
                     {CustomerNameError === "" ? (
                       false
@@ -671,11 +680,16 @@ const AddEditScheduleOrder = (props) => {
                       </Text>
                     )}
                     <View style={{ alignItems: "center" }}>
-                      <View style={styles.CustomerInputStyle}>
+                      <TouchableOpacity
+                        testID="pick-customer-code"
+                        disabled={editForm}
+                        onPress={openCustomerList}
+                        style={styles.CustomerInputStyle}
+                      >
                         <Text style={styles.InputTextColor}>
                           {CustomerCode}
                         </Text>
-                      </View>
+                      </TouchableOpacity>
                     </View>
                     {CustomerCodeError === "" ? (
                       false
@@ -853,6 +867,7 @@ const AddEditScheduleOrder = (props) => {
             isVisible={CustomerModal}
             style={{ margin: 0 }}
             onBackdropPress={() => setCustomerModal(false)}
+            onBackButtonPress={() => setCustomerModal(false)}
           >
             <CustomerListModal
               CloseCustomerModal={() => setCustomerModal(false)}
@@ -879,6 +894,10 @@ const AddEditScheduleOrder = (props) => {
               isVisible={CustomerSiteModal}
               style={{ margin: 0 }}
               onBackdropPress={() => {
+                setCustomerSiteModal(false);
+                setShowAllSites(false);
+              }}
+              onBackButtonPress={() => {
                 setCustomerSiteModal(false);
                 setShowAllSites(false);
               }}

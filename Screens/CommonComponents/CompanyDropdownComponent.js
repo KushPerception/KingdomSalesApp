@@ -20,7 +20,12 @@ const CompanyDropdownComponent = (props) => {
   };
 
   return (
-    <Modal visible={isModalVisible} transparent={true} animationType="slide">
+    <Modal
+      visible={isModalVisible}
+      transparent={true}
+      animationType="slide"
+      onRequestClose={() => setIsModalVisible(false)}
+    >
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
           <View
@@ -37,6 +42,11 @@ const CompanyDropdownComponent = (props) => {
           </View>
 
           <FlatList
+            ListEmptyComponent={
+              <Text style={{ margin: 10, alignSelf: "center" }}>
+                Nothing to select
+              </Text>
+            }
             data={companyList.filter((item) =>
               item?.Division.toLowerCase().includes(searchText.toLowerCase())
             )}

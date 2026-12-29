@@ -723,6 +723,7 @@ const AddEditProductModal = (props) => {
       <ModalShade
         isVisible={ShowStockList}
         onBackdropPress={() => setShowStockList(false)}
+        onBackButtonPress={() => setShowStockList(false)}
       >
         <StockListModal
           CloseStockModal={() => setShowStockList(false)}
