@@ -45,20 +45,35 @@ const toCachedOrder = (item, index) => ({
   primaryEmail: text(item.primary_email ?? item.primaryEmail),
 });
 
+/* must be called inside a write. One bad order is skipped, not the whole list */
+const saveRows = (table, rows) => {
+  rows.forEach((row) => {
+    try {
+      realmdb.create(table, row, "modified");
+    } catch (error) {
+      console.log("Order not cached", row.DELIVERYNO, error);
+    }
+  });
+};
+
 /* replaces a cached list in a single transaction */
 const replaceCachedOrders = (table, orderList) => {
   // copied before deleting, in case the list holds objects from this table
   const rows = Array.from(orderList ?? [], toCachedOrder);
   realmdb.write(() => {
     realmdb.delete(realmdb.objects(table));
-    rows.forEach((row) => {
-      try {
-        realmdb.create(table, row, "modified");
-      } catch (error) {
-        console.log("Order not cached", row.DELIVERYNO, error);
-      }
-    });
+    saveRows(table, rows);
   });
+};
+
+/* adds the next page to a cached list. Writing only the new orders, rather than
+   every order and its PDFs again, keeps "load more" from freezing the screen.
+   alreadyCached is how many orders came before this page */
+const appendCachedOrders = (table, page, alreadyCached) => {
+  const rows = Array.from(page ?? [], (item, index) =>
+    toCachedOrder(item, alreadyCached + index)
+  );
+  realmdb.write(() => saveRows(table, rows));
 };
 
 /* marks the cached order as signed. It is matched on delivery number because an
@@ -126,6 +141,14 @@ let addTodayDriverOrdersListInDb = (orderList) => {
   replaceCachedOrders("DriverOrders", orderList);
 };
 
+let appendPastDriverOrdersListInDb = (page, alreadyCached) => {
+  appendCachedOrders("PastDriverOrders", page, alreadyCached);
+};
+
+let appendTodayDriverOrdersListInDb = (page, alreadyCached) => {
+  appendCachedOrders("DriverOrders", page, alreadyCached);
+};
+
 /* deleting settled order of specific id */
 let deleteSyncedSettledDriverOrder = (_id) => {
   realmdb.write(() => {
@@ -138,6 +161,8 @@ let deleteSyncedSettledDriverOrder = (_id) => {
 export {
   addPastDriverOrdersListInDb,
   addTodayDriverOrdersListInDb,
+  appendPastDriverOrdersListInDb,
+  appendTodayDriverOrdersListInDb,
   deleteSyncedSettledDriverOrder,
   getPastDriverOrdersList,
   getSettledDriverOrders,

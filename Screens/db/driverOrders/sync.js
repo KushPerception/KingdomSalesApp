@@ -1,6 +1,8 @@
 import {
   addPastDriverOrdersListInDb,
   addTodayDriverOrdersListInDb,
+  appendPastDriverOrdersListInDb,
+  appendTodayDriverOrdersListInDb,
   deleteSyncedSettledDriverOrder,
   getSettledDriverOrders,
 } from "./crud";
@@ -12,6 +14,14 @@ export const syncTodayDriverOrders = (orderList) => {
 
 export const syncPastDriverOrders = (orderList) => {
   addPastDriverOrdersListInDb(orderList);
+};
+
+export const appendTodayDriverOrders = (page, alreadyCached) => {
+  appendTodayDriverOrdersListInDb(page, alreadyCached);
+};
+
+export const appendPastDriverOrders = (page, alreadyCached) => {
+  appendPastDriverOrdersListInDb(page, alreadyCached);
 };
 
 /* sends waiting signatures one at a time, removing each only once accepted */

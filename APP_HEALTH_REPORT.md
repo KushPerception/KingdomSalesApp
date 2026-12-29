@@ -71,6 +71,7 @@ Items 1 to 13 were fixed after this report was written (not yet committed or tes
 - ✅ Fixed: Login now shows a message on a network failure, and the product list no longer reloads when the add-item popup is closed without sending anything.
 - ✅ Fixed: invoice, receipt and delivery note PDFs show Retry instead of a blank screen; on iOS, Download now opens the file so it can be saved or shared (not yet tried on a device).
 - ✅ Fixed: Purchase Manager tabs keep their filters, rows and scroll position when you switch between them, and update quietly on return.
+- ✅ Fixed: in the driver lists, Load More now saves only the new orders to the offline cache instead of rewriting all of them (smoothness not yet checked on a device).
 - Unused code: `UpdateProducts.js` (the latest two commits edited it), `ScheduleOrders/ProductData.js`, `DriverHome`, `MRDetailScreen.js`.
 - Add New Customer, Settings, Forgot and Change Password are not reachable. Confirm that this is intended.
 

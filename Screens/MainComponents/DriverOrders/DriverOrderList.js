@@ -12,7 +12,10 @@ import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import DriverOrderListCard from "./DriverOrderListCard";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { GetDriverOrdersPagination } from "../../../utility/ApiHelpers/StagingApis";
-import { syncTodayDriverOrders } from "../../db/driverOrders/sync";
+import {
+  appendTodayDriverOrders,
+  syncTodayDriverOrders,
+} from "../../db/driverOrders/sync";
 import useInternetStatus from "../../../hooks/useInternetStatus";
 import { getTodayDriverOrdersList } from "../../db/driverOrders/crud";
 import moment from "moment";
@@ -105,7 +108,7 @@ const DriverOrderList = (props) => {
       setNextPageUrl(response?.pagination?.next_page_url);
       const NewOrderListList = [...AllOrderList, ...response.data];
       setAllOrderList(NewOrderListList);
-      syncTodayDriverOrders(NewOrderListList);
+      appendTodayDriverOrders(response.data, AllOrderList.length);
       setOrderCount(response?.pagination?.total);
       setSyncOrderCount(getTodayDriverOrdersList()?.length);
       console.log("else start time", moment().format("HH:mm:ss"));
