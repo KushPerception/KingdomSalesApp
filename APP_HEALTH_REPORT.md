@@ -4,7 +4,7 @@ First written on 24 Dec 2026 against commit 1aa14d4.
 
 ## Verdict
 
-**Ready for device testing, not yet ready to sign off.** The functional bugs found in this report are fixed in the code, and the app builds for iOS and Android. Nothing has been run on a real phone, so the fixes and the app's smoothness are still unconfirmed there. Open points: the login password is stored in plain text and the project has no working automated test.
+**Ready for device testing, not yet ready to sign off.** The functional bugs found in this report are fixed in the code, and the app builds for iOS and Android. Nothing has been run on a real phone, so the fixes and the app's smoothness are still unconfirmed there. Open points: the login password is stored in plain text and automated tests cover only a few areas.
 
 ## How this was checked
 
@@ -12,7 +12,7 @@ First written on 24 Dec 2026 against commit 1aa14d4.
 |---|---|
 | Release JS bundle, iOS and Android | Builds |
 | ESLint | 54 errors, 632 warnings (33 hook dependency, 28 components defined during render, 21 duplicate keys; many are style-only) |
-| Project's Jest test | Still does not run: Jest is not configured for `@onekeyfe/react-native-splash-screen` |
+| Project's Jest test | Passes (`npm test`). 17 tests cover app start, ordering (add item and submit), login and the offline driver cache, with the server, database and native modules replaced by stand-ins |
 | Fixes | Checked in code and, where practical, with temporary automated tests that use a simulated server and database. These tests were not kept in the project |
 | Screen-by-screen code trace | Done on 24 Dec |
 | Run on a device or simulator, profiling | **Not done** |
@@ -90,4 +90,4 @@ Judged from code, not measured.
    - Weak network and offline: ordering, delivery signing, login and logout.
 2. Decide how to store the login password (a change may affect the MPIN login).
 3. Confirm the unreachable screens are intended.
-4. Unused-code cleanup, lint errors, fix Jest.
+4. Unused-code cleanup, lint errors, more automated tests.
