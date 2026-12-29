@@ -71,6 +71,7 @@ const SupplierPickerScreen = props => {
         <ActivityIndicator style={styles.loader} size="large" color={primaryColor} />
       ) : (
         <FlatList
+          keyboardShouldPersistTaps="handled"
           data={list}
           keyExtractor={(_, i) => i.toString()}
           renderItem={({item}) => (

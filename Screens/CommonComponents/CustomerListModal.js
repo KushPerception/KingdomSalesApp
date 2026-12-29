@@ -243,6 +243,7 @@ const CustomerListModal = props => {
           {customerList.length > 0 && loading === false ? (
             <View style={styles.FlatlistContainer}>
               <FlatList
+                keyboardShouldPersistTaps="handled"
                 data={customerList}
                 extraData={customerList}
                 keyExtractor={(item, index) => index.toString()} // Change the keyExtractor

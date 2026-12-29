@@ -238,6 +238,7 @@ const CustomerSiteModal = (props) => {
           {siteList.length > 0 && loading === false ? (
             <View style={styles.FlatlistContainer}>
               <FlatList
+                keyboardShouldPersistTaps="handled"
                 data={siteList} // Use SiteList instead of CustomerSite
                 extraData={siteList}
                 keyExtractor={(item, index) => index.toString()} // Change the keyExtractor

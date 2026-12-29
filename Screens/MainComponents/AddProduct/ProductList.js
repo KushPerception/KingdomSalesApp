@@ -129,9 +129,6 @@ export class ProductList extends Component {
   //Keyboard Handler
 
   async componentDidMount() {
-    const UserToken = await AsyncStorage.getItem("access_token");
-    this.setState({ UserToken: UserToken });
-    this.GetAllDivisionsList(UserToken);
     this.keyboardDidShowListener = Keyboard.addListener(
       "keyboardDidShow",
       this._keyboardDidShow
@@ -140,6 +137,9 @@ export class ProductList extends Component {
       "keyboardDidHide",
       this._keyboardDidHide
     );
+    const UserToken = await AsyncStorage.getItem("access_token");
+    this.setState({ UserToken: UserToken });
+    this.GetAllDivisionsList(UserToken);
     this.getOrderDetails(UserToken);
   }
 
@@ -874,6 +874,7 @@ export class ProductList extends Component {
         {!setloading && (
           <View style={{ flex: 1, paddingBottom: 10, marginTop: 10 }}>
             <FlatList
+              keyboardShouldPersistTaps="handled"
               data={ProductData}
               renderItem={({ item, index }) => (
                 <ProductListCard

@@ -296,6 +296,7 @@ const StockListModal = (props) => {
 
           <View style={styles.FlatlistContainer}>
             <FlatList
+              keyboardShouldPersistTaps="handled"
               data={StockList}
               extraData={StockList}
               keyExtractor={(item, index) => index + ""}

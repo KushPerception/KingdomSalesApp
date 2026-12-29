@@ -97,6 +97,7 @@ const MaterialRequestStockPicker = props => {
         />
       ) : (
         <FlatList
+          keyboardShouldPersistTaps="handled"
           data={stocks}
           keyExtractor={(item, idx) =>
             String(item?.STOCKCODE ?? item?.StockCode ?? idx)
