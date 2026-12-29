@@ -6,16 +6,16 @@ import {
   TouchableOpacity,
   Image,
 } from "react-native";
-import { BlackColor, whiteColor } from "../../../utility/colors";
-import Header from "../../CommonComponents/Header";
-import { fonts } from "../../../utility/GlobalStyles";
-import { lightGreyTextColor } from "../../../utility/colors";
-import { CheckedIcon } from "../../../Images/index";
-import LoginButton from "../../CommonComponents/LoginButton";
-import OfflineNotice from "../../CommonComponents/OfflineNotice";
-import Strings from "../../../utility/strings";
-import useInternetStatus from "../../../hooks/useInternetStatus";
-import AppTextInput from '../../CommonComponents/AppTextInput';
+import { BlackColor, whiteColor } from "../../../../utility/colors";
+import Header from "../../../../Screens/CommonComponents/Header";
+import { fonts } from "../../../../utility/GlobalStyles";
+import { lightGreyTextColor } from "../../../../utility/colors";
+import { CheckedIcon } from "../../../../Images/index";
+import LoginButton from "../../../../Screens/CommonComponents/LoginButton";
+import OfflineNotice from "../../../../Screens/CommonComponents/OfflineNotice";
+import Strings from "../../../../utility/strings";
+import useInternetStatus from "../../../../hooks/useInternetStatus";
+import AppTextInput from '../../../../Screens/CommonComponents/AppTextInput';
 
 const AddNewCustomer = (props) => {
   const [CustomerName, setCustomerName] = useState("");

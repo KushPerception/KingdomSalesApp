@@ -1,9 +1,9 @@
 import React, {useState, useEffect} from 'react'
 import {View,Text,StyleSheet,FlatList} from 'react-native'
-import {  whiteColor } from '../../../utility/colors'
-import Header from '../../CommonComponents/Header'
-import ListSeparator from '../../CommonComponents/ListSeparator'
-import HomeListCard from './HomeListCard'
+import {  whiteColor } from '../../../../utility/colors'
+import Header from '../../../../Screens/CommonComponents/Header'
+import ListSeparator from '../../../../Screens/CommonComponents/ListSeparator'
+import HomeListCard from '../../../../Screens/MainComponents/Home/HomeListCard'
 
 let OrderList= [
     {

@@ -1,9 +1,9 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { primaryColor, whiteColor, yellowColor } from '../../../utility/colors';
-import { AppLogo } from '../../../Images/index';
-import LoginButton from '../../CommonComponents/LoginButton';
-import { fonts } from '../../../utility/GlobalStyles';
+import { primaryColor, whiteColor, yellowColor } from '../../../../utility/colors';
+import { AppLogo } from '../../../../Images/index';
+import LoginButton from '../../../../Screens/CommonComponents/LoginButton';
+import { fonts } from '../../../../utility/GlobalStyles';
 
 const Welcome = props => {
   return (

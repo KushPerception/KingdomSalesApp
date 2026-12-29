@@ -1,6 +1,6 @@
 import React from 'react'
 import {View,StyleSheet,Dimensions} from 'react-native'
-import { whiteColor } from '../../../utility/colors'
+import { whiteColor } from '../../../../utility/colors'
 import Pdf from 'react-native-pdf';
 
 const PdfView = () => {

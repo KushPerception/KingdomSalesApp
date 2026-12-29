@@ -5,7 +5,7 @@ import {
   Text,
   TouchableOpacity,
 } from 'react-native';
-import { PurpleColor } from '../../utility/colors';
+import { PurpleColor } from '../../../utility/colors';
 
 const ButtonWithLoader = props => {
   const { title, onPress, loading } = props;

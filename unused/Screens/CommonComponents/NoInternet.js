@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { whiteColor } from "../../utility/colors";
+import { whiteColor } from "../../../utility/colors";
 const NoInternet = () => {
   return (
     <View style={styles.container}>

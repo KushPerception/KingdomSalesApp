@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, FlatList, Alert } from 'react-native';
-import { whiteColor, lightGreyTextColor } from '../../../utility/colors';
-import Header from '../../CommonComponents/Header';
-import SettingListCard from './SettingListCard';
-import { clearAllData } from '../../../utility/helpers';
-import Strings from '../../../utility/strings';
+import { whiteColor, lightGreyTextColor } from '../../../../utility/colors';
+import Header from '../../../../Screens/CommonComponents/Header';
+import SettingListCard from './SettingListCard.js';
+import { clearAllData } from '../../../../utility/helpers';
+import Strings from '../../../../utility/strings';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import useInternetStatus from '../../../hooks/useInternetStatus';
-import { logoutUser } from '../../../utility/ApiHelpers/StagingApis';
-import OfflineNotice from '../../CommonComponents/OfflineNotice';
+import useInternetStatus from '../../../../hooks/useInternetStatus';
+import { logoutUser } from '../../../../utility/ApiHelpers/StagingApis';
+import OfflineNotice from '../../../../Screens/CommonComponents/OfflineNotice';
 import DeviceInfo from 'react-native-device-info';
 
 const SettingList = props => {

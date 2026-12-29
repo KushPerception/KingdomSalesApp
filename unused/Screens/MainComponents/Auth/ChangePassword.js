@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, Image } from 'react-native';
-import { AppLogo } from '../../../Images/index';
-import LoginButton from '../../CommonComponents/LoginButton';
-import { primaryColor } from '../../../utility/colors';
-import AppTextInput from '../../CommonComponents/AppTextInput';
+import { AppLogo } from '../../../../Images/index';
+import LoginButton from '../../../../Screens/CommonComponents/LoginButton';
+import { primaryColor } from '../../../../utility/colors';
+import AppTextInput from '../../../../Screens/CommonComponents/AppTextInput';
 
 const ChangePassword = props => {
   const [TemporaryPassword, setTemporaryPassword] = useState('');

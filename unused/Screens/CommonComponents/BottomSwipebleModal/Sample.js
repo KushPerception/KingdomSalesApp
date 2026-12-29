@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import BottomSwipebleModal from './BottomSwipebleModal';
+import BottomSwipebleModal from '../../../../Screens/CommonComponents/BottomSwipebleModal/BottomSwipebleModal';
 import { View, Text, TouchableOpacity } from 'react-native';
 
 const Sample = props => {

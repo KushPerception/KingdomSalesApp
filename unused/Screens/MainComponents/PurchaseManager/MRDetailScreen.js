@@ -7,20 +7,20 @@ import {
   Text,
   View,
 } from 'react-native';
-import HeaderComponent from '../../CommonComponents/Header';
-import AttachmentsList from '../../CommonComponents/AttachmentsList';
+import HeaderComponent from '../../../../Screens/CommonComponents/Header';
+import AttachmentsList from '../../../../Screens/CommonComponents/AttachmentsList';
 import {
   getMaterialRequestDetail,
   getMaterialRequestAttachments,
-} from '../../../utility/ApiHelpers/MaterialRequestApi';
+} from '../../../../utility/ApiHelpers/MaterialRequestApi';
 import {
   BlackColor,
   darkGreyTextColor,
   lightGreyTextColor,
   primaryColor,
   whiteColor,
-} from '../../../utility/colors';
-import { fonts } from '../../../utility/GlobalStyles';
+} from '../../../../utility/colors';
+import { fonts } from '../../../../utility/GlobalStyles';
 
 // ─── Detail View ─────────────────────────────────────────────────────────────
 const Row = ({ label, value }) =>

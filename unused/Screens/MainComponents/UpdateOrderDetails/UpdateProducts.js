@@ -18,29 +18,29 @@ import {
   BlackColor,
   saperatorColor,
   RedTextColor,
-} from '../../../utility/colors';
+} from '../../../../utility/colors';
 import {
   GreyArrowDown,
   CalenderIcon,
   CheckedTickIcon,
-} from '../../../Images/index';
+} from '../../../../Images/index';
 import DatePicker from 'react-native-date-picker';
-import ListSeparator from '../../CommonComponents/ListSeparator';
-import { fonts, W } from '../../../utility/GlobalStyles';
+import ListSeparator from '../../../../Screens/CommonComponents/ListSeparator';
+import { fonts, W } from '../../../../utility/GlobalStyles';
 const moment = require('moment');
 import ModalShade from 'react-native-modal';
-import LoginButton from '../../CommonComponents/LoginButton';
-import Strings from '../../../utility/strings';
+import LoginButton from '../../../../Screens/CommonComponents/LoginButton';
+import Strings from '../../../../utility/strings';
 import {
   GetAllDivisions,
   GetStocksByDivision,
   UpdateOrders,
-} from '../../../utility/ApiHelpers/StagingApis';
+} from '../../../../utility/ApiHelpers/StagingApis';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import StockListModal from '../../CommonComponents/StockListModal';
+import StockListModal from '../../../../Screens/CommonComponents/StockListModal';
 import { useNavigation } from '@react-navigation/native';
-import { formatPrice } from '../../../utility/helpers';
-import AppTextInput from '../../CommonComponents/AppTextInput';
+import { formatPrice } from '../../../../utility/helpers';
+import AppTextInput from '../../../../Screens/CommonComponents/AppTextInput';
 const UpdateProducts = props => {
   let { UpdateProductData, UpdateProduct, OrderType, CustomerName, SiteName } =
     props;

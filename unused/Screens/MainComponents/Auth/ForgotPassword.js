@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import { AppLogo } from '../../../Images/index';
-import LoginButton from '../../CommonComponents/LoginButton';
-import { primaryColor } from '../../../utility/colors';
-import { W } from '../../../utility/GlobalStyles';
-import AppTextInput from '../../CommonComponents/AppTextInput';
+import { AppLogo } from '../../../../Images/index';
+import LoginButton from '../../../../Screens/CommonComponents/LoginButton';
+import { primaryColor } from '../../../../utility/colors';
+import { W } from '../../../../utility/GlobalStyles';
+import AppTextInput from '../../../../Screens/CommonComponents/AppTextInput';
 
 const ForgotPassword = props => {
   const [Email, setEmail] = useState('');

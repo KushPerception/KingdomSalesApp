@@ -7,21 +7,21 @@ import {
   Image,
   FlatList,
 } from 'react-native';
-import { fonts, W, H } from '../../../utility/GlobalStyles';
+import { fonts, W, H } from '../../../../utility/GlobalStyles';
 import {
   darkBlueTextColor,
   darkGreyColor,
   lightGreyTextColor,
   lightGreyTextInputColor,
-} from '../../../utility/colors';
+} from '../../../../utility/colors';
 import DatePicker from 'react-native-date-picker';
 import {
   GreyArrowUp,
   GreyArrowDown,
   CheckedTickIcon,
-} from '../../../Images/index';
-import ListSeparator from '../../CommonComponents/ListSeparator';
-import AppTextInput from '../../CommonComponents/AppTextInput';
+} from '../../../../Images/index';
+import ListSeparator from '../../../../Screens/CommonComponents/ListSeparator';
+import AppTextInput from '../../../../Screens/CommonComponents/AppTextInput';
 
 const moment = require('moment');
 
