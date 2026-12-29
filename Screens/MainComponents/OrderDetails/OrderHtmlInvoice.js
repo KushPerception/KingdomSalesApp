@@ -37,6 +37,8 @@ import SaveButton from "../../CommonComponents/SaveButton";
 import SimpleCenterAlignModal from "../../CommonComponents/SimpleCenterAlignModal";
 import AppTextInput from '../../CommonComponents/AppTextInput';
 
+import LoadError from '../../CommonComponents/LoadError';
+
 /* order pdf */
 const OrderHtmlInvoice = (props) => {
   //Props
@@ -205,6 +207,9 @@ const OrderHtmlInvoice = (props) => {
     setWhatsappPhoneNullError("");
   };
 
+  // the copy saved with the order is shown when offline
+  const pdfData = InternetStatus ? PdfInvoice : OrderListItem.orderPdf;
+
   return (
     <View style={styles.container}>
       <HeaderComponent
@@ -215,26 +220,28 @@ const OrderHtmlInvoice = (props) => {
         driverOrd={true}
       />
       <View style={styles.container}>
-        <Pdf
-          source={{
-            uri: `${"data:application/pdf;base64,"}${
-              InternetStatus ? PdfInvoice : OrderListItem.orderPdf
-            }`,
-          }}
-          onLoadComplete={(numberOfPages, filePath) => {
-            console.log(`number of pages: ${numberOfPages}`);
-          }}
-          onPageChanged={(page, numberOfPages) => {
-            console.log(`current page: ${page}`);
-          }}
-          onError={(error) => {
-            console.log(error);
-          }}
-          onPressLink={(uri) => {
-            console.log(`Link presse: ${uri}`);
-          }}
-          style={styles.pdf}
-        />
+        {!loading && !pdfData ? (
+          <LoadError onRetry={() => InternetStatus && getData()} />
+        ) : (
+          <Pdf
+            source={{
+              uri: `${"data:application/pdf;base64,"}${pdfData}`,
+            }}
+            onLoadComplete={(numberOfPages, filePath) => {
+              console.log(`number of pages: ${numberOfPages}`);
+            }}
+            onPageChanged={(page, numberOfPages) => {
+              console.log(`current page: ${page}`);
+            }}
+            onError={(error) => {
+              console.log(error);
+            }}
+            onPressLink={(uri) => {
+              console.log(`Link presse: ${uri}`);
+            }}
+            style={styles.pdf}
+          />
+        )}
 
         {loading ? (
           false

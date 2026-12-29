@@ -16,6 +16,7 @@ import Pdf from "react-native-pdf";
 import SunmiInnerPrinter from "react-native-sunmi-v2-printer";
 import { primaryColor } from "../../../utility/colors";
 import useInternetStatus from "../../../hooks/useInternetStatus";
+import LoadError from '../../CommonComponents/LoadError';
 
 const NeedAReciept = (props) => {
   const OrderListItem = props.route.params?.OrderListItem;
@@ -165,6 +166,9 @@ const NeedAReciept = (props) => {
     }
   };
 
+  // the copy saved with the order is shown when offline
+  const pdfData = (InternetStatus && PdfInvoice) || OrderListItem?.receiptPdf;
+
   return (
     <View style={styles.container}>
       <HeaderComponent
@@ -175,26 +179,28 @@ const NeedAReciept = (props) => {
         driverOrd={true}
       />
       <View style={styles.container}>
-        <Pdf
-          source={{
-            uri: `${"data:application/pdf;base64,"}${
-              (InternetStatus && PdfInvoice) || OrderListItem?.receiptPdf
-            }`,
-          }}
-          onLoadComplete={(numberOfPages, filePath) => {
-            console.log(`number of pages: ${numberOfPages}`);
-          }}
-          onPageChanged={(page, numberOfPages) => {
-            console.log(`current page: ${page}`);
-          }}
-          onError={(error) => {
-            console.log(error);
-          }}
-          onPressLink={(uri) => {
-            console.log(`Link presse: ${uri}`);
-          }}
-          style={styles.pdf}
-        />
+        {!loading && !pdfData ? (
+          <LoadError onRetry={getData} />
+        ) : (
+          <Pdf
+            source={{
+              uri: `${"data:application/pdf;base64,"}${pdfData}`,
+            }}
+            onLoadComplete={(numberOfPages, filePath) => {
+              console.log(`number of pages: ${numberOfPages}`);
+            }}
+            onPageChanged={(page, numberOfPages) => {
+              console.log(`current page: ${page}`);
+            }}
+            onError={(error) => {
+              console.log(error);
+            }}
+            onPressLink={(uri) => {
+              console.log(`Link presse: ${uri}`);
+            }}
+            style={styles.pdf}
+          />
+        )}
 
         {loading ? (
           false

@@ -11,7 +11,6 @@ import {
   View,
 } from "react-native";
 import Pdf from "react-native-pdf";
-import RNFetchBlob from "react-native-blob-util";
 import { GetCurrentDriveOrderItemCashReceipt } from "../../../utility/ApiHelpers/StagingApis";
 import { W, fonts } from "../../../utility/GlobalStyles";
 import {
@@ -23,6 +22,8 @@ import HeaderComponent from "../../CommonComponents/Header";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
 import SaveButton from "../../CommonComponents/SaveButton";
+import LoadError from '../../CommonComponents/LoadError';
+import downloadPdf from '../../../utility/downloadPdf';
 
 const DriverCashReceipt = (props) => {
   // Props
@@ -101,26 +102,7 @@ const DriverCashReceipt = (props) => {
     }
   };
 
-  const downloadFile = () => {
-    let options = {
-      fileCache: true,
-      addAndroidDownloads: {
-        description: "downloading file...",
-        notification: true,
-        mime: "application/pdf",
-        useDownloadManager: true,
-      },
-    };
-    return RNFetchBlob.config(options)
-      .fetch("GET", downloadUrl)
-      .then(() => {
-        alert("File Download Successfully.");
-      })
-      .catch((error) => {
-        console.log(error);
-        alert("File download failed. Please try again.");
-      });
-  };
+  const downloadFile = () => downloadPdf(downloadUrl, `Receipt-${SLNO}`);
 
   return (
     <View style={styles.container}>
@@ -137,6 +119,8 @@ const DriverCashReceipt = (props) => {
       />
       {loading ? (
         <LoaderComponent />
+      ) : !PdfCashReceipt ? (
+        <LoadError onRetry={() => GetOrderPdf(UserToken)} />
       ) : (
         <View style={styles.container}>
           <Pdf

@@ -37,7 +37,7 @@ const DEFAULT_FILTERS = {
   pending_only: '',
 };
 
-const PurchaseOrderList = ({ navigation }) => {
+const PurchaseOrderList = ({ navigation, active = true }) => {
   const tokenRef = useRef(null);
 
   const [searchBy, setSearchBy] = useState('PONO');
@@ -59,7 +59,7 @@ const PurchaseOrderList = ({ navigation }) => {
   const [poActionRemarks, setPOActionRemarks] = useState('');
   const [poActioning, setPOActioning] = useState(false);
 
-  const { list, loading, footerLoading, error, retry, search, loadMore, refresh } = usePaginatedList({
+  const { list, loading, footerLoading, error, retry, search, loadMore, refresh, sync } = usePaginatedList({
     fetchPage: (filters, page) =>
       fetchPurchaseOrderList(tokenRef.current, filters, page),
   });
@@ -70,6 +70,18 @@ const PurchaseOrderList = ({ navigation }) => {
       search({ ...DEFAULT_FILTERS, pending_only: 1 });
     })();
   }, []);
+
+  // on return to this tab, fetch what is on screen again without clearing it,
+  // as approvals on the other tab or by other people may have changed it
+  const wasActive = useRef(active);
+  useEffect(() => {
+    if (active && !wasActive.current) {
+      sync();
+    }
+    wasActive.current = active;
+    // sync reads only refs, so it need not be listed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
 
   const buildFilters = overrideStatus => {
     const status = overrideStatus ?? statusFilter;
@@ -277,7 +289,8 @@ const PurchaseOrderList = ({ navigation }) => {
             />
           )}
           contentContainerStyle={styles.listContent}
-          onEndReached={loadMore}
+          // a hidden tab has no height, which must not count as reaching the end
+          onEndReached={active ? loadMore : undefined}
           onEndReachedThreshold={0.4}
           refreshing={refreshing}
           onRefresh={async () => {

@@ -172,6 +172,14 @@ const CashReceipt = (props) => {
     setLoadFailed(false);
     generation.current += 1;
     applied.current = { company, keyword, filterDate };
+    // a newer request replaces this one, so a late reply must not touch the screen
+    const latest = (set) =>
+      set &&
+      ((value) => {
+        if (id === listRequest.current) {
+          set(value);
+        }
+      });
     const UserToken = await AsyncStorage.getItem("access_token");
     try {
       await getCashReceiptList(
@@ -180,12 +188,12 @@ const CashReceipt = (props) => {
         keyword,
         filterDate,
         cashReceiptList,
-        setCashReceiptList,
+        latest(setCashReceiptList),
         Page,
-        setPage,
-        setFooterLoading,
-        setNoMorePage,
-        setLoading
+        latest(setPage),
+        latest(setFooterLoading),
+        latest(setNoMorePage),
+        latest(setLoading)
       );
     } catch (e) {
       // shown only while the list is empty, so rows already there stay
@@ -194,6 +202,20 @@ const CashReceipt = (props) => {
         setLoadFailed(true);
       }
     }
+  };
+
+  // Load More, refresh and Retry stay on what was last searched, not on what
+  // has since been typed or picked without searching
+  const searchAgain = (rows, page) => {
+    const last = applied.current;
+    return getCashReceipts(
+      last.company,
+      last.keyword,
+      last.filterDate,
+      rows,
+      page,
+      setLoading
+    );
   };
 
   const RenderFootorComponent = () => {
@@ -207,14 +229,7 @@ const CashReceipt = (props) => {
               if (refreshing) {
                 return;
               }
-              await getCashReceipts(
-                company,
-                keyword,
-                filterDate,
-                cashReceiptList,
-                Page,
-                setLoading
-              );
+              await searchAgain(cashReceiptList, Page);
             }}
             title={"Load More"}
             loading={footerLoading}
@@ -441,7 +456,7 @@ const CashReceipt = (props) => {
             onRefresh={async () => {
               setRefreshing(true);
               try {
-                await getCashReceipts(company, keyword, filterDate, [], 1, setLoading);
+                await searchAgain([], 1);
               } catch (e) {
                 console.log(e);
               } finally {
@@ -454,7 +469,7 @@ const CashReceipt = (props) => {
         <LoadError
           onRetry={() =>
             // without the dropdown list there is nothing to search in yet
-            companiesList?.length ? getCashReceipts(company, keyword, filterDate, [], 1, setLoading) : getData()
+            companiesList?.length ? searchAgain([], 1) : getData()
           }
         />
       ) : !cashReceiptList.length > 0 && loading === false ? (

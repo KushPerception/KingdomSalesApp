@@ -33,7 +33,7 @@ const DEFAULT_FILTERS = {
   status: 'pending',
 };
 
-const QuotationList = ({ navigation }) => {
+const QuotationList = ({ navigation, active = true }) => {
   const tokenRef = useRef(null);
 
   const [expandedIndex, setExpandedIndex] = useState(null);
@@ -53,7 +53,7 @@ const QuotationList = ({ navigation }) => {
   const [approvalRemarks, setApprovalRemarks] = useState('');
   const [approving, setApproving] = useState(false);
 
-  const { list, loading, footerLoading, error, retry, search, loadMore, refresh } = usePaginatedList({
+  const { list, loading, footerLoading, error, retry, search, loadMore, refresh, sync } = usePaginatedList({
     fetchPage: (filters, page) =>
       fetchQuotationList(tokenRef.current, filters, page),
   });
@@ -64,6 +64,18 @@ const QuotationList = ({ navigation }) => {
       search(buildFilters('Pending'));
     })();
   }, []);
+
+  // on return to this tab, fetch what is on screen again without clearing it,
+  // as approvals on the other tab or by other people may have changed it
+  const wasActive = useRef(active);
+  useEffect(() => {
+    if (active && !wasActive.current) {
+      sync();
+    }
+    wasActive.current = active;
+    // sync reads only refs, so it need not be listed
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
 
   const toggleExpand = useCallback(index => {
     setExpandedIndex(prev => (prev === index ? null : index));
@@ -255,12 +267,12 @@ const QuotationList = ({ navigation }) => {
           keyExtractor={keyExtractor}
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}
-          onEndReached={loadMore}
+          // a hidden tab has no height, which must not count as reaching the end
+          onEndReached={active ? loadMore : undefined}
           onEndReachedThreshold={0.4}
           maxToRenderPerBatch={8}
           windowSize={7}
           updateCellsBatchingPeriod={50}
-          removeClippedSubviews
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);

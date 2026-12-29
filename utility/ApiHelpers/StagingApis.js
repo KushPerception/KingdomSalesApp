@@ -127,7 +127,7 @@ export const GetSalesOrderItemReceipt = (
   )
     .then(response => {
       if (response?.status === 200) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           CallBack(responseJson);
         });
       } else {
@@ -163,7 +163,7 @@ export const GetSalesOrderItemInvoice = (
   })
     .then(response => {
       if (response?.status === 200) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           CallBack(responseJson);
         });
       } else {
@@ -194,7 +194,7 @@ export const GetSalesReceiptPdf = (
   })
     .then(response => {
       if (response?.status === 200) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           CallBack(responseJson);
         });
       } else {
@@ -426,16 +426,14 @@ export const loginUser = (UserObject, CallBack, setloading) => {
   })
     .then(response => {
       if (response?.status === 200) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           CallBack(responseJson);
         });
       } else {
         Alert.alert('Something went wrong.');
       }
     })
-    .catch(error => {
-      console.error(error);
-    })
+    .catch(showRequestError)
     .finally(() => setloading(false));
 };
 
@@ -1166,7 +1164,7 @@ export const GetDriverInvoicePdf = (
   )
     .then(response => {
       if (response?.status === 200) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           CallBack(responseJson);
         });
       } else {
@@ -1197,7 +1195,7 @@ export const GetDriverReceiptPdf = (
   )
     .then(response => {
       if (response?.status === 200) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           CallBack(responseJson);
         });
       } else {
@@ -1473,7 +1471,7 @@ export const GetCurrentDriveOrderItemInvoice = (
   })
     .then(response => {
       if (response?.status === 200) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           CallBack(responseJson);
         });
       } else {
@@ -1627,7 +1625,7 @@ export const GetCurrentDriveOrderItemCashReceipt = (
   })
     .then(response => {
       if (response?.status === 200) {
-        response.json().then(responseJson => {
+        return response.json().then(responseJson => {
           CallBack(responseJson);
         });
       } else {

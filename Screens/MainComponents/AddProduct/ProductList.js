@@ -146,8 +146,10 @@ export class ProductList extends Component {
   async componentDidUpdate(prevProps, prevState, snapShot) {
     if (
       this.state.modalVisible === false &&
-      prevState.modalVisible !== this.state.modalVisible
+      prevState.modalVisible !== this.state.modalVisible &&
+      this.itemSent
     ) {
+      this.itemSent = false;
       this.getOrderDetails(this.state.UserToken);
     }
   }
@@ -389,6 +391,13 @@ export class ProductList extends Component {
     // this.setState({ ProductData: this.state.ProductData });
   };
 
+  // the popup was closed before the reply came, so nothing else will reload
+  reloadIfClosed() {
+    if (!this.state.modalVisible) {
+      this.getOrderDetails(this.state.UserToken);
+    }
+  }
+
   // save button click
   handleModalClick = () => {
     let DashScheduleDate = moment(this.state.ScheduleDate).format("YYYY-MM-DD");
@@ -440,6 +449,9 @@ export class ProductList extends Component {
       NOTRANSPORT: this.props.notransport,
     };
 
+    // closing the popup reloads the list only when something was sent, and a
+    // request that times out may still have been saved
+    this.itemSent = true;
     AddNewItemToOrder(
       this.props.Slno,
       itemObejct,
@@ -463,6 +475,7 @@ export class ProductList extends Component {
           StockPrice: "",
           StockRate: "",
         });
+        this.reloadIfClosed();
         this.setModalVisible(false);
         Alert.alert("Item successfully added.");
       },
@@ -518,6 +531,9 @@ export class ProductList extends Component {
       NOTRANSPORT: this.props.notransport,
     };
 
+    // closing the popup reloads the list only when something was sent, and a
+    // request that times out may still have been saved
+    this.itemSent = true;
     AddNewItemToOrder(
       this.props.Slno,
       itemObejct,
@@ -540,6 +556,7 @@ export class ProductList extends Component {
           StockRate: "",
           Discount: "",
         });
+        this.reloadIfClosed();
         Alert.alert("Item successfully added.");
       },
       () => {

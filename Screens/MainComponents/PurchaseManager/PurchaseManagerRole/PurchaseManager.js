@@ -17,6 +17,14 @@ const PurchaseManager = props => {
   const [activeTab, setActiveTab] = useState(
     props.route?.params?.initialTab ?? 'quotation',
   );
+  // a tab is built when first opened and then stays, hidden, so its filters,
+  // rows and scroll position are still there on return
+  const [openedTabs, setOpenedTabs] = useState([activeTab]);
+
+  const openTab = tab => {
+    setActiveTab(tab);
+    setOpenedTabs(prev => (prev.includes(tab) ? prev : [...prev, tab]));
+  };
 
   const handleLogout = () => {
     Alert.alert('Hold on!', 'Are you sure you want to Logout from App?', [
@@ -43,7 +51,7 @@ const PurchaseManager = props => {
           <TouchableOpacity
             key={tab}
             style={[styles.tabItem, activeTab === tab && styles.tabItemActive]}
-            onPress={() => setActiveTab(tab)}
+            onPress={() => openTab(tab)}
           >
             <Text
               style={[
@@ -56,11 +64,15 @@ const PurchaseManager = props => {
           </TouchableOpacity>
         ))}
       </View>
-      {activeTab === 'purchaseOrder' ? (
-        <PurchaseOrderList navigation={props.navigation} />
-      ) : (
-        <QuotationList navigation={props.navigation} />
-      )}
+      {openedTabs.map(tab => {
+        const List = tab === 'purchaseOrder' ? PurchaseOrderList : QuotationList;
+        const active = tab === activeTab;
+        return (
+          <View key={tab} style={active ? styles.tabPage : styles.tabPageHidden}>
+            <List navigation={props.navigation} active={active} />
+          </View>
+        );
+      })}
     </View>
   );
 };
@@ -73,6 +85,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#e0e0e0',
   },
+  tabPage: { flex: 1 },
+  tabPageHidden: { display: 'none' },
   tabItem: {
     flex: 1,
     paddingVertical: 12,

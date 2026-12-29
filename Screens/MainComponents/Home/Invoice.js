@@ -40,6 +40,7 @@ const Invoice = (props) => {
   const [loading, setLoading] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const listRequest = useRef(0);
+  const applied = useRef(null);
   const [noMorePage, setNoMorePage] = useState(false);
   const [isDivisionModalVisible, setIsDivisionModalVisible] = useState(false);
   const [isSalesManModalVisible, setIsSalesManModalVisible] = useState(false);
@@ -99,6 +100,15 @@ const Invoice = (props) => {
   ) => {
     const id = ++listRequest.current;
     setLoadFailed(false);
+    applied.current = { division, keyword };
+    // a newer request replaces this one, so a late reply must not touch the screen
+    const latest = (set) =>
+      set &&
+      ((value) => {
+        if (id === listRequest.current) {
+          set(value);
+        }
+      });
     const UserToken = await AsyncStorage.getItem("access_token");
     try {
       await getInvoiceList(
@@ -106,12 +116,12 @@ const Invoice = (props) => {
         division, // Pass the first division as the parameter
         keyword,
         invoiceList,
-        setInvoiceList,
+        latest(setInvoiceList),
         Page,
-        setPage,
-        setFooterLoading,
-        setNoMorePage,
-        setLoading
+        latest(setPage),
+        latest(setFooterLoading),
+        latest(setNoMorePage),
+        latest(setLoading)
       );
     } catch (e) {
       // shown only while the list is empty, so rows already there stay
@@ -122,6 +132,13 @@ const Invoice = (props) => {
     }
   };
 
+  // Load More and Retry stay on what was last searched, not on what has since
+  // been typed or picked without searching
+  const searchAgain = (rows, page, showLoader) => {
+    const last = applied.current;
+    return getInvoices(last.division, last.keyword, rows, page, showLoader);
+  };
+
   const RenderFootorComponent = () => {
     return invoiceList?.length > 0 ? (
       //Footer View with Load More button
@@ -129,7 +146,7 @@ const Invoice = (props) => {
         <View style={styles.footer}>
           <ButtonWithLoader
             onPress={async () => {
-              await getInvoices(division, keyword, invoiceList, Page);
+              await searchAgain(invoiceList, Page);
             }}
             title={"Load More"}
             loading={footerLoading}
@@ -300,7 +317,7 @@ const Invoice = (props) => {
         <LoadError
           onRetry={() =>
             // without the dropdown list there is nothing to search in yet
-            divisionList?.length ? getInvoices(division, keyword, [], 1, setLoading) : getData()
+            divisionList?.length ? searchAgain([], 1, setLoading) : getData()
           }
         />
       ) : !invoiceList.length > 0 && loading === false ? (

@@ -21,10 +21,11 @@ import {
 import Pdf from "react-native-pdf";
 import SaveButton from "../../CommonComponents/SaveButton";
 import { fonts, W } from "../../../utility/GlobalStyles";
-import RNFetchBlob from "react-native-blob-util";
 import LoaderComponent from "../../CommonComponents/LoaderComponent";
 import useInternetStatus from "../../../hooks/useInternetStatus";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
+import LoadError from '../../CommonComponents/LoadError';
+import downloadPdf from '../../../utility/downloadPdf';
 
 const OrderHtmlInvoiceSales = (props) => {
   //Props
@@ -140,26 +141,7 @@ const OrderHtmlInvoiceSales = (props) => {
     }
   };
 
-  const downloadFile = () => {
-    let options = {
-      fileCache: true,
-      addAndroidDownloads: {
-        description: "downloading file...",
-        notification: true,
-        mime: "application/pdf",
-        useDownloadManager: true,
-      },
-    };
-    return RNFetchBlob.config(options)
-      .fetch("GET", downloadUrl)
-      .then(() => {
-        alert("File Download Successfully.");
-      })
-      .catch((error) => {
-        console.log(error);
-        alert("File download failed. Please try again.");
-      });
-  };
+  const downloadFile = () => downloadPdf(downloadUrl, `Receipt-${OrderId}${ItemId ? `-${ItemId}` : ''}`);
 
   return (
     <View style={styles.container}>
@@ -174,6 +156,8 @@ const OrderHtmlInvoiceSales = (props) => {
       />
       {loading ? (
         <LoaderComponent />
+      ) : !PdfInvoice ? (
+        <LoadError onRetry={() => GetOrderPdf(UserToken)} />
       ) : (
         <View style={styles.container}>
           <Pdf
