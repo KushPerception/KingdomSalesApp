@@ -9,8 +9,6 @@ import App from '../App';
 
 beforeEach(() => {
   jest.useFakeTimers();
-  // the screens' own logging would bury the test result
-  jest.spyOn(console, 'log').mockImplementation(() => {});
 });
 afterEach(() => jest.useRealTimers());
 

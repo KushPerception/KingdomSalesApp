@@ -59,7 +59,6 @@ beforeEach(async () => {
   database.reset();
   mockOnline = true;
   jest.useFakeTimers();
-  jest.spyOn(console, 'log').mockImplementation(() => {});
 });
 afterEach(() => {
   jest.useRealTimers();
