@@ -335,6 +335,8 @@ const MaterialRequestItems = props => {
 
       {!readOnly && !loadFailed && (
         <FabButton
+          // higher than usual, to clear the NEXT button
+          style={styles.fabAboveButton}
           onPress={() =>
             canEdit
               ? props.navigation.navigate('MaterialRequestStockPicker', {
@@ -349,6 +351,7 @@ const MaterialRequestItems = props => {
 };
 
 const styles = StyleSheet.create({
+  fabAboveButton: { bottom: 100 },
   container: { flex: 1, backgroundColor: '#f5f5f5' },
   content: { padding: 16, paddingBottom: 100 },
   emptyText: {

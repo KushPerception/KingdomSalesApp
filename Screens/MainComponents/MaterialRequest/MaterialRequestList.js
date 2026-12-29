@@ -287,7 +287,8 @@ const MaterialRequestList = props => {
 };
 
 const styles = StyleSheet.create({
-  grow: { flexGrow: 1 },
+  // room under the last row for the + button
+  grow: { flexGrow: 1, paddingBottom: 88 },
   container: { flex: 1 },
   dateRow: {
     flexDirection: 'row',

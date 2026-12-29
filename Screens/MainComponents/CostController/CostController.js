@@ -106,7 +106,8 @@ const CostController = props => {
 const styles = StyleSheet.create({
   grow: { flexGrow: 1 },
   container: { flex: 1, backgroundColor: '#f5f5f5', position: 'relative' },
-  listContent: { padding: 12 },
+  // room under the last row for the + button
+  listContent: { padding: 12, paddingBottom: 88 },
 });
 
 export default CostController;

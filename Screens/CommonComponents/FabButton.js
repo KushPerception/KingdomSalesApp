@@ -16,7 +16,7 @@ const FabButton = ({ onPress, disabled, style, iconStyle, icon = '+' }) => (
 const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
-    bottom: 100,
+    bottom: 24,
     right: 24,
     width: 56,
     height: 56,
