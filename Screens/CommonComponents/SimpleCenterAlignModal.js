@@ -23,7 +23,7 @@ export default class SimpleCenterAlignModal extends Component {
   }
 
   render() {
-    const {onRequestClose, transparent, children, height, width} = this.props;
+    const {onRequestClose, children, height, width} = this.props;
     const {modalVisible} = this.state;
 
     return (

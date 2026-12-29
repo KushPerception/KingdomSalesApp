@@ -3,13 +3,11 @@ import {
   View,
   Text,
   StyleSheet,
-  Dimensions,
   TouchableOpacity,
   KeyboardAvoidingView,
   ScrollView,
   Image,
   Keyboard,
-  Alert,
   Platform,
 } from 'react-native';
 import {
@@ -32,7 +30,6 @@ import { fonts, W } from '../../../utility/GlobalStyles';
 const moment = require('moment');
 import ModalShade from 'react-native-modal';
 import LoginButton from '../../CommonComponents/LoginButton';
-const { width, height } = Dimensions.get('window');
 import Strings from '../../../utility/strings';
 import {
   GetAllDivisions,
@@ -85,7 +82,6 @@ const UpdateProducts = props => {
       : moment().format(),
   );
   const [DivisionList, setDivisionList] = useState([]);
-  const [StockList, setStockList] = useState([]);
   const [keyboardStatus, setKeyboardStatus] = useState(undefined);
   const [UserToken, setUserToken] = useState(null);
   const [DivisionEmptyError, setDivisionEmptyError] = useState('');
@@ -171,12 +167,8 @@ const UpdateProducts = props => {
     navigation.navigate('Home');
   };
 
-  const StockCallback = (response, Division) => {
-    const StockListArray = response?.data.map(item => {
-      return { label: item.STOCKCODE, value: item.STOCKNAME };
-    });
-    setStockList(StockListArray);
-  };
+  // the stock list is not shown here
+  const StockCallback = () => {};
 
   const DivisionCallBack = response => {
     let res = response?.data.map((item, index) => {
@@ -948,7 +940,6 @@ const styles = StyleSheet.create({
     borderColor: whiteColor,
     borderWidth: 0.5,
     paddingLeft: 10,
-    justifyContent: 'center',
     marginTop: 10,
     height: 35,
     borderLeftColor: whiteColor,
@@ -966,7 +957,6 @@ const styles = StyleSheet.create({
     borderColor: whiteColor,
     borderWidth: 0.5,
     paddingLeft: 10,
-    justifyContent: 'center',
     marginTop: 10,
     height: 60,
     borderLeftColor: whiteColor,

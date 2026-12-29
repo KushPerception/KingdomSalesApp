@@ -22,7 +22,7 @@ const CostController = props => {
   const tokenRef = useRef(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  const { list, loading, footerLoading, error, retry, search, loadMore, refresh, sync } = usePaginatedList({
+  const { list, loading, footerLoading, error, retry, loadMore, refresh, sync } = usePaginatedList({
     fetchPage: (filters, page) =>
       fetchLandingCostList(tokenRef.current, filters, page),
   });

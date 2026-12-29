@@ -79,10 +79,7 @@ const Invoice = (props) => {
   const [invoiceList, setInvoiceList] = useState([]);
   const [divisionList, setdivisionList] = useState([]);
   const [division, setdivision] = useState("");
-  const [salesManList, setSalesManList] = useState([]);
-  const [salesMan, setSalesMan] = useState("");
   const [keyword, setKeyword] = useState("");
-  const [UserToken, setUserToken] = useState("");
   const [Page, setPage] = useState(1);
   const [footerLoading, setFooterLoading] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -91,7 +88,6 @@ const Invoice = (props) => {
   const applied = useRef(null);
   const [noMorePage, setNoMorePage] = useState(false);
   const [isDivisionModalVisible, setIsDivisionModalVisible] = useState(false);
-  const [isSalesManModalVisible, setIsSalesManModalVisible] = useState(false);
 
 
   useEffect(() => {
@@ -104,7 +100,6 @@ const Invoice = (props) => {
     try {
       const UserToken = await AsyncStorage.getItem("access_token");
       if (UserToken !== null) {
-        setUserToken(UserToken);
 
         // Fetch division list
         const divisionResponse = await getDivisionList(UserToken);
@@ -356,22 +351,6 @@ export default Invoice;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  filterContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    margin: 10,
-  },
-  keywordInput: {
-    flex: 1,
-    marginLeft: 10,
-    marginRight: 10,
-    height: 40,
-    borderColor: "gray",
-    borderWidth: 1,
-    borderRadius: 5,
-    paddingHorizontal: 10,
   },
   footer: {
     padding: 10,

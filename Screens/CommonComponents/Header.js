@@ -64,9 +64,7 @@ const ConnectionBadge = ({ InternetStatus }) => {
 const Header = (props) => {
   let {
     Title,
-    RightIcon,
     onPressRight,
-    OnlyLogo = true,
     OnlyTitle,
     BackTitle,
     onBackPress,

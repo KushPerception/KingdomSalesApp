@@ -1,9 +1,9 @@
 import React from 'react'
 import {View,Text,StyleSheet, Dimensions} from 'react-native'
-import {W,H,fonts} from '../../../utility/GlobalStyles'
+import {fonts} from '../../../utility/GlobalStyles'
 import Card from '../../CommonComponents/Card'
 import {darkGreyTextColor, lightGreyTextColor, RedTextColor} from '../../../utility/colors'
-const {width,height} = Dimensions.get('window')
+const {width} = Dimensions.get('window')
 import { useNavigation } from '@react-navigation/native';
 const moment = require('moment');
 

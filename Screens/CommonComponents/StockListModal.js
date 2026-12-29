@@ -34,7 +34,6 @@ const StockListModal = (props) => {
     Division,
     CloseStockModal,
     SetStockNameFunc,
-    StockData,
     CreditOrder,
     CustomerName,
     SiteName,

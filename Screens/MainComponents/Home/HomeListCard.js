@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   Alert,
 } from "react-native";
-import { W, H, fonts } from "../../../utility/GlobalStyles";
+import { W, fonts } from "../../../utility/GlobalStyles";
 import Card from "../../CommonComponents/Card";
 import {
   BlackColor,
@@ -27,7 +27,7 @@ import SimpleCenterAlignModal from "../../CommonComponents/SimpleCenterAlignModa
 import SaveButton from "../../CommonComponents/SaveButton";
 import AppTextInput from '../../CommonComponents/AppTextInput';
 
-const { width, height } = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 
 const HomeListCard = (props) => {
   const navigation = useNavigation();
@@ -36,20 +36,8 @@ const HomeListCard = (props) => {
   let { OrderListItem, UserToken, GetDataCallFunc } = props;
 
   //State
-  const [TimeUpMessage, setTimeUpMessage] = useState("");
-  const [TodayDate, setTodayDate] = useState(new Date());
-  const [ScheduleDateTime, setScheduleDateTime] = useState(new Date());
   const [DeleteRemark, setDeleteRemark] = useState("");
   //Function
-
-  useEffect(() => {
-    let ScheduleDateTime =
-      OrderListItem?.SCHEDULEDATE + "T" + OrderListItem?.SCHEDULETIME;
-    let todayDate = moment().format();
-    let MomentTime = moment(ScheduleDateTime).format();
-    setTodayDate(todayDate);
-    setScheduleDateTime(MomentTime);
-  }, []);
 
   const OnClickOrderCard = (OrderListItem) => {
     if (OrderListItem?.POSTED == 1) {
@@ -58,7 +46,6 @@ const HomeListCard = (props) => {
         UpdateProduct: false,
         isSubmitted: OrderListItem?.SUBMITTED,
       });
-      setTimeUpMessage(Strings.TimeUpMessage);
     } else {
       navigation.navigate("UpdateOrders", {
         OrderListItem,

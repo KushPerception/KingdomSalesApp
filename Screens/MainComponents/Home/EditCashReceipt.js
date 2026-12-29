@@ -17,7 +17,7 @@ import {
   getPaymentModeList,
   updateCashReceipt,
 } from "../../../utility/ApiHelpers/StagingApis";
-import { BlackColor, lightGreyTextColor } from "../../../utility/colors";
+import { lightGreyTextColor } from "../../../utility/colors";
 import HeaderComponent from "../../CommonComponents/Header";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
 import moment from "moment";
@@ -93,7 +93,7 @@ const EditCashReceipt = (props) => {
     cashReceipt.CusType != null ? cashReceipt.CusType : ""
   );
 
-  const [editForm, setEditForm] = useState(false);
+  const [editForm] = useState(false);
 
 
   useEffect(() => {
@@ -594,22 +594,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  filterContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    margin: 10,
-  },
-  keywordInput: {
-    flex: 1,
-    marginLeft: 10,
-    marginRight: 10,
-    height: 40,
-    borderColor: "gray",
-    borderWidth: 1,
-    borderRadius: 5,
-    paddingHorizontal: 10,
-  },
   footer: {
     padding: 10,
     justifyContent: "center",
@@ -649,7 +633,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   DateButtonStyle: {
-    borderColor: BlackColor,
     marginLeft: 10,
     marginRight: 10,
     height: 40,

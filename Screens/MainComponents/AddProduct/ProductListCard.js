@@ -22,7 +22,7 @@ import {
 import Strings from "../../../utility/strings";
 import Card from "../../CommonComponents/Card";
 const moment = require("moment");
-const { width, height } = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 
 import { useNavigation } from "@react-navigation/native";
 import { PrintIcon } from "../../../Images";
@@ -429,7 +429,6 @@ const styles = StyleSheet.create({
     borderColor: whiteColor,
     borderWidth: 0.5,
     paddingLeft: 10,
-    justifyContent: "center",
     marginTop: 10,
     height: 35,
     borderLeftColor: whiteColor,

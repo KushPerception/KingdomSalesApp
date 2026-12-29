@@ -10,7 +10,6 @@ useEffect(() => {
   }, [])
 
     const printDineInReceipt= async ()=>{
-        const S1=30;
         const S2=24;
         try{
         if(SunmiInnerPrinter.hasPrinter){

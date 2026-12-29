@@ -38,7 +38,6 @@ const ResetMPIN = props => {
   const [pin, setPin] = useState('');
   const [isFocused, setIsFocused] = useState(false);
   const [hasError, setHasError] = useState(false);
-  const [UserAsyncMPin, setUserAsyncMPin] = useState(null);
   const [UserRoleType, setUserRoleType] = useState(null);
 
   useEffect(() => {
@@ -47,7 +46,6 @@ const ResetMPIN = props => {
 
   const getAsyncData = async () => {
     const response = await AsyncStorage.multiGet(['UserMPIN', 'UserType']);
-    setUserAsyncMPin(response[0][1]);
     setUserRoleType(response[1][1]);
   };
 

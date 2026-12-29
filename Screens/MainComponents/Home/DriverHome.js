@@ -1,9 +1,8 @@
 import React, {useState, useEffect} from 'react'
-import {View,Text,StyleSheet,FlatList,Image, TouchableOpacity} from 'react-native'
+import {View,Text,StyleSheet,FlatList} from 'react-native'
 import {  whiteColor } from '../../../utility/colors'
 import Header from '../../CommonComponents/Header'
 import ListSeparator from '../../CommonComponents/ListSeparator'
-import {AddGradientIcon} from '../../../Images/index'
 import HomeListCard from './HomeListCard'
 
 let OrderList= [

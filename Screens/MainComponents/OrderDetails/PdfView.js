@@ -1,5 +1,5 @@
 import React from 'react'
-import {View,Text,StyleSheet,Dimensions} from 'react-native'
+import {View,StyleSheet,Dimensions} from 'react-native'
 import { whiteColor } from '../../../utility/colors'
 import Pdf from 'react-native-pdf';
 

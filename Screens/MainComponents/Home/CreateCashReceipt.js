@@ -17,11 +17,11 @@ import {
   getCompaniesList,
   getPaymentModeList,
 } from "../../../utility/ApiHelpers/StagingApis";
-import { BlackColor, lightGreyTextColor } from "../../../utility/colors";
+import { lightGreyTextColor } from "../../../utility/colors";
 import HeaderComponent from "../../CommonComponents/Header";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
 import moment from "moment";
-import { fonts, W } from "../../../utility/GlobalStyles";
+import { fonts } from "../../../utility/GlobalStyles";
 import DatePicker from 'react-native-date-picker';
 import CompanyDropdownComponent from "../../CommonComponents/CompanyDropdownComponent";
 import PaymentModeDropdowncomponent from "../../CommonComponents/PaymentModeDropdowncomponent";
@@ -60,7 +60,7 @@ const CreateCashReceipt = (props) => {
   const [CashOrder, setCashOrder] = useState(true);
   const [CreditOrder, setCreditOrder] = useState(false);
   const [tempOrderType, setTempOrderType] = useState("");
-  const [editForm, setEditForm] = useState(false);
+  const [editForm] = useState(false);
 
   useEffect(() => {
     getData();
@@ -551,22 +551,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  filterContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    margin: 10,
-  },
-  keywordInput: {
-    flex: 1,
-    marginLeft: 10,
-    marginRight: 10,
-    height: 40,
-    borderColor: "gray",
-    borderWidth: 1,
-    borderRadius: 5,
-    paddingHorizontal: 10,
-  },
   footer: {
     padding: 10,
     justifyContent: "center",
@@ -606,7 +590,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   DateButtonStyle: {
-    borderColor: BlackColor,
     marginLeft: 10,
     marginRight: 10,
     height: 40,

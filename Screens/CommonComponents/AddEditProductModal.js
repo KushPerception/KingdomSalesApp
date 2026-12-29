@@ -4,14 +4,12 @@ import {
   View,
   Text,
   StyleSheet,
-  Dimensions,
   Platform,
   TouchableOpacity,
   KeyboardAvoidingView,
   ScrollView,
   Image,
   Keyboard,
-  Alert,
 } from "react-native";
 import {
   darkGreyTextColor,
@@ -32,14 +30,11 @@ import ListSeparator from "../CommonComponents/ListSeparator";
 import { fonts, W } from "../../utility/GlobalStyles";
 const moment = require("moment");
 import ModalShade from "react-native-modal";
-import SaveButton from "../CommonComponents/SaveButton";
-const { width, height } = Dimensions.get("window");
 import Strings from "../../utility/strings";
 import { GetAllDivisions } from "../../utility/ApiHelpers/StagingApis";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import StockListModal from "./StockListModal";
 import LoginButton from "../CommonComponents/LoginButton";
-import { formatPrice } from "../../utility/helpers";
 import LoaderComponent from "./LoaderComponent";
 import AppTextInput from './AppTextInput';
 import LoadError from './LoadError';
@@ -107,7 +102,6 @@ const AddEditProductModal = (props) => {
   const [DivisionList, setDivisionList] = useState([]);
   const [divisionsLoading, setDivisionsLoading] = useState(false);
   const [divisionsFailed, setDivisionsFailed] = useState(false);
-  const [StockList, setStockList] = useState([]);
   const [keyboardStatus, setKeyboardStatus] = useState(undefined);
   const [UserToken, setUserToken] = useState(null);
   const [StockCode, setStockCode] = useState(
@@ -115,14 +109,13 @@ const AddEditProductModal = (props) => {
       ? EditProductListItem?.STOCKCODE
       : "Select Stock"
   );
-  const [ProductSrNo, setProductSrNo] = useState(
+  const [ProductSrNo] = useState(
     EditProductListItem?.SLNO ? EditProductListItem?.SLNO : ""
   );
   const [DivisionNameError, setDivisionNameError] = useState("");
   const [StockNameError, setStockNameError] = useState("");
   const [QuantityError, setQuantityError] = useState("");
   const [DiscountError, setDiscountError] = useState("");
-  const [RemarkError, setRemarkError] = useState("");
   const [DateTimeError, setDateTimeError] = useState("");
   const [StockPrice, setStockPrice] = useState(
     EditProductListItem ? EditProductListItem?.Rate : "0.000"
@@ -782,7 +775,6 @@ const styles = StyleSheet.create({
     borderColor: whiteColor,
     borderWidth: 0.5,
     paddingLeft: 10,
-    justifyContent: "center",
     marginTop: 10,
     height: 35,
     borderLeftColor: whiteColor,
@@ -800,7 +792,6 @@ const styles = StyleSheet.create({
     borderColor: whiteColor,
     borderWidth: 0.5,
     paddingLeft: 10,
-    justifyContent: "center",
     marginTop: 10,
     height: 60,
     borderLeftColor: whiteColor,

@@ -31,11 +31,9 @@ const CustomerListModal = props => {
     CloseCustomerModal,
     SetCustomerDetailsFunc,
     GetOrderType,
-    OtherCustomer,
   } = props;
 
   // states
-  const [UserToken, setUserToken] = useState(null);
   const [customerList, setCustomerList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [customername, setCustomername] = useState('');
@@ -58,7 +56,6 @@ const CustomerListModal = props => {
       const UserToken = await AsyncStorage.getItem('access_token');
       setLoading(true);
       if (UserToken !== null) {
-        setUserToken(UserToken);
         loadCustomerData(
           customername,
           customerList,

@@ -17,7 +17,7 @@ import {
   lightGreyTextInputColor,
   primaryColor,
 } from '../../../utility/colors';
-import { W, H, fonts } from '../../../utility/GlobalStyles';
+import { W, fonts } from '../../../utility/GlobalStyles';
 import HeaderComponent from '../../CommonComponents/Header';
 const moment = require('moment');
 import { CheckedIcon, CalenderIcon } from '../../../Images/index';
@@ -38,7 +38,6 @@ const { width } = Dimensions.get('window');
 const UpdateOrders = props => {
   // Props
   const UpdateOrder = props.route.params?.OrderListItem;
-  const UpdateProduct = props.route.params?.UpdateProduct;
   const isSubmitted = props.route.params?.isSubmitted;
 
   // Effect
@@ -49,7 +48,6 @@ const UpdateOrders = props => {
   const getData = async () => {
     try {
       const UserToken = await AsyncStorage.getItem('access_token');
-      const UserInfo = await AsyncStorage.getItem('userinfo');
 
       if (UserToken !== null) {
         setUserToken(UserToken);
@@ -81,19 +79,18 @@ const UpdateOrders = props => {
   const [PhoneNo, setPhoneNo] = useState(
     UpdateOrder ? UpdateOrder.PHONENO : 'Phone No',
   );
-  const [Site, setSite] = useState(UpdateOrder ? UpdateOrder.SITENAME : '');
-  const [SalesMan, setSalesMan] = useState(
+  const [Site] = useState(UpdateOrder ? UpdateOrder.SITENAME : '');
+  const [SalesMan] = useState(
     UpdateOrder ? UpdateOrder.AddedBy : 'Sales Person',
   );
-  const [CashOrder, setCashOrder] = useState(false);
-  const [CreditOrder, setCreditOrder] = useState(
+  const [CreditOrder] = useState(
     UpdateOrder?.ORDERTYPE === 'CREDIT' ? true : false,
   );
   const [Index1, setIndex1] = useState(true);
   const [Index2, setIndex2] = useState(false);
   const [CustomerModal, setCustomerModal] = useState(false);
   const [UserToken, setUserToken] = useState('');
-  const [OrderType, setOrderType] = useState(
+  const [OrderType] = useState(
     UpdateOrder ? UpdateOrder.ORDERTYPE : null,
   );
   const [InternetStatus, setInternetStatus] = useInternetStatus();
@@ -162,21 +159,6 @@ const UpdateOrders = props => {
     }
   };
 
-  const onClickOrderType = OrderType => {
-    if (OrderType === 'Cash') {
-      setCashOrder(!CashOrder);
-      setCreditOrder(false);
-      setCustomerModal(true);
-    } else if (OrderType === 'Credit') {
-      setCreditOrder(!CreditOrder);
-      setCashOrder(false);
-      setCustomerModal(true);
-    } else {
-      setCreditOrder(false);
-      setCashOrder(false);
-      setCustomerModal(false);
-    }
-  };
 
   const onAddMore = () => {
     setProductData([
@@ -372,7 +354,6 @@ const styles = StyleSheet.create({
     borderColor: whiteColor,
     borderWidth: 0.5,
     paddingLeft: 10,
-    justifyContent: 'center',
     marginTop: 10,
     height: 30,
     borderLeftColor: whiteColor,

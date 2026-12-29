@@ -4,14 +4,12 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Dimensions,
 } from "react-native";
 import { primaryColor, whiteColor } from "../../utility/colors";
-import { W, H, fonts } from "../../utility/GlobalStyles";
+import { W, fonts } from "../../utility/GlobalStyles";
 
 import useTapGuard from "../../hooks/useTapGuard";
 
-const { width, height } = Dimensions.get("window");
 
 const LoginButton = (props) => {
   //Props

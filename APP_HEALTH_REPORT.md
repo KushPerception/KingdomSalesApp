@@ -11,8 +11,8 @@ First written on 24 Dec 2026 against commit 1aa14d4.
 | Check | Result |
 |---|---|
 | Release JS bundle, iOS and Android | Builds |
-| ESLint | 54 errors, 632 warnings (33 hook dependency, 28 components defined during render, 21 duplicate keys; many are style-only) |
-| Project's Jest test | Passes (`npm test`). 17 tests cover app start, ordering (add item and submit), login and the offline driver cache, with the server, database and native modules replaced by stand-ins |
+| ESLint | 32 errors (all hook dependency), 514 warnings (28 components defined during render; most are style-only). Duplicate keys and unused variables are cleared |
+| Project's Jest test | Passes (`npm test`). 70 tests cover opening each recently changed screen, app start, ordering (add item and submit), login, delivery signing and the offline driver cache, with the server, database and native modules replaced by stand-ins |
 | Fixes | Checked in code and, where practical, with temporary automated tests that use a simulated server and database. These tests were not kept in the project |
 | Screen-by-screen code trace | Done on 24 Dec |
 | Run on a device or simulator, profiling | **Not done** |
@@ -46,7 +46,7 @@ All 13 items are fixed and committed. They are not yet tested on a device. The "
 |---|---|---|
 | Splash, MPIN, Reset MPIN | Good | Minor extra effect |
 | Login | Minor | Network failure now shows a message. Password is still stored in plain text |
-| Home order list | Fixed | Each card holds unused state and an extra effect |
+| Home order list | Fixed | None found |
 | Cash receipts, Invoices | Fixed | None found |
 | Invoice, receipt and delivery note PDFs | Fixed | iPhone Download needs a device check |
 | Product list, add/edit item | Fixed | None found |
@@ -63,7 +63,7 @@ Judged from code, not measured.
 
 - **Fixed:** the product list no longer reloads when the add-item popup is closed without sending anything, and driver "load more" no longer rewrites the whole offline cache.
 - **Fixed:** typing in the search boxes of cash receipts, invoices and purchase orders, or in the add-item popup, no longer re-renders the rows or product cards behind it.
-- **Extra `useState` / `useEffect`:** present in Home cards, Schedule order, Update Orders and the edit-item popup. Low user impact.
+- **Extra `useState` / `useEffect`:** present in Schedule order and Update Orders. Low user impact. The unread values in Home cards and the edit-item popup are removed.
 - **Recent FlatList to View change:** no meaningful cost.
 - **Leaks:** none of note found.
 
@@ -90,4 +90,4 @@ Judged from code, not measured.
    - Weak network and offline: ordering, delivery signing, login and logout.
 2. Decide how to store the login password (a change may affect the MPIN login).
 3. Confirm the unreachable screens are intended.
-4. Unused-code cleanup, lint errors, more automated tests.
+4. Unused files, remaining lint errors, more automated tests.

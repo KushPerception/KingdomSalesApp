@@ -34,7 +34,6 @@ const ResendView = (props) => {
   const [Email3, setEmail3] = useState("");
   const [EmailError, setEmailError] = useState("");
   const [loading, setloading] = useState(true);
-  const [EmailsList, setEmailsList] = useState([]);
   const [Input3Focus, setInput3Focus] = useState(false);
   const [Input1Focus, setInput1Focus] = useState(false);
   const [Input2Focus, setInput2Focus] = useState(false);
@@ -62,7 +61,6 @@ const ResendView = (props) => {
 
   const CustomerEmailsCallBack = (response) => {
     console.log("Api call back after response", response);
-    setEmailsList(response?.data);
     // setEmail(response?.data?.customer_email_1 || "delivery@kingdom.bh");
     setEmail2(response?.data?.customer_email_1);
     setEmail3(response?.data?.customer_email_2);

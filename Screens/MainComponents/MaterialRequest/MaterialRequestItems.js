@@ -25,7 +25,6 @@ import LoadError from '../../CommonComponents/LoadError';
 const MaterialRequestItems = props => {
   const {
     mrNo,
-    mrDate,
     division,
     dept,
     plant,

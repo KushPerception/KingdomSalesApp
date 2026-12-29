@@ -1,9 +1,8 @@
 import React from 'react'
-import {View,Text, TouchableOpacity, StyleSheet,Dimensions} from 'react-native'
+import {View,Text, TouchableOpacity, StyleSheet} from 'react-native'
 import { primaryColor, whiteColor } from '../../utility/colors'
 import useTapGuard from '../../hooks/useTapGuard'
-const {width,height} = Dimensions.get('window')
-import {W,H, fonts} from '../../utility/GlobalStyles'
+import {W,fonts} from '../../utility/GlobalStyles'
 
 const SaveButton = (props) => {
     let{title, onPress, BgColor, borderColor,TitleColor} = props

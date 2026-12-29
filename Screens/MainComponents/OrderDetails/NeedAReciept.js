@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   View,
-  Text,
   StyleSheet,
-  Image,
   Dimensions,
   Alert,
   ActivityIndicator,
@@ -23,7 +21,6 @@ const NeedAReciept = (props) => {
 
   //States
   const [loading, setloading] = useState(true);
-  const [UserToken, setUserToken] = useState("");
   const [PdfInvoice, setPdfInvoice] = useState("");
   const [ReceiptData, setReceiptData] = useState("");
   const [InternetStatus] = useInternetStatus();
@@ -44,7 +41,6 @@ const NeedAReciept = (props) => {
     try {
       await AsyncStorage.multiGet(["access_token", "userinfo"]).then(
         (response) => {
-          setUserToken(response[0][1]);
           if (InternetStatus) {
             GetOrderPdf(response[0][1]);
           } else {
@@ -96,11 +92,10 @@ const NeedAReciept = (props) => {
       LPO,
     } = receiptData?.order;
 
-    let { NAME: CustomerName, SIGNATURE: CustomerSignature } = CUSTOMER;
+    let { NAME: CustomerName } = CUSTOMER;
 
-    let { NAME: Drivername, SIGNATURE: Driversignature } = DRIVER;
+    let { NAME: Drivername } = DRIVER;
 
-    const S1 = 30;
     const S2 = 24;
     try {
       if (SunmiInnerPrinter.hasPrinter) {

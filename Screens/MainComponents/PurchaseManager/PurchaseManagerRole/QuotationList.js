@@ -25,13 +25,6 @@ import LoadError from '../../../CommonComponents/LoadError';
 
 const SEARCH_BY_OPTIONS = ['MRNO', 'Stock Code'];
 const STATUS_OPTIONS = ['Pending', 'Approved', 'Rejected'];
-const DEFAULT_FILTERS = {
-  mrno: '',
-  stock_code: '',
-  from_date: '',
-  to_date: '',
-  status: 'pending',
-};
 
 const QuotationList = ({ navigation, active = true }) => {
   const tokenRef = useRef(null);

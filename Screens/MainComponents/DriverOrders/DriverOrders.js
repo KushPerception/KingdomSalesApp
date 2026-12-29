@@ -1,5 +1,5 @@
 // DriverOrders.js
-import React, { useEffect, useState, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { Alert, DeviceEventEmitter, StyleSheet, View } from "react-native";
 import { BlackColor, whiteColor } from "../../../utility/colors";
 import DriverOrderList from "./DriverOrderList";
@@ -22,7 +22,6 @@ import { useFocusEffect } from "@react-navigation/native";
 const Tab = createMaterialTopTabNavigator();
 
 const DriverOrders = (props) => {
-  const { navigation } = props;
 
   const [InternetStatus] = useInternetStatus();
   const [UserToken, setUserToken] = useState("");

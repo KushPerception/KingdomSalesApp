@@ -19,7 +19,7 @@ import {
   BlackColor,
   primaryColor,
 } from "../../../utility/colors";
-import { W, H, fonts } from "../../../utility/GlobalStyles";
+import { W, fonts } from "../../../utility/GlobalStyles";
 import HeaderComponent from "../../CommonComponents/Header";
 const moment = require("moment");
 import {
@@ -38,8 +38,6 @@ import Strings from "../../../utility/strings";
 import CustomerSiteModall from "../../CommonComponents/CustomerSiteModal";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  GetAllOrders,
-  getVatPercentage,
   SendCustomerDetailtToServer,
   UpdateZeroVat,
   ValidateCustomers,
@@ -50,7 +48,7 @@ import useInternetStatus from "../../../hooks/useInternetStatus";
 import OfflineNotice from "../../CommonComponents/OfflineNotice";
 import AppTextInput from '../../CommonComponents/AppTextInput';
 
-const { width, height } = Dimensions.get("window");
+const { width } = Dimensions.get("window");
 
 const AddEditScheduleOrder = (props) => {
   const NewCustomerObject = props.route.params?.NewCustomerObject;
@@ -107,7 +105,6 @@ const AddEditScheduleOrder = (props) => {
   const [SiteError, setSiteError] = useState("");
   const [toggleCheckBox, setToggleCheckBox] = useState(false);
   const [toggleTransactionFee, setToggleTansactionFee] = useState(false);
-  const [VATPercentage, setVATPercentage] = useState(0);
   const [showAllSites, setShowAllSites] = useState(false);
   const [loading, setLoading] = useState(false);
   const [InternetStatus, setInternetStatus] = useInternetStatus();
@@ -178,20 +175,7 @@ const AddEditScheduleOrder = (props) => {
   };
 
   //Validation form
-  const validateEmail = (email) => {
-    var re =
-      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-    return re.test(email);
-  };
 
-  const validatePhone = (phoneno) => {
-    console.log(phoneno.length, phoneno);
-    if (phoneno.length < 20 && phoneno.length > 0 && phoneno != "Phone No") {
-      return true;
-    } else {
-      return false;
-    }
-  };
 
   const ValidationForm = (
     CustomerName,
@@ -399,10 +383,6 @@ const AddEditScheduleOrder = (props) => {
     ]);
   };
 
-  const OnHandleRemove = (item) => {
-    let filteredList = ProductData.filter((x) => x !== item);
-    setProductData([...filteredList]);
-  };
 
   const OnClickOtherCustomers = () => {
     resetSite();
@@ -462,7 +442,6 @@ const AddEditScheduleOrder = (props) => {
 
   const toggleVatPercentage = (newValue) => {
     setToggleCheckBox(newValue);
-    setVATPercentage(newValue);
     // if (newValue === true) {
     //   setVATPercentage(0);
     // } else {
@@ -943,7 +922,6 @@ const styles = StyleSheet.create({
     borderColor: whiteColor,
     borderWidth: 0.5,
     paddingLeft: 10,
-    justifyContent: "center",
     marginTop: 10,
     height: 30,
     borderLeftColor: whiteColor,

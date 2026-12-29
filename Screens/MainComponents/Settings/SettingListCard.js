@@ -1,6 +1,6 @@
 import React from 'react'
 import {View,Text,StyleSheet,TouchableOpacity,Image} from 'react-native'
-import { lightGreyColor, lightGreyTextColor, lightGreyTextInputColor, saperatorColor } from '../../../utility/colors'
+import { lightGreyColor, lightGreyTextInputColor } from '../../../utility/colors'
 import {ForwardGreyIcon} from '../../../Images/index'
 import { fonts } from '../../../utility/GlobalStyles'
 const SettingListCard = (props) => {

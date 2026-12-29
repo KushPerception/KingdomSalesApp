@@ -159,3 +159,21 @@ test('pressing Submit twice on a slow network sends one order', async () => {
   await settle();
   expect(goHome).toHaveBeenCalledTimes(1);
 });
+
+test.each([
+  ['Save', false],
+  ['Add', true],
+])('the %s button in the popup sends the item', async (label, staysOpen) => {
+  serve({ POST: () => reply({}) });
+  const { screen, list } = await open();
+  await fillItem(list);
+  await act(async () => {
+    list.setState({ ScheduleDate: new Date(Date.now() + 86400000) });
+  });
+  requests = [];
+
+  await press(screen, label);
+
+  expect(sent('POST')).toHaveLength(1);
+  expect(list.state.modalVisible).toBe(staysOpen);
+});

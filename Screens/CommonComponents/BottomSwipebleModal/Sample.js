@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import BottomSwipebleModal from './BottomSwipebleModal';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
 
 const Sample = props => {
   const bottomSheet = useRef();

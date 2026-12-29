@@ -74,7 +74,6 @@ const CreateLandingCost = props => {
 
   // ── form state ──
   const [lcno, setLcno] = useState('');
-  const [slno, setSlno] = useState(null);
   const [lcDate, setLcDate] = useState('');
   const [supRefNo, setSupRefNo] = useState('');
   const [supplierCode, setSupplierCode] = useState('');
@@ -161,7 +160,6 @@ const CreateLandingCost = props => {
     console.log('[CreateLandingCost] generateLandingCost: response =', JSON.stringify(json, null, 2));
     if (!json.success) throw new Error(json.message ?? 'Generate failed');
     setLcno(json.data.lcno ?? json.data.LCNO);
-    setSlno(json.data.slno ?? json.data.SLNO);
     setLcDate(json.data.lcdate ?? json.data.LCDATE ?? '');
     console.log('[CreateLandingCost] generateLandingCost: LCNO =', json.data.LCNO, '| SLNO =', json.data.SLNO);
   };
@@ -226,7 +224,6 @@ const CreateLandingCost = props => {
   const prefillForm = item => {
     console.log('[CreateLandingCost] prefillForm:', JSON.stringify(item, null, 2));
     setLcno(item.lcno ?? item.LCNO ?? '');
-    setSlno(item.slno ?? item.SLNO ?? null);
     setLcDate(item.lcdate ?? item.LCDATE ?? '');
     setSupRefNo(item.suprefno ?? item.SUPREFNO ?? '');
     setSupplierCode(item.supcode ?? item.SUPCODE ?? '');

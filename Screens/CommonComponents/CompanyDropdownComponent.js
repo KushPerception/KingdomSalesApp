@@ -13,7 +13,7 @@ import {
 const CompanyDropdownComponent = (props) => {
   const { companyList, isModalVisible, setIsModalVisible, onSelectDivision } =
     props;
-  const [searchText, setSearchText] = useState("");
+  const [searchText] = useState("");
 
   const toggleModal = () => {
     setIsModalVisible(!isModalVisible);

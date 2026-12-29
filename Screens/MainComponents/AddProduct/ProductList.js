@@ -244,7 +244,6 @@ export class ProductList extends Component {
   onChanggeTime = (selectedValue) => {
     console.log("Selected Value", selectedValue);
     console.log("moment time", moment(selectedValue).format("HH:mm:ss"));
-    let selectedmomenttime = moment(selectedValue).format("HH:mm:ss");
 
     this.setState({ ShowTimePicker: false });
     this.setState({ OrderTime: selectedValue });
@@ -744,7 +743,6 @@ export class ProductList extends Component {
       IceSpec,
       PumpSpecs,
       PipeFixing,
-      Transport,
       Quantity,
       Discount, // added new
       DiscountEmptyError, // added new
@@ -753,16 +751,12 @@ export class ProductList extends Component {
       ShowScheduleDatePicker,
       Remark,
       keyboardStatus = false,
-      StockCode,
       setloading,
-      Save,
       DivisionEmptyError,
       StockEmptyError,
       QuantityEmptyError,
       ScheduleDateTimeError,
-      ValidDate,
       StockPrice,
-      TotalCost,
       OrderDetail,
       addLoader,
     } = this.state;
@@ -1314,7 +1308,7 @@ export class ProductList extends Component {
                           Quantity,
                           Remark,
                           Discount,
-                          (Save = true)
+                          true
                         )
                       }
                       BgColor={whiteColor}
@@ -1334,7 +1328,7 @@ export class ProductList extends Component {
                           Quantity,
                           Remark,
                           Discount,
-                          (Save = false)
+                          false
                         )
                       }
                       title={"Add"}
@@ -1422,7 +1416,6 @@ const styles = StyleSheet.create({
     borderColor: whiteColor,
     borderWidth: 0.5,
     paddingLeft: 10,
-    justifyContent: "center",
     marginTop: 10,
     height: 35,
     borderLeftColor: whiteColor,
@@ -1440,7 +1433,6 @@ const styles = StyleSheet.create({
     borderColor: whiteColor,
     borderWidth: 0.5,
     paddingLeft: 10,
-    justifyContent: "center",
     marginTop: 10,
     height: 60,
     borderLeftColor: whiteColor,

@@ -27,11 +27,10 @@ import AppTextInput from './AppTextInput';
 import LoadError from './LoadError';
 
 const CustomerSiteModal = (props) => {
-  let { CloseSiteModal, OtherSite, ClickSiteName, orderType, customerCode } =
+  let { CloseSiteModal, ClickSiteName, orderType, customerCode } =
     props;
 
   // states
-  const [userToken, setUserToken] = useState(null);
   const [siteList, setSiteList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [siteName, setSiteName] = useState("");
@@ -53,7 +52,6 @@ const CustomerSiteModal = (props) => {
       const UserToken = await AsyncStorage.getItem("access_token");
       setLoading(true);
       if (UserToken !== null) {
-        setUserToken(UserToken);
         loadSiteData(siteName, siteList, page, searchList, setLoading);
       }
     } catch (e) {
@@ -110,10 +108,6 @@ const CustomerSiteModal = (props) => {
     }
   };
 
-  const OnPressOthers = () => {
-    CloseSiteModal();
-    OtherSite();
-  };
 
   const OnClickCloseModal = async () => {
     clearInput();

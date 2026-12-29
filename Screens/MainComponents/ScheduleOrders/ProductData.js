@@ -21,13 +21,12 @@ import {
   CheckedTickIcon,
 } from '../../../Images/index';
 import ListSeparator from '../../CommonComponents/ListSeparator';
-import { AddGradientIcon } from '../../../Images/index';
 import AppTextInput from '../../CommonComponents/AppTextInput';
 
 const moment = require('moment');
 
 const ProductData = props => {
-  let { ProductItem, ProductIndex, RemoveItem, onAddMoreFunc } = props;
+  let { ProductItem, ProductIndex, RemoveItem } = props;
 
   //Divisions
 

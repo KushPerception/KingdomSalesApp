@@ -1,6 +1,6 @@
 // PaymentModeDropdowncomponent.js
 // DropDown Picker Component
-import React, { useState } from "react";
+import React from "react";
 import {
   FlatList,
   Modal,

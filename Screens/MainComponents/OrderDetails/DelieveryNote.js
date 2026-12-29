@@ -274,7 +274,6 @@ const OrderDetails = (props) => {
 
   const saveSignature = async (base64DataUri) => {
     const SendUserToken = await AsyncStorage.getItem("SendUserToken");
-    const SendUserEmail = await AsyncStorage.getItem("SendUserEmail");
     // Strip the data-URI prefix to get the raw base64
     const encoded = base64DataUri.replace(/^data:image\/[a-z]+;base64,/, "");
 

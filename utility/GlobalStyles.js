@@ -37,7 +37,6 @@ export const fonts = {
   Lato_Italic: 'Lato-Italic',
   Lato_Light: 'Lato-Light',
   Lato_LightItalic: 'Lato-LightItalic',
-  Lato_Regular: 'Lato-Regular',
   Lato_MediumItalic: 'Lato-HairLineItalic',
   Lato_Regular: 'Lato-Regular',
 

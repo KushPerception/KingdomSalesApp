@@ -5,11 +5,10 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
-  Alert,
 } from "react-native";
 import { BlackColor, whiteColor } from "../../../utility/colors";
 import Header from "../../CommonComponents/Header";
-import { fonts, W } from "../../../utility/GlobalStyles";
+import { fonts } from "../../../utility/GlobalStyles";
 import { lightGreyTextColor } from "../../../utility/colors";
 import { CheckedIcon } from "../../../Images/index";
 import LoginButton from "../../CommonComponents/LoginButton";
@@ -32,20 +31,7 @@ const AddNewCustomer = (props) => {
   const [CustomerTypeError, setCustomerTypeError] = useState("");
   //Function
 
-  const validateEmail = (email) => {
-    var re =
-      /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-    return re.test(email);
-  };
 
-  const validatePhone = (phoneno) => {
-    console.log(phoneno.length);
-    if (phoneno.length < 20 && phoneno.length > 0) {
-      return true;
-    } else {
-      return false;
-    }
-  };
 
   const ValidateForm = (
     Email,
